@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J.A.R.V.I.S. ассистент</title>
+<meta name="claude:search" content="Сайт голосового помощника J.A.R.V.I.S. для Android. Рассказывает, что умеет приложение: LIVE MODE, живой разговор, каталог из 100 функций с поиском, голосовые команды, поиск потерянного телефона по секретной фразе, скины и виджеты. Тёмный графит с золотом, как дорогие часы; лендинг приложения.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: landing page of a teen-made assistant, calm and premium
+   IDEA   a fine watch dial: graphite case, gold bezel ticks, one sweeping hand
+   PICTURE the phone with Jarvis's core, gold arc sweeping around a tick bezel
+   COLOUR graphite ground, warm ink, gold accent, muted steel support
+   TYPE   Unbounded for names, Onest for text (both Cyrillic)
+   LAYOUT laptop: title + buttons left, large phone right on a dial; phone: title, phone, buttons */
+:root{color-scheme:dark;--bg:#15161a;--bg2:#0d0e11;--card:#1e2025;--line:rgba(255,255,255,.09);--ink:#eceae4;--dim:#9a9890;--gold:#c9a96e;--gold2:#e6cf9f}
+:root[data-theme=light]{color-scheme:light;--bg:#f2f0ea;--bg2:#e6e3da;--card:#fffdf8;--line:rgba(20,20,20,.12);--ink:#16171a;--dim:#5f5d57;--gold:#9a7a3c;--gold2:#7d6127}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f2f0ea;--bg2:#e6e3da;--card:#fffdf8;--line:rgba(20,20,20,.12);--ink:#16171a;--dim:#5f5d57;--gold:#9a7a3c;--gold2:#7d6127}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Onest,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Unbounded,Onest,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,64px);font-weight:700}
+h2{font-size:clamp(26px,3.6vw,40px);font-weight:700}
+h3{font-size:18px;font-weight:500}
+p{margin:0}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px);max-width:none}
+.logo{font-family:Unbounded,sans-serif;font-weight:700;letter-spacing:.04em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:50%;border:2px solid var(--gold);display:inline-block;box-shadow:inset 0 0 0 4px var(--bg),inset 0 0 0 10px var(--gold)}
+.links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--dim);font-size:15px;padding:8px 0}
+.links a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;background:radial-gradient(80% 70% at 75% 40%,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%),linear-gradient(var(--bg),var(--bg2))}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--dim);max-width:34em;margin:20px 0 28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:14px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--card)}
+.btn.main{background:var(--gold);color:#17140e;border-color:transparent}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.links a:focus-visible,summary:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;color:var(--dim);font-size:14px}
+.facts b{display:block;font-family:Unbounded,sans-serif;font-size:24px;color:var(--ink);font-weight:500}
+.fig{position:relative;aspect-ratio:1/1.05;max-height:620px;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.sweep{transform-origin:300px 300px;animation:sw 12s linear infinite}
+.pulse{transform-origin:300px 300px;animation:pu 3.2s ease-in-out infinite}
+@keyframes sw{to{transform:rotate(360deg)}}
+@keyframes pu{50%{transform:scale(1.06);opacity:.75}}
+@media(prefers-reduced-motion:reduce){.sweep,.pulse{animation:none}}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:36px}
+.sec-head p{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.card p{color:var(--dim);font-size:15px}
+.ico{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:var(--bg2)}
+.ico svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.tags span{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--dim);background:var(--card)}
+.live{background:var(--bg2);border-block:1px solid var(--line)}
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.wave{position:relative;height:320px;border-radius:24px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.wave svg{position:absolute;inset:0;width:100%;height:100%}
+.wave-label{position:absolute;left:22px;bottom:18px;color:var(--dim);font-size:14px}
+.wave-label b{display:block;font-family:Unbounded,sans-serif;color:var(--gold2);font-size:22px;font-weight:500}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+.mini p{color:var(--dim);font-size:15px;margin-top:4px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#q{flex:1 1 260px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Onest,sans-serif;padding:0 16px}
+#q:focus-visible,.chips button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--dim);font:500 14px Onest,sans-serif;padding:0 14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--gold);color:#17140e;border-color:transparent}
+.count{color:var(--dim);font-size:14px;margin:6px 0 18px}
+.cat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 20px 10px}
+.grp h3{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.grp h3 small{margin-left:auto;font:500 13px Onest,sans-serif;color:var(--dim)}
+.it{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.it b{font-weight:600;font-size:15px}
+.it span{display:block;color:var(--dim);font-size:14px}
+.off{flex:none;align-self:center;font-size:12px;color:var(--gold2);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.empty{color:var(--dim);grid-column:1/-1}
+.says{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.says div{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:14px 16px;font-size:15px}
+.says small{display:block;color:var(--dim);font-size:13px;margin-top:4px}
+.lost{background:var(--bg2);border-block:1px solid var(--line)}
+.lost-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.bub{align-self:flex-start;max-width:85%;background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:12px 16px}
+.bub small{display:block;color:var(--dim);font-size:13px}
+.bub b{font-family:Unbounded,sans-serif;font-weight:500;font-size:15px;letter-spacing:.03em;color:var(--gold2)}
+.alarm{display:flex;gap:14px;align-items:center;border-radius:18px;padding:14px 16px;background:color-mix(in srgb,var(--gold) 16%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.alarm .ring{width:42px;height:42px;flex:none;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-weight:700;color:var(--gold2)}
+.alarm small{display:block;color:var(--dim);font-size:13px}
+ol.steps{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:16px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;counter-increment:s}
+ol.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);display:grid;place-items:center;font-family:Unbounded,sans-serif;font-size:15px}
+ol.steps p{color:var(--dim);font-size:15px}
+.skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.skin{border-radius:20px;border:1px solid var(--line);overflow:hidden;background:var(--card)}
+.skin svg{display:block;width:100%;height:auto}
+.skin p{padding:12px 16px;font-weight:600}
+.skin p span{display:block;font-weight:400;color:var(--dim);font-size:14px}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px)}
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--gold);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{color:var(--dim);margin-top:10px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+@media(max-width:900px){.cat{grid-template-columns:repeat(2,minmax(0,1fr))}.says{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.skins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.live-grid,.mini{grid-template-columns:minmax(0,1fr)}.wave{height:200px}.hero,.lost-grid,.faq,.sec-head{grid-template-columns:minmax(0,1fr)}.hero .fig{order:2;max-height:440px}.hero .txt{display:contents}.hero h1{order:1}.hero .lead{order:3;margin:0}.hero .btns{order:4}.hero .facts{order:5;margin-top:0}.links{display:none}}
+@media(max-width:520px){.grid,.cat,.says{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i></i>J.A.R.V.I.S.</a>
+  <div class="links"><a href="#live">LIVE MODE</a><a href="#features">Все функции</a><a href="#say">Команды</a><a href="#lost">Найти телефон</a><a href="#skins">Скины</a><a href="#faq">Вопросы</a></div>
+</div></nav>
+
+<header class="band hero" id="top">
+  <div class="txt">
+    <h1>Джарвис, твой помощник в телефоне</h1>
+    <p class="lead">Говори с ним голосом. Он подскажет погоду, поможет с уроками, включит фонарик, найдёт потерянный телефон и сыграет с тобой в игру. Сделан для Android.</p>
+    <div class="btns">
+      <a class="btn main" href="#features">Все функции</a>
+      <a class="btn" href="#live">LIVE MODE</a>
+    </div>
+    <div class="facts">
+      <div><b>100</b>функций</div>
+      <div><b>11</b>скинов</div>
+      <div><b>4</b>нейросети на выбор</div>
+    </div>
+  </div>
+  <div class="fig" aria-label="Телефон с ядром Джарвиса на экране">
+    <svg viewBox="0 0 600 630" role="img">
+      <defs>
+        <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3c42"/><stop offset="1" stop-color="#111215"/></linearGradient>
+        <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1f24"/><stop offset="1" stop-color="#0a0b0d"/></linearGradient>
+        <radialGradient id="core" cx=".4" cy=".35"><stop offset="0" stop-color="#f1dcae"/><stop offset=".55" stop-color="#c9a96e"/><stop offset="1" stop-color="#5e4a25"/></radialGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#c9a96e" stop-opacity=".35"/><stop offset="1" stop-color="#c9a96e" stop-opacity="0"/></radialGradient>
+        <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a96e" stop-opacity="0"/><stop offset="1" stop-color="#f1dcae"/></linearGradient>
+      </defs>
+      <circle cx="300" cy="300" r="290" fill="none" stroke="#c9a96e" stroke-opacity=".18"/>
+      <g id="outer" stroke="#c9a96e" stroke-opacity=".35"></g>
+      <ellipse cx="300" cy="612" rx="150" ry="12" fill="#000" opacity=".35"/>
+      <rect x="168" y="40" width="264" height="560" rx="44" fill="url(#body)"/>
+      <rect x="170" y="42" width="260" height="556" rx="42" fill="none" stroke="#fff" stroke-opacity=".16"/>
+      <rect x="182" y="54" width="236" height="532" rx="34" fill="url(#scr)"/>
+      <circle cx="300" cy="74" r="6" fill="#050506"/>
+      <text x="300" y="128" text-anchor="middle" fill="#eceae4" font-family="Unbounded,sans-serif" font-size="36" font-weight="500">21:04</text>
+      <text x="300" y="152" text-anchor="middle" fill="#9a9890" font-family="Onest,sans-serif" font-size="13">пятница, 11 декабря</text>
+      <circle cx="300" cy="300" r="120" fill="url(#glow)"/>
+      <g id="ticks"></g>
+      <circle cx="300" cy="300" r="92" fill="none" stroke="#fff" stroke-opacity=".08"/>
+      <g class="sweep"><path d="M300 208 A92 92 0 0 1 392 300" fill="none" stroke="url(#arc)" stroke-width="4" stroke-linecap="round"/><circle cx="392" cy="300" r="5" fill="#f1dcae"/></g>
+      <circle class="pulse" cx="300" cy="300" r="52" fill="#c9a96e" opacity=".18"/>
+      <circle cx="300" cy="300" r="40" fill="url(#core)"/>
+      <circle cx="300" cy="300" r="40" fill="none" stroke="#fff" stroke-opacity=".35"/>
+      <rect x="206" y="438" width="188" height="44" rx="14" fill="#1e2025" stroke="#fff" stroke-opacity=".08"/>
+      <text x="300" y="465" text-anchor="middle" fill="#9a9890" font-family="Onest,sans-serif" font-size="13">«Джарвис, какая погода?»</text>
+      <circle cx="300" cy="530" r="28" fill="#c9a96e"/>
+      <rect x="294" y="516" width="12" height="20" rx="6" fill="#17140e"/>
+      <path d="M288 530a12 12 0 0 0 24 0M300 542v6" stroke="#17140e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
+
+<section class="band live" id="live"><div class="wrap live-grid">
+  <div class="wave" aria-hidden="true"><svg id="wave" viewBox="0 0 520 300" preserveAspectRatio="none"></svg><div class="wave-label"><b>LIVE</b>слушаю…</div></div>
+  <div>
+    <h2>LIVE MODE: Джарвис всегда рядом</h2>
+    <p class="lead" style="margin-bottom:22px">Включи LIVE MODE, и Джарвис слушает слово для вызова, даже когда приложение закрыто. Скажи «Джарвис», и он сразу отвечает.</p>
+    <div class="mini">
+      <div><h3>Живой разговор</h3><p>Болтай с ним как с человеком, без кнопок. Можно перебивать, он помнит, о чём вы говорили.</p></div>
+      <div><h3>6 характеров</h3><p>Классический, спокойный, весёлый, строгий, друг и учитель.</p></div>
+      <div><h3>Команды прямо в разговоре</h3><p>«Включи фонарик» посреди беседы, и телефон сделает это сам.</p></div>
+      <div><h3>Своё слово для вызова</h3><p>«Джарвис», любое своё слово или совсем без обращения.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="features"><div class="wrap">
+  <div class="sec-head">
+    <h2>Все функции</h2>
+    <p>100 функций в 9 разделах. Найди нужную или выбери раздел. Метка «без сети» значит, что интернет не нужен.</p>
+  </div>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Поиск: игры, учёба, фонарик…" aria-label="Поиск функции">
+    <div class="chips" id="chips"></div>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="cat" id="cat"></div>
+</div></section>
+
+<section class="band say" id="say"><div class="wrap">
+  <div class="sec-head">
+    <h2>Просто скажи</h2>
+    <p>Несколько команд из сотни. Джарвис понимает обычную речь, не нужно запоминать точные слова.</p>
+  </div>
+  <div class="says" id="says"></div>
+</div></section>
+
+<section class="band lost" id="lost"><div class="wrap lost-grid">
+  <div>
+    <h2>Потерял телефон? Попроси написать секретную фразу</h2>
+    <p class="lead" style="margin-bottom:0">Кто-то пишет тебе фразу в SMS, WhatsApp или Telegram, и телефон громко звонит. Даже в беззвучном режиме.</p>
+    <ol class="steps">
+      <li><div><h3>Включи поиск</h3><p>Премиум → «Найти телефон» и разреши доступ к уведомлениям.</p></div></li>
+      <li><div><h3>Отправь фразу родителям</h3><p>Она из двух секретных слов, поэтому чужие не включат звонок в шутку.</p></div></li>
+      <li><div><h3>Телефон зазвонит</h3><p>Громкий звук, вибрация, фонарик мигает SOS, а на экране твоё сообщение для того, кто нашёл.</p></div></li>
+    </ol>
+  </div>
+  <div class="msg" aria-label="Пример: сообщение с фразой и сигнал на телефоне">
+    <div class="bub"><small>Мама · SMS</small><b>ДЖАРВИС НАЙДИ СИНИЙ ТИГР</b></div>
+    <div class="alarm"><div class="ring">!</div><div><strong>Я здесь!</strong><small>Этот телефон ищет хозяин. Нажми «Нашёл», чтобы выключить звук.</small></div></div>
+    <div class="bub"><small>Мама · SMS</small><b>ДЖАРВИС СТОП СИНИЙ ТИГР</b></div>
+    <p style="color:var(--dim);font-size:13px">Пример. Твоя фраза будет своей. Телефон должен быть включён; SMS работает без интернета.</p>
+  </div>
+</div></section>
+
+<section class="band" id="skins"><div class="wrap">
+  <div class="sec-head">
+    <h2>Выбери, как он выглядит</h2>
+    <p>Скины меняют ядро на главном экране, цвета и заставку. Вот четыре из одиннадцати.</p>
+  </div>
+  <div class="skins" id="skinList"></div>
+  <div class="tags" id="skinTags"></div>
+</div></section>
+
+<section class="band" id="faq" style="background:var(--bg2);border-top:1px solid var(--line)"><div class="wrap faq">
+  <div>
+    <h2>Вопросы</h2>
+    <p class="lead">Коротко и честно о том, что работает и что нет.</p>
+  </div>
+  <div>
+    <details open><summary>Где скачать?</summary><p>Пока Джарвиса нет в магазине приложений: он в разработке. Когда появится готовая версия, ссылка будет здесь.</p></details>
+    <details><summary>Он бесплатный?</summary><p>Да. Платными могут быть только ключи некоторых нейросетей (ChatGPT, Claude, Grok). Их заводят вместе с родителями. Ключ Gemini бесплатный, но с дневным лимитом.</p></details>
+    <details><summary>Он читает мои сообщения?</summary><p>Нет. Если ты включил поиск телефона, Джарвис только ищет в новых уведомлениях секретную фразу и никуда ничего не отправляет.</p></details>
+    <details><summary>Что работает без интернета?</summary><p>Больше 40 функций: калькулятор, уравнения, формулы, словарь, компас, шагомер, игры, тюнер, звуки для сна, лупа и поиск телефона по SMS. В каталоге выше они отмечены «без сети».</p></details>
+    <details><summary>Что такое LIVE MODE?</summary><p>Джарвис слушает слово для вызова в фоне, даже когда приложение закрыто. Его можно выключить в любой момент; в уведомлениях видно, что он включён.</p></details>
+    <details><summary>На каких телефонах работает?</summary><p>На Android. Проверялся на Samsung с Android 16.</p></details>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <a class="logo" href="#top"><i></i>J.A.R.V.I.S.</a>
+  <span>Самостоятельный проект для Android, 2026</span>
+</div></footer>
+
+<script>
+{
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// [название, описание, без сети?]
+const CAT=[
+ ['Голос и нейросети',[['LIVE MODE','Слушает слово для вызова в фоне'],['Живой разговор','Болтовня голосом без кнопок'],['Характер голоса','Глубокий, робот, быстрый'],['6 характеров','От друга до учителя'],['4 нейросети','Gemini, ChatGPT, Claude, Grok'],['Голос Джарвиса','Выбор голоса, тон и скорость'],['Турбо-ответы','Быстрые ответы на частые вопросы'],['Память','Помнит разговоры и факты о тебе'],['Слово для вызова','Своё слово или без обращения'],['Утро и вечер','Брифинг и итог дня'],['Подсказки','Перерывы, сон, батарея']]],
+ ['Премиум',[['Небо сегодня','Фаза луны, закат и рассвет',1],['Мировые часы','30 городов',1],['Графики функций','«Построй икс в квадрате»',1],['Тюнер','Настрой гитару',1],['Звуки для сна','Дождь, море, костёр, шумы',1],['Дыхание','Спокойствие за минуту',1],['QR-код','Сделать из текста или ссылки',1],['Обои','6 стилей, своими цветами',1],['Скорость сети','Загрузка, отдача, пинг'],['Состояние телефона','Батарея, память, температура',1],['Отсчёт','Сколько дней до праздника',1],['Мой уровень','Опыт и 18 достижений',1]]],
+ ['Учёба',[['Фото-помощник','Объяснит задачу с фото'],['Расписание уроков','И «доброе утро» с уроками',1],['Фокус-таймер','Учёба без отвлечений',1],['Карточки','Английские слова',1],['Повторялка','Карточки к контрольной',1],['Пересказ','Длинный текст коротко'],['Скорочтение','Читай быстрее',1],['Калькулятор','Корни, проценты, степени',1],['Уравнения','С объяснением решения',1],['Формулы','Алгебра, геометрия, физика, химия',1],['Таблица Менделеева','Все элементы',1],['Словарь','Английский без интернета',1],['Счёт на время','Тренажёр устного счёта',1],['Переводчик','Голосом и живой перевод']]],
+ ['Игры',[['Змейка','Классика',1],['2048','Складывай плитки',1],['Города','Против Джарвиса'],['Викторина','Вопросы на эрудицию'],['Судоку','3 уровня, всегда одно решение',1],['Пианино','4 песни с подсказками',1],['Симон','Повтори цвета',1],['Крестики-нолики','Против Джарвиса',1],['Виселица','Угадай слово',1],['Угадай число','От 1 до 100',1],['Загадки','Больше 100',1],['Реакция','Тест и дуэль на двоих',1],['Детектор вранья','Шуточная игра',1],['Кубик и монетка','И магический шар',1],['Квесты и сказки','Истории с выбором']]],
+ ['Инструменты',[['Компас','Стороны света',1],['Уровень','Ровно ли висит полка',1],['Измерения','Линейка, угломер, высотомер',1],['Лупа','Камера с увеличением',1],['Шумомер','Насколько громко',1],['Шагомер','Шаги, км, калории',1],['Секундомер','С кругами',1],['Интервалы','Работа и отдых',1],['Метроном','40–240 ударов',1],['Морзе и SOS','Фонарик и звук',1],['Приёмник Морзе','Ловит мигание фонарика',1],['Шифры','Цезарь, Атбаш, Морзе',1],['Конвертер валют','Леоне, доллары, рубли']]],
+ ['Жизнь и привычки',[['Заметки','«Запиши заметку…»',1],['Напоминания','Голосом',1],['Покупки','Список голосом',1],['Копилка','Копи на цель',1],['Расходы','График трат',1],['Вода и сон','Трекер',1],['Настроение','Дневник и график',1],['Где положил','«Где ключи?»',1],['Капсула времени','Письмо себе в будущее',1],['Режимы','Школа, сон, тренировка',1],['Режим бизнеса','Советник, сделки, доходы']]],
+ ['Безопасность',[['Найти телефон','Секретная фраза в сообщении',1],['Хлопок','Хлопни, и телефон отзовётся',1],['Проверка ссылок','Опасная ли ссылка'],['Сейф','Заметки и фото под ПИН-кодом',1],['Ловушка сейфа','Фото того, кто подбирает ПИН',1],['Секретный режим','Команды после кодового слова',1],['Первая помощь','39 подсказок',1],['Резервная копия','Сохранить всё в файл',1]]],
+ ['Красота',[['11 скинов','От классики до солидного',1],['Солидный стиль','Графит и золото',1],['Живой фон','Космос, соты, сияние',1],['Заставка','Красивый запуск',1],['Виджеты','Часы, погода, кнопки',1],['Ночник','Мягкий свет',1],['Светомузыка','Экран под музыку',1],['Антистресс','Лопай пузырьки',1]]],
+ ['Медиа и поиск',[['Диджей','Музыка под настроение'],['Поиск фото','По описанию'],['Рисование','Картинки по словам'],['Найти и купить','Магазины, рецепты, видео'],['Погода','В твоём городе'],['Сценарии','Несколько действий одной фразой',1],['Экранное время','Сколько сидишь в телефоне',1],['Тест слуха','Какие частоты слышишь',1]]]
+];
+let cur=-1;
+const chips=document.getElementById('chips');
+chips.innerHTML=['Все'].concat(CAT.map(c=>c[0])).map((n,i)=>`<button type="button" data-i="${i-1}" aria-pressed="${i==0}">${esc(n)}</button>`).join('');
+const q=document.getElementById('q');
+const render=()=>{
+ const w=q.value.trim().toLowerCase().replace(/ё/g,'е');let n=0;
+ const html=CAT.map((c,ci)=>{
+  if(cur>=0&&ci!=cur)return '';
+  const its=c[1].filter(f=>!w||(f[0]+' '+f[1]).toLowerCase().replace(/ё/g,'е').includes(w));
+  n+=its.length;if(!its.length)return '';
+  return `<div class="grp"><h3>${esc(c[0])}<small>${its.length}</small></h3>${its.map(f=>`<div class="it"><div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>${f[2]?'<span class="off">без сети</span>':''}</div>`).join('')}</div>`}).join('');
+ document.getElementById('cat').innerHTML=html||'<p class="empty">Ничего не нашлось. Попробуй другое слово.</p>';
+ const all=CAT.reduce((a,c)=>a+c[1].length,0);
+ document.getElementById('count').textContent=n==all?`Всего: ${all}`:`Найдено: ${n} из ${all}`;
+};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;for(const x of chips.children)x.setAttribute('aria-pressed',x==b);render()});
+q.addEventListener('input',render);
+render();
+
+const says=[['Джарвис, включи фонарик','сразу, без интернета'],['Поставь будильник на 7 утра','и скажет, сколько спать'],['Какая погода завтра?','в твоём городе'],['Сколько времени в Токио?','мировые часы'],['Построй график икс в квадрате','с осями и масштабом'],['Включи звуки дождя на 30 минут','и сам выключится'],['Запиши заметку: купить хлеб','найдёшь в «Заметках»'],['Я положил ключи в ящик','потом спроси «где ключи?»'],['Сделай QR-код для ссылки','можно сохранить'],['Сколько дней до Нового года?','считает сам'],['Давай сыграем в города','голосом'],['Переведи «спасибо» на английский','и произнесёт']];
+document.getElementById('says').innerHTML=says.map(x=>`<div>«${esc(x[0])}»<small>${esc(x[1])}</small></div>`).join('');
+
+let wv='';for(let k=0;k<52;k++){const x=10+k*9.8,h=18+Math.abs(Math.sin(k*.55)*Math.cos(k*.17))*110+(k%4)*6;wv+=`<rect x="${x}" y="${150-h/2}" width="5" height="${h}" rx="2.5" fill="#c9a96e" opacity="${.35+(h/150)*.6}"><animate attributeName="height" values="${h};${h*.45};${h}" dur="${1.2+(k%5)*.17}s" repeatCount="indefinite"/><animate attributeName="y" values="${150-h/2};${150-h*.225};${150-h/2}" dur="${1.2+(k%5)*.17}s" repeatCount="indefinite"/></rect>`}
+document.getElementById('wave').innerHTML=wv;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#wave animate').forEach(a=>a.remove());
+
+const skins=[
+ ['Солидный','графит и золото','#16171a','#c9a96e','#f1dcae'],
+ ['Классика','голубая голограмма','#06121a','#3fe0ff','#b8f6ff'],
+ ['Космос','звёзды и туманность','#0b0820','#9b7bff','#e2d8ff'],
+ ['Матрица','зелёный код','#07120a','#3ddc6a','#c8f7d4']
+];
+const sk=(s,i)=>{let st='';let r=i*977+13;for(let k=0;k<26;k++){r=r*16807%2147483647;const x=r%240;r=r*16807%2147483647;const y=r%150;st+=`<circle cx="${x}" cy="${y}" r="${k%5?0.8:1.4}" fill="${s[4]}" opacity="${i==2?.8:.18}"/>`}
+ let tk='';for(let k=0;k<36;k++){const a=k*Math.PI/18,r1=k%3?52:48,r2=56;tk+=`<line x1="${120+r1*Math.cos(a)}" y1="${75+r1*Math.sin(a)}" x2="${120+r2*Math.cos(a)}" y2="${75+r2*Math.sin(a)}" stroke="${s[3]}" stroke-opacity=".55"/>`}
+ return `<div class="skin"><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="${s[2]}"/>${st}<circle cx="120" cy="75" r="60" fill="${s[3]}" opacity=".08"/>${tk}<path d="M120 31 A44 44 0 0 1 164 75" fill="none" stroke="${s[4]}" stroke-width="3" stroke-linecap="round"/><circle cx="120" cy="75" r="22" fill="${s[3]}"/><circle cx="114" cy="69" r="8" fill="${s[4]}" opacity=".6"/></svg><p>${s[0]}<span>${s[1]}</span></p></div>`};
+document.getElementById('skinList').innerHTML=skins.map(sk).join('');
+document.getElementById('skinTags').innerHTML=['Классика','Новогодний','Туманный','Весенний дождь','Хэллоуин','Золотая сфера','Марк','Матрица','Космос','Мастерская гения','Солидный'].map(t=>`<span>${t}</span>`).join('');
+
+const P=(cx,cy,r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+let t='';for(let k=0;k<60;k++){const a=k*Math.PI/30,big=k%5==0,[x1,y1]=P(300,300,big?100:104,a),[x2,y2]=P(300,300,110,a);t+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c9a96e" stroke-opacity="${big?.9:.4}" stroke-width="${big?2:1}"/>`}
+document.getElementById('ticks').innerHTML=t;
+let o='';for(let k=0;k<120;k++){const a=k*Math.PI/60,[x1,y1]=P(300,300,k%10?282:274,a),[x2,y2]=P(300,300,290,a);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}
+document.getElementById('outer').innerHTML=o;
+}
+</script>
+</body>
+</html>
