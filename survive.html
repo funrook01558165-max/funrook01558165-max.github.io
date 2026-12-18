@@ -121,6 +121,7 @@
 </div>
 <div id="paused" class="ui dim hide">
   <h1 style="font-size:clamp(30px,8vw,48px)">Пауза</h1>
+  <div class="best" id="fpsT" style="margin:0 0 10px"></div>
   <button class="big" id="resume">▶ Продолжить</button>
   <div class="row"><button class="small" id="quit">⟲ В меню</button><button class="small" id="snd2">🔊 Звук</button></div>
   <div class="row"><label class="small sl">🎯 Чувствительность <input type="range" id="sens2" min="0.3" max="3" step="0.1"><b class="sensV"></b></label></div>
@@ -147,6 +148,7 @@ const approach = (v, t, s) => v < t ? Math.min(t, v + s) : Math.max(t, v - s);
 const MOBILE = matchMedia('(pointer:coarse)').matches;
 let QUAL = localStorage.getItem('dn3_q') || 'auto';
 const HIGH = QUAL === 'high' || (QUAL === 'auto' && !MOBILE);
+const LOW = QUAL === 'low' || (QUAL === 'auto' && MOBILE);
 const setLoad = (p, t) => { $('lf').style.width = (p * 100) + '%'; if (t) $('ltxt').textContent = t; };
 
 // ===================================================================== ШУМ И РЕЛЬЕФ
@@ -183,6 +185,19 @@ function hAt(x, z) {
   const gx = clamp((x + HALF) / CELL, 0, N - 1.001), gz = clamp((z + HALF) / CELL, 0, N - 1.001), i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j;
   const a = HG[j * N + i], b = HG[j * N + i + 1], c = HG[(j + 1) * N + i], d = HG[(j + 1) * N + i + 1];
   return fx + fz < 1 ? a + (b - a) * fx + (c - a) * fz : d + (c - d) * (1 - fx) + (b - d) * (1 - fz);
+}
+// объединяем неподвижные детали одной группы в одну модель (меньше вызовов отрисовки = выше FPS)
+function mergeDeep(g) {
+  const by = new Map();
+  for (const c of g.children) if (c.isMesh && !c.isInstancedMesh && !c.userData.keep && c.children.length === 0 && c.geometry.attributes.uv && c.geometry.attributes.normal) { const k = c.material.uuid; if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
+  for (const list of by.values()) {
+    if (list.length < 2) continue;
+    const gs = list.map(c => { c.updateMatrix(); let q = c.geometry.clone(); q.applyMatrix4(c.matrix); if (q.index) q = q.toNonIndexed(); for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; });
+    const mg = mergeGeometries(gs); if (!mg) continue;
+    const m = new THREE.Mesh(mg, list[0].material); m.castShadow = list.some(c => c.castShadow); m.receiveShadow = list.some(c => c.receiveShadow); m.renderOrder = list[0].renderOrder;
+    for (const c of list) g.remove(c); g.add(m);
+  }
+  for (const c of g.children) if (!c.isMesh) mergeDeep(c);
 }
 function slopeAt(x, z) { return Math.hypot(hAt(x + 1, z) - hAt(x - 1, z), hAt(x, z + 1) - hAt(x, z - 1)) / 2; }
 
@@ -341,11 +356,11 @@ function waterNormal() {
 
 // ===================================================================== СЦЕНА
 const renderer = new THREE.WebGLRenderer({ antialias: HIGH, powerPreference: 'high-performance' });
-let PR = Math.min(devicePixelRatio || 1, HIGH ? 2 : 1.25);
+let PR = Math.min(devicePixelRatio || 1, HIGH ? 2 : LOW ? 0.85 : 1.25);
 renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = !LOW; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x9fb0c0, 0.012);
@@ -397,7 +412,7 @@ setLoad(0.1, 'Растим деревья…');
 const trees = [];
 {
   const grid = new Map(), key = (x, z) => Math.floor(x / 4) + ',' + Math.floor(z / 4);
-  for (let t = 0; t < 9000 && trees.length < (HIGH ? 520 : 360); t++) {
+  for (let t = 0; t < 9000 && trees.length < (HIGH ? 520 : LOW ? 230 : 360); t++) {
     const x = rnd(-128, 128), z = rnd(-128, 128), r = Math.hypot(x, z);
     if (r < 17 || r > 132 || Math.hypot(x - CRX, z - CRZ) < 12) continue;
     const dens = fbm(x * 0.022 + 50, z * 0.022 + 50, 3, 4);
@@ -421,7 +436,7 @@ for (const t of trees) {
 const GROUNDT = groundTex();
 let groundMat;
 {
-  const geo = new THREE.PlaneGeometry(SIZE, SIZE, N - 1, N - 1); geo.rotateX(-Math.PI / 2);
+  const GSEG = LOW ? (N - 1) / 2 : N - 1, geo = new THREE.PlaneGeometry(SIZE, SIZE, GSEG, GSEG); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
   const C = h => new THREE.Color(h), g1 = C('#34532a'), g2 = C('#4d6f2e'), dry = C('#7a7440'), dirt = C('#5e4630'), rock = C('#6b665e'), sand = C('#8d8262'), floor = C('#3b3222'), mud = C('#3a3226');
   const c = new THREE.Color();
@@ -448,7 +463,7 @@ const HT = (() => { const d = new Float32Array(N * N * 4); for (let i = 0; i < N
 
 // ===================================================================== ТРАВА (шейдер с ветром)
 setLoad(0.3, 'Сажаем траву…');
-const GR = HIGH ? 30 : 20, GCOUNT = HIGH ? 26000 : 11000;
+const GR = HIGH ? 30 : LOW ? 15 : 20, GCOUNT = HIGH ? 26000 : LOW ? 5600 : 11000;
 const L = { sunC: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, amb: { value: new THREE.Color() }, fireP: { value: new THREE.Vector3() }, fireC: { value: new THREE.Color() }, torchP: { value: new THREE.Vector3() }, torchC: { value: new THREE.Color() }, wet: { value: 0 } };
 const GRASST = grassTex();
 const grass = (() => {
@@ -822,7 +837,7 @@ class PS {
 const FIRE = new PS(2400, flameTex(), true), FIREFAR = new PS(300, softTex(255, 255, 255), true, 0.35);
 const SMOKE = new PS(1600, softTex(255, 255, 255, true), false);
 const LEAVES = new PS(160, (() => { const [c, g] = canvas(32); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(4, 16); g.quadraticCurveTo(16, 4, 28, 16); g.quadraticCurveTo(16, 28, 4, 16); g.fill(); return new THREE.CanvasTexture(c); })(), false);
-const RAIN_N = HIGH ? 4000 : 1800;
+const RAIN_N = HIGH ? 4000 : LOW ? 900 : 1800;
 const rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(RAIN_N * 6), rainD = [];
 for (let i = 0; i < RAIN_N; i++) rainD.push({ x: rnd(-22, 22), y: rnd(0, 22), z: rnd(-22, 22), v: rnd(16, 22) });
 rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3).setUsage(THREE.DynamicDrawUsage));
@@ -840,7 +855,7 @@ const FLAME_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = project
 const FLAME_FS = `uniform float uTime, uSeed, uInt, uLean; varying vec2 vUv;
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
-float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a * vn(p); p *= 2.03; a *= 0.5; } return s; }
+float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < ${LOW ? 3 : 4}; i++){ s += a * vn(p); p *= 2.03; a *= 0.5; } return s; }
 void main(){
   float y = vUv.y, t = uTime;
   float x = vUv.x - 0.5 - uLean * y * y;
@@ -925,6 +940,7 @@ const torch = new THREE.Group(); camera.add(torch);
   const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.009, 8, 20), cloth); cuff.position.copy(c0); cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir); hand.add(cuff);
   torch.position.set(0.26, -0.2, -0.48); torch.rotation.set(-0.3, 0.15, -0.22); torch.visible = false;
 }
+mergeDeep(torch);
 const torchTip = new THREE.Object3D(); torchTip.position.y = 0.37; torch.add(torchTip);
 const torchFlames = [flameMesh(0.3, 0.3, 2.3), flameMesh(0.22, 0.24, 6.9), flameMesh(0.26, 0.2, 11.1)]; for (const f of torchFlames) camera.add(f);
 const _tv = new THREE.Vector3();
@@ -969,6 +985,7 @@ const me = new THREE.Group(); me.visible = false; scene.add(me);
   cap(el, skin, V(0, -0.22, 0), V(0, -0.27, 0), 0.036, 0.04);
   const hd = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), skin); hd.scale.set(0.8, 1.3, 0.55); hd.position.y = -0.33; el.add(hd);
   me.userData.arm = { sh, el }; me.userData.torso = torso;
+  mergeDeep(me);
 }
 function updateBody(dt) {
   const on = state === 'play' || state === 'pause'; me.visible = on; if (!on) return;
@@ -1155,7 +1172,7 @@ function updateSky(t, dtt) {
   glowShroomMat.emissiveIntensity = nn * 2.2;
   WATERN.offset.x += dtt * 0.01 * (1 + W.wind); WATERN.offset.y += dtt * 0.006;
   waterMat.color.copy(COL.wDay).lerp(COL.wNight, nn);
-  envT -= dtt; if (envT <= 0) { envT = 6; updateEnv(nn); }
+  envT -= dtt; if (envT <= 0) { envT = LOW ? 25 : 6; updateEnv(nn); }
   return ph;
 }
 
@@ -1471,7 +1488,7 @@ function makeDeer(stag) {
     limb(knee, AM.deer, 0.04, 0.03, 0.48); const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.042, 0.07, 8), AM.dark); hoof.position.y = -0.5; knee.add(hoof);
     legs.push({ hip, knee, front });
   }
-  return { root, body, neck, head, legs };
+  mergeDeep(root); return { root, body, neck, head, legs };
 }
 function makeRabbit() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
@@ -1482,7 +1499,7 @@ function makeRabbit() {
   blob(body, AM.rabL, 0, 0.19, -0.18, 0.04, 0.04, 0.04);
   const legs = [];
   for (const sx of [-1, 1]) { const h = new THREE.Group(); h.position.set(sx * 0.08, 0.1, -0.07); body.add(h); blob(h, AM.rab, 0, -0.02, 0.02, 0.045, 0.06, 0.11); legs.push({ hip: h, knee: h, front: 0 }); const f = new THREE.Group(); f.position.set(sx * 0.05, 0.1, 0.11); body.add(f); limb(f, AM.rab, 0.018, 0.016, 0.1); legs.push({ hip: f, knee: f, front: 1 }); }
-  return { root, body, neck: null, head, legs };
+  mergeDeep(root); return { root, body, neck: null, head, legs };
 }
 const animals = [];
 function spawnAnimal(kind, anywhere) {
@@ -1530,7 +1547,7 @@ function updateAnimals(dt, ph) {
     a.ph += dt * (deer ? (a.speed > 4 ? 9 : 5.5) : 9) * Math.min(1, a.speed / 1.2 + 0.001);
     a.graze = lerp(a.graze, a.st === 'graze' ? 1 : 0, Math.min(1, dt * 2.5));
     // анимация
-    m.root.position.set(a.x, a.y, a.z); m.root.rotation.y = a.yaw;
+    m.root.position.set(a.x, a.y, a.z); m.root.rotation.y = a.yaw; m.root.visible = Math.abs(a.x - P.x) < 75 && Math.abs(a.z - P.z) < 75;
     const mv = Math.min(1, a.speed / 1.2);
     if (deer) {
       const run = a.speed > 4, A0 = run ? 0.75 : 0.38;
@@ -1559,7 +1576,7 @@ const watcher = (() => {
   for (const sx of [-1, 1]) { cap(V(sx * 0.28, 2.42, 0.04), V(sx * 0.36, 1.6, 0.12), 0.045); cap(V(sx * 0.36, 1.6, 0.12), V(sx * 0.4, 0.75, 0.2), 0.037); for (let f = 0; f < 4; f++) cap(V(sx * 0.4, 0.75, 0.2), V(sx * (0.38 + f * 0.025), 0.42, 0.18 + f * 0.03), 0.009);
     cap(V(sx * 0.1, 1.3, 0), V(sx * 0.13, 0.65, 0.04), 0.06); cap(V(sx * 0.13, 0.65, 0.04), V(sx * 0.14, 0.04, 0), 0.045); }
   for (let k = 0; k < 7; k++) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.9 + Math.random() * 0.6), new THREE.MeshStandardMaterial({ color: 0x1a1817, side: THREE.DoubleSide, roughness: 1 })); const a = k / 7 * TAU; pl.position.set(Math.cos(a) * 0.17, 1.6, Math.sin(a) * 0.17); pl.rotation.y = -a; pl.rotation.z = (Math.random() - 0.5) * 0.3; g.add(pl); }
-  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.visible = false; g.userData.head = head; scene.add(g); return g;
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); mergeDeep(g); g.visible = false; g.userData.head = head; scene.add(g); return g;
 })();
 const HR = { st: 'off', t: 30, x: 0, z: 0, seen: 0, fear: 0, life: 0, beat: 0, moves: 0 };
 function hrReset() { Object.assign(HR, { st: 'off', t: rnd(25, 40), seen: 0, fear: 0, life: 0, moves: 0 }); watcher.visible = false; }
@@ -1624,7 +1641,7 @@ function updateHorror(dt, ph) {
 
 
 // ===================================================================== СЮЖЕТ: КОРАБЛЬ ПРИШЕЛЬЦЕВ, ОСКОЛКИ, СПОСОБНОСТИ
-const alienLight = new THREE.PointLight(0x6ff7ff, 0, 26, 1.6); scene.add(alienLight);
+const alienLight = new THREE.PointLight(0x6ff7ff, 0, 26, 1.6); if (!LOW) scene.add(alienLight);
 const hullTex = (() => {
   const [c, g] = canvas(512); g.fillStyle = '#4a515c'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${R() * 0.05})`; g.fillRect(R() * 512, R() * 512, 2 + R() * 30, 2 + R() * 6); }
@@ -1655,11 +1672,11 @@ const pod = new THREE.Group(); scene.add(pod);
   const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 40, 0.6, TAU - 1.1), hullM); body.castShadow = body.receiveShadow = true;
   const inner = new THREE.Mesh(new THREE.LatheGeometry(prof.map(v => new THREE.Vector2(v.x * 0.93, v.y * 0.97)), 30, 0.6, TAU - 1.1), new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.6, metalness: 0.5, side: THREE.BackSide }));
   const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 1), new THREE.MeshStandardMaterial({ color: 0x0a2a30, emissive: 0x5ff3ff, emissiveIntensity: 2.4, roughness: 0.2, flatShading: true }));
-  core.position.set(0.1, -0.15, 0.25);
+  core.position.set(0.1, -0.15, 0.25); core.userData.keep = true;
   const hullG = new THREE.Group(); hullG.add(body, inner, core);
   for (const [y, r] of [[-0.9, 1.0], [0.15, 1.2], [1.0, 1.02]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.045, 8, 48, TAU - 1.3), glowM); t.rotation.x = Math.PI / 2; t.rotation.z = 0.6 + 0.65; t.position.y = y; hullG.add(t); }
   for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.3, fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.7), hullM); fin.position.set(Math.cos(a) * 0.95, -1.35, Math.sin(a) * 0.95); fin.rotation.y = -a; fin.rotation.z = Math.cos(a) * 0.3; fin.castShadow = true; hullG.add(fin); }
-  hullG.rotation.set(0.25, 0.4, 1.15); hullG.position.y = 0.75; hullG.scale.setScalar(1.45); pod.add(hullG);
+  hullG.rotation.set(0.25, 0.4, 1.15); hullG.position.y = 0.75; hullG.scale.setScalar(1.45); pod.add(hullG); mergeDeep(hullG);
   const door = new THREE.Mesh(new THREE.LatheGeometry(prof, 12, 0, 0.9), hullM); door.position.set(2.0, 0.25, 1.6); door.rotation.set(1.35, 0.3, 0.4); door.castShadow = true; pod.add(door);
   for (let k = 0; k < 9; k++) { const a = rnd(0, TAU), d = rnd(3, 7.5), sz = rnd(0.15, 0.5); const m = new THREE.Mesh(new THREE.TetrahedronGeometry(sz), hullM); m.scale.set(1, 0.35, 1.6); m.position.set(Math.cos(a) * d, 0.1, Math.sin(a) * d); m.rotation.set(rnd(0, 3), rnd(0, 3), rnd(0, 3)); m.castShadow = true; m.userData.dy = true; pod.add(m); }
   const scorch = new THREE.Mesh(new THREE.CircleGeometry(9, 40), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false }));
@@ -2063,7 +2080,7 @@ function updateTorch(dt, ph) {
   const flick = G && G.flick > 0 ? (Math.random() < 0.5 ? 0.15 : 0.6) : 1; if (G && G.flick > 0) G.flick -= dt;
   torchLight.intensity = on ? (4 + ph.night * 10) * (1 + fl) * flick : 0;
   { _tv.copy(tp); camera.worldToLocal(_tv); const rv = P.vx * Math.cos(P.yaw) - P.vz * Math.sin(P.yaw); const lean = clamp(-rv * 0.07 - P.swing * 0.3 + Math.sin(T * 1.7) * 0.05, -0.6, 0.6);
-    torchFlames.forEach((f, k) => { f.visible = on; f.position.set(_tv.x + (k - 1) * 0.012, _tv.y - 0.05, _tv.z - k * 0.008); f.material.uniforms.uLean.value = lean; f.material.uniforms.uInt.value = flick * (k ? 0.8 : 1); });
+    torchFlames.forEach((f, k) => { f.visible = on && !(LOW && k === 2); f.position.set(_tv.x + (k - 1) * 0.012, _tv.y - 0.05, _tv.z - k * 0.008); f.material.uniforms.uLean.value = lean; f.material.uniforms.uInt.value = flick * (k ? 0.8 : 1); });
     torch.userData.bundle.emissiveIntensity = (1.3 + fl * 2) * flick; }
   L.torchP.value.copy(torchLight.position); L.torchC.value.setRGB(1, 0.6, 0.25).multiplyScalar(torchLight.intensity * 0.02);
   if (state !== 'play') return;
@@ -2264,7 +2281,7 @@ function end(win) {
   setTimeout(() => show('over', true), 600);
 }
 function togglePause() {
-  if (state === 'play') { state = 'pause'; show('paused', true); try { document.exitPointerLock(); } catch (e) {} }
+  if (state === 'play') { state = 'pause'; show('paused', true); $('fpsT').textContent = fpsShow ? `FPS: ${fpsShow} · качество ${Math.round(PR * 100)}%` : ''; try { document.exitPointerLock(); } catch (e) {} }
   else if (state === 'pause') { state = 'play'; show('paused', false); if (G) G.locked = false; lock(); }
 }
 function menuWolves() { wolves.length = 0; for (let k = 0; k < 3; k++) { const w = spawnWolf(); const a = k * 2.1; w.x = Math.cos(a) * 14; w.z = Math.sin(a) * 14; w.seed = a * 10; } }
@@ -2276,13 +2293,14 @@ $('play').onclick = start; $('again').onclick = start; $('toMenu').onclick = toM
 $('pauseB').onclick = togglePause; $('resume').onclick = togglePause;
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 
-let last = performance.now(), fpsAcc = 0, fpsN = 0;
-const PRMAX = Math.min(devicePixelRatio || 1, HIGH ? 2 : 1.25);
+let last = performance.now(), fpsAcc = 0, fpsN = 0, fpsA = 0, fpsB = 0, fpsShow = 0;
+const PRMAX = Math.min(devicePixelRatio || 1, HIGH ? 2 : LOW ? 1 : 1.25), PRMIN = LOW ? 0.55 : 0.7;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const rdt = (now - last) / 1000, dt = Math.min(0.05, rdt); last = now;
+  if (state === 'play') { fpsA += rdt; fpsB++; if (fpsA > 1) { fpsShow = Math.round(fpsB / fpsA); fpsA = fpsB = 0; } }
   step(state === 'pause' ? 0 : dt);
   renderer.render(scene, camera);
-  if (QUAL === 'auto' && state === 'play') { fpsAcc += dt; fpsN++; if (fpsAcc > 3) { const fps = fpsN / fpsAcc; fpsAcc = fpsN = 0; if (fps < 38 && PR > 0.7) { PR = Math.max(0.7, PR - 0.15); renderer.setPixelRatio(PR); onResize(); } else if (fps > 57 && PR < PRMAX) { PR = Math.min(PR + 0.1, PRMAX); renderer.setPixelRatio(PR); onResize(); } } }
+  if ((QUAL === 'auto' || LOW) && state === 'play') { fpsAcc += dt; fpsN++; if (fpsAcc > 2) { const fps = fpsN / fpsAcc; fpsAcc = fpsN = 0; if (fps < (LOW ? 30 : 38) && PR > PRMIN) { PR = Math.max(PRMIN, PR - 0.1); renderer.setPixelRatio(PR); onResize(); } else if (fps > (LOW ? 50 : 57) && PR < PRMAX) { PR = Math.min(PR + 0.1, PRMAX); renderer.setPixelRatio(PR); onResize(); } } }
   requestAnimationFrame(frame);
 }
 function step(dt) {
