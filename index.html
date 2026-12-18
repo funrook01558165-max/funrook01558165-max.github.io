@@ -3,77 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070912">
+<meta name="theme-color" content="#06070f">
 <title>Мои проекты — Джарвис, PLANET и игры</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef2ff;background:#070912;overflow-x:hidden}
-  .bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 20% 0%,rgba(80,120,255,.25),transparent 55%),radial-gradient(ellipse at 90% 30%,rgba(255,120,60,.18),transparent 50%),radial-gradient(ellipse at 40% 100%,rgba(60,220,160,.15),transparent 55%),#070912}
-  .stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
-  header{padding:calc(env(safe-area-inset-top) + 40px) 20px 10px;text-align:center}
-  h1{margin:0;font-size:clamp(34px,9vw,58px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#7fb2ff,#c08aff,#ffb07a);-webkit-background-clip:text;background-clip:text;color:transparent}
-  header p{opacity:.75;margin:10px auto 0;max-width:520px;line-height:1.5}
-  main{max-width:980px;margin:0 auto;padding:24px 16px 60px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-  .card{position:relative;border-radius:24px;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);overflow:hidden;display:flex;flex-direction:column;gap:12px;transition:transform .2s,border-color .2s}
-  .card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.3)}
-  .card .glow{position:absolute;width:220px;height:220px;border-radius:50%;filter:blur(60px);opacity:.45;top:-80px;right:-60px;pointer-events:none}
-  .ic{font-size:46px;line-height:1}
-  .tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.1);margin-right:6px}
-  h2{margin:0;font-size:24px}
+  html{scroll-behavior:smooth}
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef2ff;background:#06070f;overflow-x:hidden}
+  .bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 15% -10%,rgba(90,120,255,.32),transparent 55%),radial-gradient(ellipse at 95% 25%,rgba(255,110,60,.22),transparent 50%),radial-gradient(ellipse at 40% 110%,rgba(50,230,170,.18),transparent 55%),#06070f}
+  #s{position:fixed;inset:0;z-index:-1;pointer-events:none}
+  .blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(80px);opacity:.22;z-index:-1;pointer-events:none;animation:drift 22s ease-in-out infinite alternate}
+  .blob.a{background:#5b5bff;left:-18vmax;top:-12vmax}.blob.b{background:#ff7a3c;right:-20vmax;top:30vh;animation-delay:-8s}.blob.c{background:#2ee6a6;left:10vw;bottom:-28vmax;animation-delay:-15s}
+  @keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.15)}}
+
+  nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;background:rgba(6,7,15,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+  .logo{font-weight:900;font-size:18px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+  .logo i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;background:conic-gradient(from 0deg,#7fb2ff,#c08aff,#ffb07a,#7dffc4,#7fb2ff);animation:spin 6s linear infinite}
+  .logo i span{display:block;animation:spin 6s linear infinite reverse}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  nav .links{margin-left:auto;display:flex;gap:6px}
+  nav a{color:#cfd6ff;text-decoration:none;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}
+  nav a:hover{background:rgba(255,255,255,.08)}
+
+  header{padding:46px 20px 10px;text-align:center}
+  .hi{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:700;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+  .hi b{width:8px;height:8px;border-radius:50%;background:#3dff9a;box-shadow:0 0 10px #3dff9a;animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  h1{margin:18px 0 0;font-size:clamp(40px,11vw,76px);font-weight:900;line-height:1;letter-spacing:-1px;background:linear-gradient(90deg,#7fb2ff,#c08aff,#ff9ad0,#ffb07a,#7fb2ff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite;filter:drop-shadow(0 6px 30px rgba(140,120,255,.35))}
+  @keyframes shine{to{background-position:250% 0}}
+  .type{margin:16px auto 0;max-width:560px;min-height:3em;font-size:17px;line-height:1.5;color:#c7cdf0}
+  .type::after{content:"▍";animation:pulse 1s infinite;color:#c08aff}
+  .stats{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:26px auto 0;max-width:720px}
+  .stat{min-width:120px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+  .stat b{display:block;font-size:26px;font-weight:900}.stat span{font-size:12.5px;opacity:.7}
+
+  section.wrap{max-width:1020px;margin:0 auto;padding:34px 16px 0}
+  .sh{display:flex;align-items:center;gap:10px;margin:0 4px 16px;font-size:22px;font-weight:900}
+  .sh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.25),transparent)}
+
+  /* большая карточка игры */
+  .hero{position:relative;border-radius:28px;overflow:hidden;min-height:clamp(460px,62vw,560px);display:flex;align-items:flex-end;border:1px solid rgba(255,180,110,.3);box-shadow:0 20px 60px rgba(255,120,40,.15)}
+  .scene{position:absolute;inset:0;background:linear-gradient(180deg,#0a1030 0%,#1a1640 45%,#2a1a2a 75%,#120c10 100%)}
+  .moon{position:absolute;right:12%;top:12%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#e8dcb0 60%,#bfae80);box-shadow:0 0 60px 10px rgba(255,240,200,.35)}
+  .aur{position:absolute;left:-10%;right:-10%;top:6%;height:40%;background:linear-gradient(90deg,transparent,rgba(60,255,160,.25),rgba(160,90,255,.22),transparent);filter:blur(18px);transform:skewY(-6deg);animation:aur 9s ease-in-out infinite alternate}
+  @keyframes aur{to{transform:skewY(4deg) translateX(6%);opacity:.6}}
+  .trees{position:absolute;left:0;right:0;bottom:0;height:62%}
+  .trees svg{position:absolute;bottom:0;width:100%;height:100%}
+  .fire{position:absolute;left:50%;bottom:14%;width:46px;height:60px;transform:translateX(-50%)}
+  .fire span{position:absolute;left:50%;bottom:0;width:34px;height:52px;margin-left:-17px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 80%,#fff3b0,#ffb040 40%,#ff5a10 70%,transparent 72%);animation:flick .35s ease-in-out infinite alternate;filter:blur(.5px)}
+  .fire span:nth-child(2){width:22px;height:36px;margin-left:-11px;animation-duration:.27s;opacity:.9}
+  .fire::before{content:"";position:absolute;left:50%;bottom:-30px;width:260px;height:140px;margin-left:-130px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,140,50,.45),transparent 65%);animation:glow 1.3s ease-in-out infinite alternate}
+  @keyframes flick{to{transform:scaleY(1.12) scaleX(.92) skewX(4deg)}}
+  @keyframes glow{to{opacity:.6;transform:scale(1.08)}}
+  .eyes{position:absolute;bottom:30%;left:18%;display:flex;gap:9px;animation:blink 5s infinite}
+  .eyes i{width:7px;height:5px;border-radius:50%;background:#ff4a2a;box-shadow:0 0 8px #ff4a2a}
+  .eyes.r{left:auto;right:22%;bottom:26%;animation-delay:-2.3s}
+  @keyframes blink{0%,44%,48%,100%{opacity:1}46%{opacity:0}}
+  .ff{position:absolute;width:4px;height:4px;border-radius:50%;background:#d8ff7a;box-shadow:0 0 8px 2px rgba(200,255,100,.7);animation:fly 7s ease-in-out infinite}
+  @keyframes fly{0%,100%{transform:translate(0,0);opacity:.2}50%{transform:translate(30px,-26px);opacity:1}}
+  .hero .info{position:relative;padding:22px;width:100%;background:linear-gradient(0deg,rgba(6,7,15,.92),rgba(6,7,15,.4) 70%,transparent)}
+  .hero h2{margin:6px 0 6px;font-size:clamp(28px,7vw,44px);font-weight:900;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+  .hero p{margin:0 0 12px;max-width:620px;line-height:1.5;color:#e6dccf}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .chip{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,170,90,.14);border:1px solid rgba(255,170,90,.3);color:#ffd9b0}
+
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .card{position:relative;border-radius:24px;padding:2px;background:linear-gradient(var(--a,0deg),rgba(255,255,255,.22),rgba(255,255,255,.04) 40%,rgba(255,255,255,.04) 60%,rgba(255,255,255,.22));transition:transform .25s;transform-style:preserve-3d}
+  .card .in{position:relative;height:100%;border-radius:22px;padding:22px;background:linear-gradient(160deg,#12142a,#0b0c1a);overflow:hidden;display:flex;flex-direction:column;gap:12px}
+  .card .glow{position:absolute;width:240px;height:240px;border-radius:50%;filter:blur(60px);opacity:.5;top:-90px;right:-70px;pointer-events:none;transition:opacity .3s}
+  .card:hover .glow{opacity:.85}
+  .ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:36px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.09);margin-right:6px}
+  .card h3{margin:0;font-size:24px}
   .card p{margin:0;opacity:.8;line-height:1.5;font-size:15px}
   .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:6px}
-  a.btn{text-decoration:none;font-weight:800;font-size:15px;padding:12px 18px;border-radius:14px;color:#0b0d18;background:#fff}
-  a.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
-  .jar .glow{background:#3d8bff}.jar a.btn{background:linear-gradient(90deg,#7fb2ff,#4d7dff);color:#fff}
-  .pla .glow{background:#3ddc97}.pla a.btn{background:linear-gradient(90deg,#7dffc4,#2ec27e)}
-  .surv .glow{background:#ff8a3c}.surv a.btn{background:linear-gradient(90deg,#ffd98a,#ff9a3c)}
-  .ark .glow{background:#b05cff}.ark a.btn{background:linear-gradient(90deg,#ff7ab8,#8a5cff);color:#fff}
-  .note{grid-column:1/-1;text-align:center;opacity:.6;font-size:13px;line-height:1.6}
+  a.btn{position:relative;overflow:hidden;text-decoration:none;font-weight:800;font-size:15px;padding:12px 18px;border-radius:14px;color:#0b0d18;background:#fff;transition:transform .15s,box-shadow .2s}
+  a.btn:hover{transform:translateY(-2px)}a.btn:active{transform:scale(.97)}
+  a.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sweep 3.5s infinite}
+  @keyframes sweep{60%,100%{left:130%}}
+  a.btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)}a.btn.ghost::after{display:none}
+  .jar .glow{background:#3d8bff}.jar a.btn:not(.ghost){background:linear-gradient(90deg,#7fb2ff,#4d7dff);color:#fff;box-shadow:0 6px 24px rgba(77,125,255,.4)}
+  .pla .glow{background:#3ddc97}.pla a.btn:not(.ghost){background:linear-gradient(90deg,#7dffc4,#2ec27e);box-shadow:0 6px 24px rgba(46,194,126,.35)}
+  .surv a.btn{background:linear-gradient(90deg,#ffd98a,#ff9a3c);box-shadow:0 8px 30px rgba(255,140,40,.45);font-size:17px;padding:14px 26px}
+  .ark .glow{background:#b05cff}.ark a.btn:not(.ghost){background:linear-gradient(90deg,#ff7ab8,#8a5cff);color:#fff;box-shadow:0 6px 24px rgba(138,92,255,.4)}
+  .ark .in{background:radial-gradient(circle at 80% 120%,rgba(176,92,255,.25),transparent 60%),linear-gradient(160deg,#16122e,#0b0c1a)}
+  .ship{position:absolute;right:20px;bottom:70px;font-size:34px;animation:float 3s ease-in-out infinite;opacity:.9}
+  @keyframes float{50%{transform:translateY(-10px) rotate(-8deg)}}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+  .reveal.on{opacity:1;transform:none}
+  footer{max-width:1020px;margin:40px auto 0;padding:24px 16px calc(env(safe-area-inset-bottom) + 34px);text-align:center;font-size:13px;line-height:1.7;color:rgba(238,242,255,.6)}
+  footer .ok{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+  footer .ok span{padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+  @media (max-width:520px){.logo{font-size:15px;white-space:nowrap}nav a{font-size:13px;padding:7px 9px;white-space:nowrap}.moon{width:52px;height:52px;right:9%;top:7%}.hero{min-height:600px}.hero .info{padding:18px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="bg"></div>
-<canvas class="stars" id="s"></canvas>
-<header>
+<div class="bg"></div><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+<canvas id="s"></canvas>
+
+<nav>
+  <div class="logo"><i><span>✦</span></i> Мои проекты</div>
+  <div class="links"><a href="#games">🎮 Игры</a><a href="#apps">📱 Приложения</a></div>
+</nav>
+
+<header class="reveal">
+  <div class="hi"><b></b> Новое: большое обновление «Дикой ночи»</div>
   <h1>Мои проекты</h1>
-  <p>Приложения для Android и игры, в которые можно играть прямо в браузере, без скачивания.</p>
+  <div class="type" id="type"></div>
+  <div class="stats">
+    <div class="stat"><b data-n="4">0</b><span>проекта</span></div>
+    <div class="stat"><b data-n="600">0</b><span>блюд в PLANET</span></div>
+    <div class="stat"><b data-n="8">0</b><span>мест в «Дикой ночи»</span></div>
+    <div class="stat"><b data-n="16">0</b><span>достижений</span></div>
+  </div>
 </header>
-<main>
-  <section class="card jar"><div class="glow"></div>
-    <div class="ic">🤖</div>
-    <div><span class="tag">Android</span><span class="tag">Голосовой помощник</span></div>
-    <h2>J.A.R.V.I.S.</h2>
-    <p>Умный помощник на телефоне: голосовые команды, скины, боты, защита на случай потери телефона.</p>
-    <div class="btns"><a class="btn" href="https://github.com/funrook01558165-max/funrook01558165-max.github.io/releases/latest/download/jarvis.apk">⬇ Скачать APK</a><a class="btn ghost" href="jarvis.html">Подробнее</a></div>
-  </section>
-  <section class="card pla"><div class="glow"></div>
-    <div class="ic">🌍</div>
-    <div><span class="tag">Android</span><span class="tag">Еда и рецепты</span></div>
-    <h2>PLANET</h2>
-    <p>Почти 600 блюд со всего мира с фото и рецептами. Меню на неделю и список продуктов одной кнопкой.</p>
-    <div class="btns"><a class="btn" href="https://github.com/funrook01558165-max/funrook01558165-max.github.io/releases/latest/download/planet.apk">⬇ Скачать APK</a><a class="btn ghost" href="planet.html">Подробнее</a></div>
-  </section>
-  <section class="card surv"><div class="glow"></div>
-    <div class="ic">🌲</div>
-    <div><span class="tag">Игра</span><span class="tag">Выживание</span><span class="tag">3D</span></div>
-    <h2>Дикая ночь</h2>
-    <p>3D хоррор-выживание от первого лица: переживи три ночи в лесу. Сделай топор, руби деревья, строй загон и хижину, охоться и готовь еду на костре. Держи факел ближе… в темноте кто-то смотрит.</p>
-    <div class="btns"><a class="btn" href="survive.html">▶ Играть</a></div>
-  </section>
-  <section class="card ark"><div class="glow"></div>
-    <div class="ic">🚀</div>
-    <div><span class="tag">Игра</span><span class="tag">Аркада</span></div>
-    <h2>Звёздный страж</h2>
-    <p>Космическая аркада: волны врагов, улучшения после каждой волны и босс на каждой 5-й волне.</p>
-    <div class="btns"><a class="btn" href="game.html">▶ Играть</a></div>
-  </section>
-  <p class="note">APK ставится на Android. Если телефон спросит — разреши установку из этого источника.<br>Игры работают на любом телефоне и компьютере, даже на iPhone.</p>
-</main>
+
+<section class="wrap" id="games">
+  <div class="sh reveal">🎮 Игры</div>
+  <div class="hero reveal">
+    <div class="scene">
+      <div class="aur"></div><div class="moon"></div>
+      <div class="trees">
+        <svg viewBox="0 0 800 300" preserveAspectRatio="none"><path fill="#160f22" d="M0 300V150l30-60 30 60 20-80 25 80 30-100 30 100 25-70 30 70 40-120 35 120 30-60 25 60 30-90 30 90 35-130 35 130 25-70 30 70 30-100 30 100 25-60 30 60 40-110 30 110 30-80 30 80 25-60 20 60V300z"/></svg>
+        <svg viewBox="0 0 800 300" preserveAspectRatio="none"><path fill="#0b0810" d="M0 300V210l40-90 40 90 30-70 35 70 25-120 30 120 40-60 30 60 45-140 40 140 35-80 30 80 40-100 30 100 30-70 30 70 40-130 40 130 30-60 30 60 30-90 30 90V300z"/></svg>
+      </div>
+      <div class="eyes"><i></i><i></i></div><div class="eyes r"><i></i><i></i></div>
+      <div class="fire"><span></span><span></span></div>
+      <div id="ffs"></div>
+    </div>
+    <div class="info">
+      <span class="tag">3D</span><span class="tag">Выживание</span><span class="tag">Хоррор</span>
+      <h2>🌲 Дикая ночь</h2>
+      <p>В лес упал корабль пришельцев, и теперь огонь слушается тебя. Переживи три ночи, найди осколки звезды, построй домик, приручи лису и победи Хозяина леса.</p>
+      <div class="chips"><span class="chip">🐉 Дракончик</span><span class="chip">⚡ Стихии</span><span class="chip">🗿 Мини-боссы</span><span class="chip">🎣 Рыбалка</span><span class="chip">🌙 Бесконечная ночь</span><span class="chip">💾 Сохранения</span></div>
+      <div class="btns surv"><a class="btn" href="survive.html">▶ Играть</a></div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card ark reveal"><div class="in"><div class="glow"></div><div class="ship">🚀</div>
+      <div class="ic">👾</div>
+      <div><span class="tag">Игра</span><span class="tag">Аркада</span></div>
+      <h3>Звёздный страж</h3>
+      <p>Космическая аркада: волны врагов, улучшения после каждой волны и босс на каждой 5-й волне.</p>
+      <div class="btns"><a class="btn" href="game.html">▶ Играть</a></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="wrap" id="apps">
+  <div class="sh reveal">📱 Приложения для Android</div>
+  <div class="grid">
+    <div class="card jar reveal"><div class="in"><div class="glow"></div>
+      <div class="ic">🤖</div>
+      <div><span class="tag">Android</span><span class="tag">Голосовой помощник</span></div>
+      <h3>J.A.R.V.I.S.</h3>
+      <p>Умный помощник на телефоне: голосовые команды, скины, боты и защита на случай потери телефона.</p>
+      <div class="btns"><a class="btn" href="https://github.com/funrook01558165-max/funrook01558165-max.github.io/releases/latest/download/jarvis.apk">⬇ Скачать APK</a><a class="btn ghost" href="jarvis.html">Подробнее</a></div>
+    </div></div>
+    <div class="card pla reveal"><div class="in"><div class="glow"></div>
+      <div class="ic">🌍</div>
+      <div><span class="tag">Android</span><span class="tag">Еда и рецепты</span></div>
+      <h3>PLANET</h3>
+      <p>Почти 600 блюд со всего мира с фото и рецептами. Меню на неделю и список продуктов одной кнопкой.</p>
+      <div class="btns"><a class="btn" href="https://github.com/funrook01558165-max/funrook01558165-max.github.io/releases/latest/download/planet.apk">⬇ Скачать APK</a><a class="btn ghost" href="planet.html">Подробнее</a></div>
+    </div></div>
+  </div>
+</section>
+
+<footer class="reveal">
+  <div class="ok"><span>📱 Android</span><span>🍏 iPhone (игры)</span><span>💻 Компьютер</span></div>
+  APK ставится на Android. Если телефон спросит — разреши установку из этого источника.<br>Игры работают в браузере на любом телефоне и компьютере, даже на iPhone.
+</footer>
+
 <script>
-const c=document.getElementById('s'),x=c.getContext('2d');let st=[];
-function r(){c.width=innerWidth;c.height=innerHeight;st=Array.from({length:120},()=>[Math.random()*c.width,Math.random()*c.height,Math.random()*1.4+.3,Math.random()*6]);}
-addEventListener('resize',r);r();
-(function f(t){x.clearRect(0,0,c.width,c.height);for(const s of st){x.globalAlpha=.4+.4*Math.sin(t/900+s[3]);x.fillStyle='#fff';x.fillRect(s[0],s[1],s[2],s[2]);}requestAnimationFrame(f);})(0);
+// звёзды
+const c = document.getElementById('s'), x = c.getContext('2d'); let st = [], W = 0, H = 0;
+function rs() { W = c.width = innerWidth; H = c.height = innerHeight; st = Array.from({ length: Math.min(160, W * H / 6000 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .2, p: Math.random() * 6, s: Math.random() * .15 + .02 })); }
+rs(); addEventListener('resize', rs);
+let shoot = null;
+(function loop(t) {
+  x.clearRect(0, 0, W, H);
+  for (const s of st) { s.y -= s.s; if (s.y < 0) s.y = H; x.globalAlpha = .35 + Math.sin(t / 900 + s.p) * .35; x.fillStyle = '#fff'; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 7); x.fill(); }
+  if (!shoot && Math.random() < .004) shoot = { x: Math.random() * W, y: Math.random() * H * .4, l: 0 };
+  if (shoot) { shoot.l += 1; const k = shoot.l / 50; x.globalAlpha = 1 - k; const g = x.createLinearGradient(shoot.x, shoot.y, shoot.x - 90, shoot.y - 40); g.addColorStop(0, '#fff'); g.addColorStop(1, 'transparent'); x.strokeStyle = g; x.lineWidth = 2; x.beginPath(); x.moveTo(shoot.x, shoot.y); x.lineTo(shoot.x - 90, shoot.y - 40); x.stroke(); shoot.x += 9; shoot.y += 4; if (k >= 1) shoot = null; }
+  x.globalAlpha = 1; requestAnimationFrame(loop);
+})(0);
+// печатающийся текст
+const lines = ['Приложения для Android и игры прямо в браузере — без скачивания.', 'Джарвис слушает твои команды 🤖', 'PLANET знает, что приготовить на ужин 🍲', 'А в «Дикой ночи» кто-то смотрит из темноты… 👀'];
+let li = 0, ci = 0, del = false; const tp = document.getElementById('type');
+(function typing() { const L = lines[li]; tp.textContent = L.slice(0, ci); if (!del) { ci++; if (ci > L.length) { del = true; return setTimeout(typing, 2200); } } else { ci -= 2; if (ci <= 0) { del = false; li = (li + 1) % lines.length; ci = 0; } } setTimeout(typing, del ? 18 : 42); })();
+// светлячки в сцене игры
+const ffs = document.getElementById('ffs'); for (let i = 0; i < 14; i++) { const f = document.createElement('i'); f.className = 'ff'; f.style.left = Math.random() * 100 + '%'; f.style.top = 35 + Math.random() * 50 + '%'; f.style.animationDelay = -Math.random() * 7 + 's'; f.style.animationDuration = 5 + Math.random() * 5 + 's'; ffs.appendChild(f); }
+// появление при прокрутке + счётчики
+const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('on'); io.unobserve(e.target);
+  e.target.querySelectorAll('[data-n]').forEach(b => { const n = +b.dataset.n, t0 = performance.now(); (function up(t) { const k = Math.min(1, (t - t0) / 1400); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + (k === 1 && n >= 100 ? '+' : ''); if (k < 1) requestAnimationFrame(up); })(t0); }); }), { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(e => io.observe(e));
+// наклон карточек и вращение рамки
+document.querySelectorAll('.card,.hero').forEach(cd => {
+  cd.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = cd.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; cd.style.transform = `perspective(900px) rotateY(${px * 7}deg) rotateX(${-py * 7}deg)`; cd.style.setProperty('--a', Math.atan2(py, px) * 57 + 90 + 'deg'); });
+  cd.addEventListener('pointerleave', () => cd.style.transform = '');
+});
 </script>
 </body>
 </html>

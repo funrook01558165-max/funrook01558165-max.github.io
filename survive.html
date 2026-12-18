@@ -35,6 +35,26 @@
   #cross.on{background:#ff5030;width:14px;height:14px;margin:-7px 0 0 -7px;box-shadow:0 0 10px #f50,0 0 2px #000}
   #speed{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(190,250,255,0) 0deg 5deg,rgba(190,250,255,.55) 5.5deg,rgba(190,250,255,0) 6.4deg 9deg);-webkit-mask:radial-gradient(circle,transparent 30%,#000 80%);mask:radial-gradient(circle,transparent 30%,#000 80%)}
   #wflash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,200,120,.75),rgba(255,90,20,.45) 50%,rgba(120,20,0,.2))}
+  #hpL{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+  .hpb{position:absolute;left:0;top:0;height:4px;border-radius:3px;background:rgba(0,0,0,.55);box-shadow:0 0 0 1px rgba(0,0,0,.45);opacity:.55;display:none}
+  .hpb i{display:block;height:100%;width:100%;border-radius:3px;background:#ff5a3a}
+  .hpb.hot{opacity:1}.hpb.b{height:6px}.hpb.b i{background:linear-gradient(90deg,#c02a6a,#ff8a5a)}.hpb.a i{background:#ffd24a}.hpb.m i{background:#c58aff}
+  .dmgn{position:absolute;left:0;top:0;font:900 15px system-ui;color:#ffb347;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}
+  .dmgn.c{color:#fff06a;font-size:19px}
+  #combo{position:fixed;left:50%;top:calc(50% + 22px);transform:translateX(-50%);font:900 14px system-ui;color:#ffcf6a;text-shadow:0 2px 4px #000;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+  #mini{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 66px);width:88px;height:88px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.3),0 2px 10px rgba(0,0,0,.5);pointer-events:none}
+  #achT{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-20px);background:rgba(20,16,10,.85);border:1px solid #ffcf6a;color:#ffe2a8;font:800 14px system-ui;padding:8px 16px;border-radius:14px;opacity:0;transition:.35s;pointer-events:none;z-index:9;white-space:nowrap}
+  #achL,#jL{max-width:620px;width:100%;max-height:60vh;overflow-y:auto;text-align:left}
+  .achI{display:flex;gap:10px;align-items:center;padding:7px 10px;margin:5px 0;border-radius:12px;background:rgba(255,255,255,.06);opacity:.55}.achI.on{opacity:1;background:rgba(255,200,100,.14)}.achI b{font-size:24px}.achI small{opacity:.75}
+  .jI{padding:8px 10px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.4}.jI .t{display:block;margin-bottom:3px;color:#ffd98a;font-weight:800}
+  #menu{overflow-y:auto;justify-content:flex-start}#menu>:first-child{margin-top:auto}#menu>:last-child{margin-bottom:auto}
+  #bossui{right:120px}
+  #b_pow{right:calc(env(safe-area-inset-right) + 186px);bottom:calc(env(safe-area-inset-bottom) + 170px);border-color:rgba(200,140,255,.7)!important}
+  #k_pow{border-color:rgba(200,140,255,.7)}
+  #slowfx{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 40px rgba(120,160,255,.45);background:rgba(80,110,200,.08)}
+  #upL{display:flex;flex-direction:column;gap:7px;width:min(520px,94vw);max-height:64vh;overflow:auto}.uph{font:800 13px system-ui;color:#ffd98a;text-align:left;margin-top:6px;letter-spacing:1px}
+  #b_bow{right:calc(env(safe-area-inset-right) + 262px);bottom:calc(env(safe-area-inset-bottom) + 104px);display:none;border-color:rgba(230,200,140,.7)!important}
+  .slot.tl{font-size:14px;letter-spacing:-1px}
   #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 4px #000;pointer-events:none}
   #prompt{position:fixed;left:0;right:0;top:58%;text-align:center;font-weight:800;font-size:16px;text-shadow:0 2px 8px #000;pointer-events:none}
   #banner{position:fixed;left:0;right:0;top:24%;text-align:center;font-weight:900;font-size:clamp(22px,6.5vw,40px);text-shadow:0 3px 16px #000;pointer-events:none;padding:0 16px;transition:opacity .6s}
@@ -97,17 +117,17 @@
     <div class="bar">🍖<div class="track"><div id="foodF" class="fill food"></div></div></div>
     <div class="bar">🔥<div class="track"><div id="fuelF" class="fill fuel"></div></div></div>
   </div>
-  <div class="tr"><div class="col"><div id="dayT">День 1</div><div id="inv">🪵 0</div><div id="wxT" style="font-size:13px;opacity:.85"></div></div><button id="mapB">🗺</button><button id="fsB">⛶</button><button id="pauseB">⏸</button></div>
+  <div class="tr"><div class="col"><div id="dayT">День 1</div><div id="inv">🪵 0</div><div id="wxT" style="font-size:13px;opacity:.85"></div></div><button id="mapB">🗺</button><button id="fsB">⛶</button><button id="pauseB">⏸</button></div><canvas id="mini" width="88" height="88"></canvas>
 </div>
 <div id="bossui" class="hide"><div id="bname">ХОЗЯИН ЛЕСА</div><div class="track"><div id="bfill"></div></div></div>
-<div id="cross" class="hide"></div><div id="speed"></div><div id="wflash"></div>
+<div id="cross" class="hide"></div><div id="combo"></div><div id="slowfx"></div><div id="achT"></div><div id="speed"></div><div id="wflash"></div>
 <div id="prompt"></div>
 <div id="banner"></div>
 <div id="hurt"></div>
 <div id="vig"></div>
 <div id="scare"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
-<div id="touch" class="hide"><div id="joyB"><div id="joyK"></div></div><button class="tb" id="bJump">⤒</button><button class="tb" id="bCraft">🔨</button><button class="tb" id="bAct">✋</button><button class="tb" id="bFire">🔥</button><button class="tb ab" id="b_dash">💨</button><button class="tb ab" id="b_wave">💥</button><button class="tb ab" id="b_shield">🛡</button></div>
-<div id="abbar"><div class="abk" id="k_dash">💨<b>F</b></div><div class="abk" id="k_wave">💥<b>G</b></div><div class="abk" id="k_shield">🛡<b>V</b></div></div>
+<div id="touch" class="hide"><div id="joyB"><div id="joyK"></div></div><button class="tb" id="bJump">⤒</button><button class="tb" id="bCraft">🔨</button><button class="tb" id="bAct">✋</button><button class="tb" id="bFire">🔥</button><button class="tb ab" id="b_dash">💨</button><button class="tb ab" id="b_wave">💥</button><button class="tb ab" id="b_shield">🛡</button><button class="tb ab" id="b_pow">✨</button><button class="tb ab" id="b_bow">🏹</button></div>
+<div id="abbar"><div class="abk" id="k_dash">💨<b>F</b></div><div class="abk" id="k_wave">💥<b>G</b></div><div class="abk" id="k_shield">🛡<b>V</b></div><div class="abk" id="k_pow">✨<b>T</b></div></div>
 <div id="story"></div>
 <div id="shfx"></div>
 <div id="invbar" class="hide"></div>
@@ -118,7 +138,10 @@
 <div id="menu" class="ui hide">
   <h1>ДИКАЯ НОЧЬ</h1>
   <p class="sub">Прошлой ночью в лес упал корабль пришельцев. Ты коснулся его светящегося сердца — и теперь огонь слушается тебя. Найди три осколка звезды, получи новые силы и переживи три ночи… кто-то ещё ищет эти осколки.</p>
-  <button class="big" id="play">▶ Играть</button>
+  <button class="big" id="cont" style="display:none;margin-bottom:10px">💾 Продолжить</button>
+  <button class="big" id="play">▶ Новая игра</button>
+  <div class="row"><button class="small" id="diffB">😐 Нормальный</button><button class="small" id="fcB">🔥 Огонь</button><button class="small" id="hatB">🎩 Шапки волкам: выкл</button></div>
+  <div class="row"><button class="small" id="endB">🌙 Бесконечная ночь</button><button class="small" id="achB">🏅 Достижения</button></div>
   <div class="row"><button class="small" id="snd">🔊 Звук: вкл</button><button class="small" id="qual">⚙ Графика: авто</button></div>
   <div class="row"><label class="small sl">🎯 Чувствительность <input type="range" id="sens" min="0.3" max="3" step="0.1"><b class="sensV"></b></label></div>
   <div class="best" id="bestTxt"></div>
@@ -126,11 +149,15 @@
   <a class="back" href="index.html">← на главную</a>
 </div>
 <div id="mapUI" class="ui dim hide"><canvas id="mapC" width="480" height="480"></canvas><div class="best" id="mapL"></div><div class="row"><button class="small" id="mapX">✖ Закрыть карту</button></div></div>
+<div id="upUI" class="ui dim hide" style="z-index:12"><h1 style="font-size:clamp(26px,7vw,40px);margin:0 0 8px">✨ Прокачка</h1><div id="upL"></div><div class="row"><button class="small" id="upX">✖ Закрыть</button></div></div>
+<div id="achUI" class="ui dim hide" style="z-index:12"><h1 style="font-size:clamp(26px,7vw,40px);margin:0 0 8px">🏅 Достижения</h1><div id="achL"></div><div class="row"><button class="small" id="achX">✖ Закрыть</button></div></div>
+<div id="jUI" class="ui dim hide" style="z-index:12"><h1 style="font-size:clamp(26px,7vw,40px);margin:0 0 8px">📖 Дневник</h1><div id="jL"></div><div class="row"><button class="small" id="jX">✖ Закрыть</button></div></div>
 <div id="paused" class="ui dim hide">
   <h1 style="font-size:clamp(30px,8vw,48px)">Пауза</h1>
   <div class="best" id="fpsT" style="margin:0 0 10px"></div>
   <button class="big" id="resume">▶ Продолжить</button>
   <div class="row"><button class="small" id="quit">⟲ В меню</button><button class="small" id="snd2">🔊 Звук</button><button class="small" id="mus2">🎵 Музыка</button><button class="small" id="sndT">🔔 Проверить звук</button></div>
+  <div class="row"><button class="small" id="upB">✨ Прокачка</button><button class="small" id="jB">📖 Дневник</button><button class="small" id="achB2">🏅 Достижения</button></div>
   <div class="best" id="sndS" style="margin:6px 0 0;font-size:13px"></div>
   <div class="row"><label class="small sl">🎯 Чувствительность <input type="range" id="sens2" min="0.3" max="3" step="0.1"><b class="sensV"></b></label></div>
 </div>
@@ -156,7 +183,8 @@ const approach = (v, t, s) => v < t ? Math.min(t, v + s) : Math.max(t, v - s);
 const MOBILE = matchMedia('(pointer:coarse)').matches;
 let QUAL = localStorage.getItem('dn3_q') || 'auto';
 const HIGH = QUAL === 'high' || (QUAL === 'auto' && !MOBILE);
-const LOW = QUAL === 'low' || (QUAL === 'auto' && MOBILE);
+const LOW = QUAL === 'low' || QUAL === 'min' || (QUAL === 'auto' && MOBILE);
+let PERF = QUAL === 'min' ? 2 : 0; // турбо-уровень: 0 — обычно, 1-3 — игра упрощает графику ради FPS
 const setLoad = (p, t) => { $('lf').style.width = (p * 100) + '%'; if (t) $('ltxt').textContent = t; };
 
 // ===================================================================== ШУМ И РЕЛЬЕФ
@@ -367,7 +395,7 @@ function waterNormal() {
 
 // ===================================================================== СЦЕНА
 const renderer = new THREE.WebGLRenderer({ antialias: HIGH, powerPreference: 'high-performance' });
-let PR = Math.min(devicePixelRatio || 1, HIGH ? 2 : LOW ? 0.85 : 1.25);
+let PR = Math.min(devicePixelRatio || 1, HIGH ? 2 : QUAL === 'min' ? 0.6 : LOW ? 0.8 : 1.25);
 renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -392,7 +420,7 @@ scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xaaccff, 0x334422, 1); scene.add(hemi);
 const fireLight = new THREE.PointLight(0xff8a3a, 30, 40, 1.4); scene.add(fireLight);
 const torchLight = new THREE.PointLight(0xffaa55, 6, 22, 1.5); scene.add(torchLight);
-const ballLight = new THREE.PointLight(0xff7a2a, 0, 16, 1.6); scene.add(ballLight);
+const ballLight = new THREE.PointLight(0xff7a2a, 0, 16, 1.6); if (!LOW) scene.add(ballLight);
 
 const sky = new Sky(); sky.scale.setScalar(4500); scene.add(sky);
 const skyU = sky.material.uniforms;
@@ -686,7 +714,7 @@ function blobPts(n, cx, cy, cz, rx, ry, rz) { const a = []; for (let i = 0; i < 
 const leafDepth = t => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 });
 const TREE_SETS = [['oak', BARK, LEAF_OAK], ['autumn', BARK, LEAF_AUT], ['birch', BIRCH, LEAF_BIR], ['pine', BARK, PINE]];
 const TREE_MATS = {}, TREE_CHUNKS = [];
-function updateTreeChunks() { const cx = camera.position.x, cz = camera.position.z, D = LOW ? 90 : 170; for (const c of TREE_CHUNKS) c.tm.visible = c.lm.visible = Math.hypot(c.cx - cx, c.cz - cz) < D + 46; }
+function updateTreeChunks() { const cx = camera.position.x, cz = camera.position.z, D = (LOW ? 80 : 170) - PERF * 14; for (const c of TREE_CHUNKS) c.tm.visible = c.lm.visible = Math.hypot(c.cx - cx, c.cz - cz) < D + 46; }
 {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   for (const [type, bark, leaf] of TREE_SETS) {
@@ -979,7 +1007,7 @@ class PS {
     const m = new THREE.ShaderMaterial({ uniforms: { uTex: { value: tex }, uScale: U.pscale, uFogD: U.fogD, uFogC: U.fogC, uAdd: { value: add ? 1 : 0 }, uFogK: { value: fogK } }, vertexShader: PVS, fragmentShader: PFS, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
     this.pts = new THREE.Points(g, m); this.pts.frustumCulled = false; this.pts.renderOrder = add ? 6 : 5; scene.add(this.pts);
   }
-  emit(p) { if (this.list.length < this.max) { p.age = 0; if (p.rot === undefined) p.rot = Math.random() * TAU; this.list.push(p); } }
+  emit(p) { if (PERF && Math.random() < PERF * 0.22) return; if (this.list.length < this.max) { p.age = 0; if (p.rot === undefined) p.rot = Math.random() * TAU; this.list.push(p); } }
   push(x, y, z, s, r, g, b, a, rot = 0) { if (this.n >= this.max) return; const i = this.n++; this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z; this.size[i] = s; this.col[i * 4] = r; this.col[i * 4 + 1] = g; this.col[i * 4 + 2] = b; this.col[i * 4 + 3] = a; this.rot[i] = rot; }
   update(dt) {
     const l = this.list;
@@ -1118,8 +1146,10 @@ const _cv = new THREE.Vector3(), _ad = new THREE.Vector3(), _ao = new THREE.Vect
 function aimTarget() {
   camera.getWorldDirection(_ad); camera.getWorldPosition(_ao); let best = null, bc = 0.968;
   for (const w of wolves) { if (w.dying) continue; const tx = w.x - _ao.x, ty = w.y + 0.7 * w.scale - _ao.y, tz = w.z - _ao.z, L = Math.hypot(tx, ty, tz); if (L > 45 || L < 0.8) continue; const c = (tx * _ad.x + ty * _ad.y + tz * _ad.z) / L - (L < 6 ? -0.03 : 0); if (c > bc) { bc = c; best = w; } }
+  for (const w of mobs) { if (w.dead) continue; const tx = w.x - _ao.x, ty = mobCY(w) - _ao.y, tz = w.z - _ao.z, L = Math.hypot(tx, ty, tz); if (L > 45 || L < 0.8) continue; const c = (tx * _ad.x + ty * _ad.y + tz * _ad.z) / L; if (c > bc) { bc = c; best = w; } }
   return best;
 }
+function mobCY(o) { return o.y + (o.kind === 'golem' ? 2 : o.kind === 'ghost' ? 1 : o.kind === 'owl' ? 0.1 : 0.35); }
 const torchFlames = [flameMesh(0.3, 0.3, 2.3), flameMesh(0.22, 0.24, 6.9), flameMesh(0.26, 0.2, 11.1)]; for (const f of torchFlames) camera.add(f);
 const _tv = new THREE.Vector3();
 // ===================================================================== ТЕЛО ИГРОКА (видно, если посмотреть вниз)
@@ -1282,8 +1312,8 @@ function setMus(v) { A.mus = v; localStorage.setItem('dn_mus', v ? '1' : '0'); $
 $('mus2').onclick = () => setMus(!A.mus); setMus(A.mus);
 $('sndT').onclick = () => { audioUnlock(); if (!A.on) setSound(true); setTimeout(() => { if (A.ctx && A.ctx.state === 'running') { A.last = {}; S.goal(); } sndStatus(); }, 150); sndStatus(); };
 $('snd').onclick = () => { audioInit(); setSound(!A.on); }; $('snd2').onclick = () => setSound(!A.on); setSound(A.on);
-$('qual').textContent = '⚙ Графика: ' + { auto: 'авто', high: 'высокая', low: 'быстрая' }[QUAL];
-$('qual').onclick = () => { QUAL = { auto: 'high', high: 'low', low: 'auto' }[QUAL]; localStorage.setItem('dn3_q', QUAL); location.reload(); };
+$('qual').textContent = '⚙ Графика: ' + { auto: 'авто', high: 'высокая', low: 'быстрая', min: 'минимум' }[QUAL];
+$('qual').onclick = () => { QUAL = { auto: 'high', high: 'low', low: 'min', min: 'auto' }[QUAL] || 'auto'; localStorage.setItem('dn3_q', QUAL); location.reload(); };
 
 // ===================================================================== ПОГОДА И ВРЕМЯ СУТОК
 const CYCLE = 240;
@@ -1350,7 +1380,7 @@ function updateSky(t, dtt) {
   hemi.intensity = lerp(1.1, 0.46, nn) * (1 - W.cloud * 0.2) + W.flash * 3;
   const fog = scene.fog.color; fog.copy(COL.fogDay).lerp(COL.fogCloud, W.cloud * 0.8).lerp(COL.fogDusk, du * 0.7).lerp(COL.fogNight, nn).lerp(COL.flash, W.flash * 0.6);
   const mist = Math.exp(-(((((ph.dt + 10) % CYCLE) - 2) / 14) ** 2));
-  scene.fog.density = lerp(LOW ? 0.0085 : 0.0065, 0.018, nn) + W.rain * 0.012 + W.storm * 0.012 + mist * 0.018;
+  scene.fog.density = lerp(LOW ? 0.0085 : 0.0065, 0.018, nn) + PERF * 0.003 + W.rain * 0.012 + W.storm * 0.012 + mist * 0.018;
   U.fogD.value = scene.fog.density; U.fogC.value.copy(fog);
   renderer.toneMappingExposure = lerp(0.82, 1.12, nn) + W.flash * 0.8;
   dome.material.color.copy(fog); dome.material.opacity = W.cloud * 0.8 + nn * 0.1;
@@ -1376,10 +1406,10 @@ function updateSky(t, dtt) {
 }
 
 // ===================================================================== ИГРОК И УПРАВЛЕНИЕ
-const P = { x: 0, z: 6, y: 0, vy: 0, vx: 0, vz: 0, it: { stick: 0, log: 0, stone: 0, berry: 0, meat: 0, cooked: 0 }, axe: false, yaw: 0, pitch: -0.05, hp: 100, food: 100, sticks: 0, ground: true, bob: 0, stepPh: 0, lastSt: 0, cd: 0, swing: 0, inv: 0, kx: 0, kz: 0 };
+const P = { x: 0, z: 6, y: 0, vy: 0, vx: 0, vz: 0, it: { stick: 0, log: 0, stone: 0, berry: 0, meat: 0, cooked: 0, arrow: 0 }, axe: false, inBoat: false, yaw: 0, pitch: -0.05, hp: 100, food: 100, sticks: 0, ground: true, bob: 0, stepPh: 0, lastSt: 0, cd: 0, swing: 0, inv: 0, kx: 0, kz: 0 };
 const input = { jump: false };
 const keys = {};
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys[k] = true; if ((k === 'm' || k === 'ь' || k === 'escape') && !$('mapUI').classList.contains('hide')) { closeMap(); return; } if (k === 'e' || k === 'у') act(); if (state === 'play') { if (k === 'c' || k === 'с') (G.craft ? closeCraft() : openCraft()); if (k === 'q' || k === 'й') eat(); if (k === 'r' || k === 'к') rotBuild(); if (k === 'x' || k === 'ч') cancelBuild(); if (k === 'm' || k === 'ь') ($('mapUI').classList.contains('hide') ? openMap() : closeMap()); if (k === 'f' || k === 'а') useDash(); if (k === 'g' || k === 'п') useWave(); if (k === 'v' || k === 'м') useShield(); } if (k === ' ') input.jump = true; if (k === 'escape' && state === 'play' && !document.pointerLockElement) togglePause(); });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys[k] = true; if ((k === 'm' || k === 'ь' || k === 'escape') && !$('mapUI').classList.contains('hide')) { closeMap(); return; } if (k === 'e' || k === 'у') act(); if (state === 'play') { if (k === 'c' || k === 'с') (G.craft ? closeCraft() : openCraft()); if (k === 'q' || k === 'й') eat(); if (k === 'r' || k === 'к') rotBuild(); if (k === 'x' || k === 'ч') cancelBuild(); if (k === 'm' || k === 'ь') ($('mapUI').classList.contains('hide') ? openMap() : closeMap()); if (k === 'f' || k === 'а') useDash(); if (k === 'g' || k === 'п') useWave(); if (k === 'v' || k === 'м') useShield(); if (k === 't' || k === 'е') usePow(); if (k === 'b' || k === 'и') shootArrow(); if (k === 'u' || k === 'г') { togglePause(); openUp(); } } if (k === ' ') input.jump = true; if (k === 'escape' && state === 'play' && !document.pointerLockElement) togglePause(); });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 const cvs = renderer.domElement;
 function lock() { if (MOBILE) return; try { const r = cvs.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
@@ -1420,7 +1450,7 @@ const tEnd = e => { if (e.pointerId === joy.id) { joy.id = null; joy.dx = joy.dy
 addEventListener('pointerup', tEnd); addEventListener('pointercancel', tEnd);
 const tap = (id, f) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audioInit(); f(); });
 { const bf = $('bFire'); bf.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audioInit(); input.fireHold = true; castFire(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bf.addEventListener(ev, () => input.fireHold = false); } tap('bAct', () => act()); tap('bJump', () => input.jump = true); tap('bCraft', () => openCraft());
-tap('b_dash', () => useDash()); tap('b_wave', () => useWave()); tap('b_shield', () => useShield());
+tap('b_dash', () => useDash()); tap('b_wave', () => useWave()); tap('b_shield', () => useShield()); tap('b_pow', () => usePow()); tap('b_bow', () => shootArrow());
 tap('bPlace', () => placeBuild()); tap('bRot', () => rotBuild()); tap('bCancel', () => cancelBuild()); $('craftClose').onclick = () => closeCraft();
 
 
@@ -1567,6 +1597,16 @@ const RECIPES = [
   { id: 'axe', i: '🪓', name: 'Каменный топор', d: 'Рубит деревья на брёвна', need: { stick: 2, stone: 2 }, show: () => !P.axe },
   { id: 'fence', i: '🚧', name: 'Забор-частокол', d: 'Тени через него не пройдут. Окружи костёр — получится загон', need: { log: 2 }, build: true },
   { id: 'post', i: '🔥', name: 'Факел на шесте', d: 'Горит 4 минуты, тени боятся подходить', need: { stick: 3, stone: 1 }, build: true },
+  { id: 'spikes', i: '🦔', name: 'Шипы-ловушка', d: 'Ранят и замедляют теней и пауков', need: { stick: 3, stone: 1 }, build: true },
+  { id: 'pit', i: '🕳', name: 'Огненная яма', d: 'Жжёт врагов, которые в неё наступят', need: { log: 1, stone: 3 }, build: true },
+  { id: 'house', i: '🏠', name: 'Домик', d: 'Стены защищают, кровать лечит и сохраняет игру', need: { log: 8, stick: 6, stone: 3 }, build: true },
+  { id: 'garden', i: '🌱', name: 'Грядка с ягодами', d: 'Через 1.5 минуты вырастут ягоды, можно собирать снова', need: { stick: 2, berry: 2 }, build: true },
+  { id: 'rod', i: '🎣', name: 'Удочка', d: 'Лови рыбу у воды', need: { stick: 3, stone: 1 }, tool: 'rod', show: () => !tools().rod },
+  { id: 'bow', i: '🏹', name: 'Лук', d: 'Тихо стреляет стрелами (кнопка 🏹 / клавиша B)', need: { stick: 4, stone: 1 }, tool: 'bow', show: () => !tools().bow },
+  { id: 'arrow', i: '➶', name: 'Стрелы ×5', d: 'Для лука', need: { stick: 2, stone: 1 }, tool: 'arrow', show: () => tools().bow },
+  { id: 'spear', i: '🗡', name: 'Копьё', d: 'Бей врагов вблизи кнопкой ✋', need: { stick: 3, stone: 2 }, tool: 'spear', show: () => !tools().spear },
+  { id: 'lantern', i: '🏮', name: 'Фонарь', d: 'Твой факел светит намного ярче', need: { stick: 2, stone: 2, log: 1 }, tool: 'lantern', show: () => !tools().lantern },
+  { id: 'boat', i: '🛶', name: 'Лодка', d: 'Плавай по озеру', need: { log: 4, stick: 4 }, tool: 'boat', show: () => !tools().boat },
   { id: 'hut', i: '⛺', name: 'Шалаш', d: 'Внутри быстро лечишься и не мокнешь', need: { log: 3, stick: 4 }, build: true },
 ];
 const can = need => Object.entries(need).every(([k, v]) => P.it[k] >= v);
@@ -1578,7 +1618,7 @@ function openCraft() {
   for (const r of RECIPES) { if (r.show && !r.show()) continue; const ok = can(r.need), el = document.createElement('div'); el.className = 'rc' + (ok ? '' : ' no');
     el.innerHTML = `<span class="i2">${r.i}</span><div>${r.name}<small>${r.d}</small></div><span class="cost">${costTxt(r.need)}</span>`;
     el.onclick = () => { if (!can(r.need)) { S.nope(); el.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 220 }); return; }
-      if (r.build) { closeCraft(); startBuild(r.id); } else { pay(r.need); P.axe = true; S.craft(); closeCraft(); banner('🪓 Топор готов! Подойди к дереву и жми ✋', '#9dffb8', 3); } };
+      if (r.build) { closeCraft(); startBuild(r.id); } else if (r.tool) { pay(r.need); if (r.tool === 'arrow') P.it.arrow = (P.it.arrow || 0) + 5; else tools()[r.tool] = 1; S.craft(); closeCraft(); banner(`${r.i} ${r.name} — готово!`, '#9dffb8', 2.5); } else { pay(r.need); P.axe = true; S.craft(); closeCraft(); banner('🪓 Топор готов! Подойди к дереву и жми ✋', '#9dffb8', 3); } };
     box.appendChild(el); }
   show('craft', true); G.craft = true; if (document.pointerLockElement) { G.locked = false; try { document.exitPointerLock(); } catch (e) {} }
 }
@@ -1594,6 +1634,23 @@ function makePiece(type) {
     const h = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.22, 10), new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 1, emissive: 0x6a1c00, emissiveIntensity: 1 })); h.position.y = 2.15; g.add(h);
     if (!g.userData.ghost) { const fm = flameMesh(0.45, 0.85, Math.random() * 20); g.userData.flame = fm; }
     for (let k = 0; k < 3; k++) { const s2 = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.9, 6), logMat); const a = k / 3 * TAU; s2.position.set(Math.cos(a) * 0.22, 0.2, Math.sin(a) * 0.22); s2.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); g.add(s2); }
+  } else if (type === 'spikes') {
+    for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, r = k ? 0.55 : 0, c = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.95, 6), ringMat); c.position.set(Math.cos(a) * r, 0.4, Math.sin(a) * r); c.rotation.set(Math.sin(a) * 0.35 * (k ? 1 : 0), 0, -Math.cos(a) * 0.35 * (k ? 1 : 0)); g.add(c); }
+  } else if (type === 'pit') {
+    for (let k = 0; k < 10; k++) { const a = k / 10 * TAU, r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), STOM); r.position.set(Math.cos(a) * 0.75, 0.06, Math.sin(a) * 0.75); g.add(r); }
+    const coal = new THREE.Mesh(new THREE.CircleGeometry(0.65, 16), new THREE.MeshStandardMaterial({ color: 0x220a04, emissive: 0xff4a10, emissiveIntensity: 1.4, roughness: 1 })); coal.rotation.x = -Math.PI / 2; coal.position.y = 0.03; g.add(coal);
+  } else if (type === 'house') {
+    const wall = (w, h, x, z, ry) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.18), plankM); m.position.set(x, h / 2, z); m.rotation.y = ry; g.add(m); };
+    wall(3.4, 2.3, 0, -1.6, 0); wall(3.2, 2.3, -1.6, 0, Math.PI / 2); wall(3.2, 2.3, 1.6, 0, Math.PI / 2); wall(1.1, 2.3, -1.15, 1.6, 0); wall(1.1, 2.3, 1.15, 1.6, 0); wall(1.2, 0.5, 0, 1.6, 0); g.children[g.children.length - 1].position.y = 2.05;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.75, 1.5, 4), woodM); roof.rotation.y = Math.PI / 4; roof.position.y = 3.05; g.add(roof);
+    const fl = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 3.2), plankM); fl.position.y = 0.04; g.add(fl);
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 1.9), clothM); bed.position.set(-0.95, 0.2, -0.4); g.add(bed); const pil = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 0.35), HATW); pil.position.set(-0.95, 0.43, -1.15); g.add(pil);
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.5), woodM); ch.position.set(1.0, 0.25, -1.2); g.add(ch);
+  } else if (type === 'garden') {
+    const soil = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.16, 1.0), new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 1 })); soil.position.y = 0.08; g.add(soil);
+    const sp = new THREE.Group(), be = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color: 0x4a9a3a, roughness: 0.8 }), bm2 = new THREE.MeshStandardMaterial({ color: 0x3a4aa8, roughness: 0.4 });
+    for (let k = 0; k < 6; k++) { const x = -0.55 + (k % 3) * 0.55, z = k < 3 ? -0.25 : 0.25, c = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.45, 6), gm); c.position.set(x, 0.38, z); sp.add(c); for (let j = 0; j < 3; j++) { const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 4), bm2); b2.position.set(x + rnd(-0.08, 0.08), 0.35 + j * 0.08, z + rnd(-0.08, 0.08)); be.add(b2); } }
+    sp.position.y = 0.16; be.position.y = 0.16; g.add(sp); g.add(be); g.userData.sprouts = sp; g.userData.berries = be;
   } else if (type === 'hut') {
     const ridge = makeLog(2.8, 0.08); ridge.position.y = 1.75; g.add(ridge);
     for (const sx of [-1.3, 1.3]) for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.2, 7), logMat); p.position.set(sx, 0.85, sz * 0.62); p.rotation.x = sz * 0.68; g.add(p); }
@@ -1615,14 +1672,24 @@ function rotBuild() { if (buildMode) buildMode.rot += Math.PI / 4; }
 function cancelBuild() { if (!buildMode) return; scene.remove(buildMode.ghost); buildMode = null; show('buildbar', false); }
 function updateBuild() {
   const bm = buildMode; if (!bm) return;
-  const dist = bm.type === 'hut' ? 4 : 2.8, x = P.x - Math.sin(P.yaw) * dist, z = P.z - Math.cos(P.yaw) * dist, yaw = P.yaw + bm.rot;
-  let ok = hAt(x, z) > WATER + 0.15 && Math.hypot(x, z) > (bm.type === 'hut' ? 3.4 : 1.8) && Math.hypot(x, z) < 124 && slopeAt(x, z) < 0.7;
-  const rad = bm.type === 'hut' ? 1.5 : bm.type === 'fence' ? 1.2 : 0.4;
+  const dist = bm.type === 'hut' ? 4 : bm.type === 'house' ? 5 : 2.8, x = P.x - Math.sin(P.yaw) * dist, z = P.z - Math.cos(P.yaw) * dist, yaw = P.yaw + bm.rot;
+  let ok = hAt(x, z) > WATER + 0.15 && Math.hypot(x, z) > (bm.type === 'hut' ? 3.4 : bm.type === 'house' ? 5 : 1.8) && Math.hypot(x, z) < 124 && slopeAt(x, z) < 0.7;
+  const rad = bm.type === 'hut' ? 1.5 : bm.type === 'house' ? 2.4 : bm.type === 'fence' ? 1.2 : 0.4;
   if (ok) for (const t of trees) if (!t.gone && Math.abs(t.x - x) < 3 && Math.abs(t.z - z) < 3 && Math.hypot(t.x - x, t.z - z) < rad * 0.7 + 0.45 * t.s) { ok = false; break; }
   if (ok) for (const b of built) if (Math.hypot(b.x - x, b.z - z) < (b.type === 'fence' && bm.type === 'fence' ? 0.9 : 1.4)) { ok = false; break; }
   Object.assign(bm, { x, z, yaw, ok });
   bm.ghost.position.set(x, hAt(x, z), z); bm.ghost.rotation.y = yaw;
   bm.ghost.traverse(o => { if (o.isMesh) o.material = ok ? ghostOk : ghostBad; });
+}
+function buildAt(type, x, z, yaw) {
+  const bm = { type, x, z, yaw };
+  const g = makePiece(bm.type); g.position.set(bm.x, hAt(bm.x, bm.z), bm.z); g.rotation.y = bm.yaw; scene.add(g); if (g.userData.flame) scene.add(g.userData.flame);
+  const cx = Math.cos(bm.yaw), cz = -Math.sin(bm.yaw), col = [];
+  if (bm.type === 'fence') for (let k = -2; k <= 2; k++) col.push([bm.x + cx * k * 0.55, bm.z + cz * k * 0.55, 0.2]);
+  else if (bm.type === 'post') col.push([bm.x, bm.z, 0.12]);
+  else if (bm.type === 'house') { const sy = Math.sin(bm.yaw), cy = Math.cos(bm.yaw), P2 = (lx, lz) => col.push([bm.x + lx * cy + lz * sy, bm.z - lx * sy + lz * cy, 0.28]); for (let k = -1.6; k <= 1.61; k += 0.45) { P2(k, -1.6); P2(-1.6, k); P2(1.6, k); } for (const k of [-1.6, -1.15, -0.7, 0.7, 1.15, 1.6]) P2(k, 1.6); }
+  else if (bm.type === 'hut') for (const k of [-1.3, 1.3]) for (const sd of [-1, 1]) col.push([bm.x + cx * k + Math.sin(bm.yaw) * sd * 1.25, bm.z + cz * k + Math.cos(bm.yaw) * sd * 1.25, 0.12]);
+  built.push({ type: bm.type, x: bm.x, z: bm.z, yaw: bm.yaw, hp: bm.type === 'fence' ? 16 : bm.type === 'spikes' ? 12 : bm.type === 'pit' ? 20 : 30, g, col, burn: bm.type === 'post' ? 240 : 0 });
 }
 function placeBuild() {
   const bm = buildMode; if (!bm) return;
@@ -1630,12 +1697,7 @@ function placeBuild() {
   if (!bm.ok) { S.nope(); banner('Здесь нельзя строить', '#ff9a8a', 1.4); return; }
   if (!can(r.need)) { S.nope(); banner('Не хватает: ' + costTxt(r.need), '#ff9a8a', 2); cancelBuild(); return; }
   pay(r.need);
-  const g = makePiece(bm.type); g.position.set(bm.x, hAt(bm.x, bm.z), bm.z); g.rotation.y = bm.yaw; scene.add(g); if (g.userData.flame) scene.add(g.userData.flame);
-  const cx = Math.cos(bm.yaw), cz = -Math.sin(bm.yaw), col = [];
-  if (bm.type === 'fence') for (let k = -2; k <= 2; k++) col.push([bm.x + cx * k * 0.55, bm.z + cz * k * 0.55, 0.2]);
-  else if (bm.type === 'post') col.push([bm.x, bm.z, 0.12]);
-  else for (const k of [-1.3, 1.3]) for (const sd of [-1, 1]) col.push([bm.x + cx * k + Math.sin(bm.yaw) * sd * 1.25, bm.z + cz * k + Math.cos(bm.yaw) * sd * 1.25, 0.12]);
-  built.push({ type: bm.type, x: bm.x, z: bm.z, yaw: bm.yaw, hp: bm.type === 'fence' ? 16 : 30, g, col, burn: bm.type === 'post' ? 240 : 0 });
+  buildAt(bm.type, bm.x, bm.z, bm.yaw);
   S.build(); chips(bm.x, hAt(bm.x, bm.z) + 0.3, bm.z, 8);
   if (!can(r.need)) cancelBuild();
 }
@@ -1746,9 +1808,9 @@ function spawnAnimal(kind, anywhere) {
 }
 function removeAnimal(a) { const i = animals.indexOf(a); if (i >= 0) animals.splice(i, 1); scene.remove(a.m.root); }
 function hurtAnimal(a, dmg) {
-  if (a.dead) return; a.hp -= dmg; if (a.kind === 'boar' && a.hp > 0) { a.st = 'charge'; a.t = 5; S.grunt(a.x, a.z, 1); return; } a.st = 'flee'; a.t = 4; a.tyaw = Math.atan2(a.x - P.x, a.z - P.z);
+  if (a.dead || a.pet) return; a.hitT = T; dmgNum(a.x, a.y + ANH[a.kind], a.z, dmg); a.hp -= dmg; if (a.kind === 'boar' && a.hp > 0) { a.st = 'charge'; a.t = 5; S.grunt(a.x, a.z, 1); return; } a.st = 'flee'; a.t = 4; a.tyaw = Math.atan2(a.x - P.x, a.z - P.z);
   if (a.kind === 'deer') S.snort(a.x, a.z); else if (a.kind === 'boar') S.grunt(a.x, a.z, 1); else if (a.kind === 'fox') S.yip(a.x, a.z); else S.squeak(a.x, a.z);
-  if (a.hp <= 0) { a.dead = 0.001; a.speed = 0; S.thud(0.6, a.x, a.z, 'log'); }
+  if (a.hp <= 0) { if (a.kind === 'boar' && G) G.boarKill = true; a.dead = 0.001; a.speed = 0; S.thud(0.6, a.x, a.z, 'log'); }
 }
 function butcher(a) {
   const n = AK[a.kind].meat; S.butcher();
@@ -1757,20 +1819,22 @@ function butcher(a) {
 }
 function updateAnimals(dt, ph) {
   const want = { deer: ph.night > 0.6 ? 2 : 4, rabbit: ph.night > 0.6 ? 3 : 6, fox: ph.night > 0.6 ? 2 : 1, boar: 2 };
+  if (LOW || PERF) for (const k in want) want[k] = Math.max(1, Math.round(want[k] * (PERF >= 2 ? 0.4 : 0.6)));
   for (const kind of ['deer', 'rabbit', 'fox', 'boar']) if (animals.filter(a => a.kind === kind && !a.dead).length < want[kind] && Math.random() < dt * 0.2) spawnAnimal(kind);
   const pRun = Math.hypot(P.vx, P.vz) > 5;
   for (let i = animals.length - 1; i >= 0; i--) {
     const a = animals[i], K = AK[a.kind], deer = a.kind !== 'rabbit', m = a.m;
     if (a.dead) { a.dead += dt; m.body.rotation.z = Math.min(1, a.dead * 2.5) * 1.45; m.body.position.y = -Math.min(1, a.dead * 2.5) * K.drop; if (a.dead > 240) removeAnimal(a); continue; }
     const dP = Math.hypot(a.x - P.x, a.z - P.z);
-    if (dP > 120) { removeAnimal(a); continue; }
-    let threat = null; if (a.st !== 'charge' && dP < (pRun ? K.fr[0] : K.fr[1])) threat = [P.x, P.z];
-    for (const w of wolves) if (!w.dying && Math.hypot(w.x - a.x, w.z - a.z) < 14) { threat = [w.x, w.z]; break; }
+    if (dP > 120 && !a.pet) { removeAnimal(a); continue; }
+    let threat = null; if (a.st !== 'charge' && !a.pet && !(a.kind === 'fox' && !pRun && petFood()) && dP < (pRun ? K.fr[0] : K.fr[1])) threat = [P.x, P.z];
+    if (!a.pet) for (const w of wolves) if (!w.dying && Math.hypot(w.x - a.x, w.z - a.z) < 14) { threat = [w.x, w.z]; break; }
     if (threat && a.st !== 'flee' && a.st !== 'charge') { a.st = 'flee'; a.t = rnd(3, 5); if (a.kind === 'deer') S.snort(a.x, a.z); else if (a.kind === 'boar') S.grunt(a.x, a.z, 0.6); else if (a.kind === 'rabbit' && Math.random() < 0.4) S.squeak(a.x, a.z); }
     a.t -= dt;
     let sp = 0;
-    if (a.st === 'flee') { if (threat) a.tyaw = Math.atan2(a.x - threat[0], a.z - threat[1]) + Math.sin(T * 2 + i) * 0.4; sp = K.fsp; if (a.t <= 0 && !threat) { a.st = 'wander'; a.t = rnd(2, 5); } }
-    else if (a.st === 'charge') { a.tyaw = Math.atan2(P.x - a.x, P.z - a.z); sp = 8.5; if (dP < 1.5 && state === 'play') { hurtPlayer(12, a.x, a.z); a.st = 'flee'; a.t = 3; a.tyaw += Math.PI; } else if (a.t <= 0 || dP > 30) { a.st = 'wander'; a.t = 3; } if (Math.random() < dt * 2) S.grunt(a.x, a.z, 0.8); }
+    if (a.pet) { sp = updatePet(a, dt); }
+    else if (a.st === 'flee') { if (threat) a.tyaw = Math.atan2(a.x - threat[0], a.z - threat[1]) + Math.sin(T * 2 + i) * 0.4; sp = K.fsp; if (a.t <= 0 && !threat) { a.st = 'wander'; a.t = rnd(2, 5); } }
+    else if (a.st === 'charge') { a.tyaw = Math.atan2(P.x - a.x, P.z - a.z); sp = 8.5; if (dP < 1.5 && state === 'play') { hurtPlayer(12 * DIFF[diffI].dmg, a.x, a.z); a.st = 'flee'; a.t = 3; a.tyaw += Math.PI; } else if (a.t <= 0 || dP > 30) { a.st = 'wander'; a.t = 3; } if (Math.random() < dt * 2) S.grunt(a.x, a.z, 0.8); }
     else if (a.st === 'wander') { sp = K.wsp; if (a.t <= 0) { if (Math.random() < 0.55) { a.st = 'graze'; a.t = rnd(3, 8); } else { a.tyaw += rnd(-1.2, 1.2); a.t = rnd(2, 6); } } }
     else { sp = 0; if (a.t <= 0) { a.st = 'wander'; a.t = rnd(2, 6); a.tyaw += rnd(-1, 1); } }
     const ax = a.x + Math.sin(a.tyaw) * 3, az = a.z + Math.cos(a.tyaw) * 3;
@@ -1783,7 +1847,7 @@ function updateAnimals(dt, ph) {
     a.ph += dt * (deer ? (a.speed > 4 ? K.ph[0] : K.ph[1]) : 9) * Math.min(1, a.speed / 1.2 + 0.001);
     a.graze = lerp(a.graze, a.st === 'graze' ? 1 : 0, Math.min(1, dt * 2.5));
     // анимация
-    m.root.position.set(a.x, a.y, a.z); m.root.rotation.y = a.yaw; { const VD = LOW ? 50 : 75; m.root.visible = Math.abs(a.x - P.x) < VD && Math.abs(a.z - P.z) < VD; }
+    m.root.position.set(a.x, a.y, a.z); m.root.rotation.y = a.yaw; { const VD = (LOW ? 50 : 75) - PERF * 8; m.root.visible = Math.abs(a.x - P.x) < VD && Math.abs(a.z - P.z) < VD; }
     const mv = Math.min(1, a.speed / 1.2);
     if (deer) {
       const run = a.speed > 4, A0 = run ? 0.75 : 0.38; if (m.tail) m.tail.rotation.y = Math.sin(T * 3 + i) * 0.3;
@@ -1963,11 +2027,12 @@ function useWave() {
   if (!abReady('wave')) return; G.abT.wave = AB.wave.cd; G.waveFx = 1; P.swing = 1; G.shake = 0.35; S.wave();
   for (let i = 0; i < 160; i++) { const a = i / 160 * TAU, sp = rnd(10, 14); FIRE.emit({ x: P.x + Math.cos(a) * 0.6, y: P.y + rnd(0.2, 1.0), z: P.z + Math.sin(a) * 0.6, vx: Math.cos(a) * sp, vy: rnd(0, 1.5), vz: Math.sin(a) * sp, life: rnd(0.5, 0.8), s0: rnd(0.35, 0.6), s1: 0.1, c0: [1, 0.85, 0.5], c1: [1, 0.25, 0.05], a0: 1, a1: 0, drag: 2.2, grav: -1 }); }
   for (let j = 0; j < 12; j++) { const a = j / 12 * TAU + rnd(-0.1, 0.1), r = rnd(3.5, 7), x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r, y = hAt(x, z); for (let k = 0; k < (LOW ? 8 : 14); k++) FIRE.emit({ x: x + rnd(-0.3, 0.3), y: y + rnd(0, 0.5), z: z + rnd(-0.3, 0.3), vx: rnd(-0.3, 0.3), vy: rnd(5, 11), vz: rnd(-0.3, 0.3), life: rnd(0.4, 0.8), s0: rnd(0.4, 0.7), s1: 0.08, c0: [1, 0.85, 0.45], c1: [1, 0.25, 0.05], a0: 1, a1: 0 }); }
-  for (const w of wolves) { const d = Math.hypot(w.x - P.x, w.z - P.z); if (d < 11) { hurtWolf(w, w.boss ? 6 : 3, P.x, P.z); if (!w.boss) { w.x += (w.x - P.x) / (d || 1) * 3; w.z += (w.z - P.z) / (d || 1) * 3; } } }
+  for (const w of wolves) { const d = Math.hypot(w.x - P.x, w.z - P.z); if (d < 11 + 3 * X().up.wave) { hurtWolf(w, w.boss ? 6 : 3, P.x, P.z); if (!w.boss) { w.x += (w.x - P.x) / (d || 1) * 3; w.z += (w.z - P.z) / (d || 1) * 3; } } }
+  for (const o of mobs) if (!o.dead && Math.hypot(o.x - P.x, o.z - P.z) < 11 + 3 * X().up.wave) hurtMob(o, MOBK[o.kind].boss ? 5 : 3);
   for (const a of animals) if (!a.dead && Math.hypot(a.x - P.x, a.z - P.z) < 14) { a.st = 'flee'; a.t = 4; a.tyaw = Math.atan2(a.x - P.x, a.z - P.z); }
   if (HR.st !== 'off' && Math.hypot(HR.x - P.x, HR.z - P.z) < 16) hrVanish();
 }
-function useShield() { if (!abReady('shield')) return; G.abT.shield = AB.shield.cd; G.shieldT = 6; S.shield(); }
+function useShield() { if (!abReady('shield')) return; G.abT.shield = AB.shield.cd; G.shieldT = 6 + 2 * X().up.shield; S.shield(); }
 
 // --- субтитры истории
 const sayQ = []; let sayT = 0;
@@ -2087,13 +2152,13 @@ function castFire() {
   if (state !== 'play') return;
   if (buildMode) { placeBuild(); return; }
   if (P.cd > 0) return;
-  P.cd = 0.32; P.castT = 1;
+  P.cd = 0.32 * (1 - 0.15 * (G.ext ? X().up.rate : 0)); P.castT = 1;
   const o = camera.localToWorld(new THREE.Vector3(-0.2, -0.12, -0.65)), d = new THREE.Vector3(); camera.getWorldDirection(d);
-  const sp = 34; let vx = d.x * sp, vy = d.y * sp + 1.2, vz = d.z * sp;
+  const bolt = G.ext && X().elem === 'bolt', sp = bolt ? 60 : 34; let vx = d.x * sp, vy = d.y * sp + (bolt ? 0 : 1.2), vz = d.z * sp;
   const w = aimTarget();
-  if (w) { const t = Math.hypot(w.x - o.x, w.z - o.z) / sp, lead = Math.min(w.speed, 9) * t, px = w.x + Math.sin(w.yaw) * lead, pz = w.z + Math.cos(w.yaw) * lead, py = w.y + 0.7 * w.scale, dx = px - o.x, dy = py - o.y, dz = pz - o.z, l = Math.hypot(dx, dy, dz); vx = dx / l * sp; vy = dy / l * sp + 1.5 * l / sp; vz = dz / l * sp; }
-  balls.push({ x: o.x, y: o.y, z: o.z, vx, vy, vz, life: 2.4 });
-  for (let k = 0; k < 14; k++) FIRE.emit({ x: o.x, y: o.y, z: o.z, vx: vx * 0.15 + rnd(-1.5, 1.5), vy: vy * 0.15 + rnd(-1, 1.5), vz: vz * 0.15 + rnd(-1.5, 1.5), life: rnd(0.15, 0.35), s0: rnd(0.05, 0.12), s1: 0.01, c0: [1, 0.8, 0.4], c1: [1, 0.3, 0.05], a0: 1, a1: 0 });
+  if (w) { const t = Math.hypot(w.x - o.x, w.z - o.z) / sp, lead = w.mob ? 0 : Math.min(w.speed, 9) * t, px = w.x + Math.sin(w.yaw) * lead, pz = w.z + Math.cos(w.yaw) * lead, py = w.mob ? mobCY(w) : w.y + 0.7 * w.scale, dx = px - o.x, dy = py - o.y, dz = pz - o.z, l = Math.hypot(dx, dy, dz); vx = dx / l * sp; vy = dy / l * sp + (bolt ? 0 : 1.5 * l / sp); vz = dz / l * sp; }
+  balls.push({ x: o.x, y: o.y, z: o.z, vx, vy, vz, life: 2.4, bolt });
+  for (let k = 0; k < 14; k++) FIRE.emit({ x: o.x, y: o.y, z: o.z, vx: vx * 0.15 + rnd(-1.5, 1.5), vy: vy * 0.15 + rnd(-1, 1.5), vz: vz * 0.15 + rnd(-1.5, 1.5), life: rnd(0.15, 0.35), s0: rnd(0.05, 0.12), s1: 0.01, c0: FCE().c0, c1: FCE().c1, a0: 1, a1: 0 });
   S.fireball();
 }
 function nearestTarget() {
@@ -2109,6 +2174,7 @@ function nearestTarget() {
   for (const sh of shards) if (!sh.got && Math.abs(sh.x - P.x) < 3.5 && Math.abs(sh.z - P.z) < 3.5) consider('shard', sh, sh.x, sh.z, '💠 Взять осколок звезды', 3.2);
   if (!bestT) for (const t of trees) { if (t.gone || Math.abs(t.x - P.x) > 3 || Math.abs(t.z - P.z) > 3) continue; consider(P.axe ? 'tree' : 'noaxe', t, t.x, t.z, P.axe ? '🪓 Рубить дерево' : '🌳 Нужен топор, чтобы рубить (🔨)', 1.0 + 0.45 * t.s); }
   if (!bestT || bestT.kind === 'noaxe' || bestT.kind === 'tree') { const pt = placeTarget(); if (pt) bestT = pt; }
+  { const et = extraTarget(); if (et && (!bestT || ['reel', 'stab', 'feedfox'].includes(et.kind) || bestT.kind === 'noaxe' || bestT.kind === 'tree')) bestT = et; }
   if (Math.hypot(P.x, P.z) < 3.2) {
     const it = P.it;
     if (it.meat > 0) bestT = { kind: 'fire', label: `🍖 Пожарить мясо (${it.meat})` };
@@ -2130,6 +2196,7 @@ function act() {
   else if (t.kind === 'shard') pickShard(t.o);
   else if (['climb', 'down', 'loot', 'altar', 'note'].includes(t.kind)) placeAct(t);
   else if (t.kind === 'tree') chopTree(t.o);
+  else if (['reel', 'fish', 'stab', 'feedfox', 'harvest', 'sleep', 'boat', 'unboat'].includes(t.kind)) extraAct(t);
   else if (t.kind === 'noaxe') { banner('Сначала сделай топор 🪓 — кнопка 🔨', '#ffcf8a', 2.5); }
   else if (t.kind === 'fire') {
     if (it.meat > 0) { G.cooked += it.meat; it.cooked += it.meat; banner(`🍖 Пожарено мяса: ${it.meat}`, '#ffd28a', 2); it.meat = 0; S.sizzle(); }
@@ -2149,17 +2216,18 @@ function spawnWolf(isBoss, nearX, nearZ) {
   let x = 0, z = 0;
   const cx = nearX ?? P.x, cz = nearZ ?? P.z;
   for (let k = 0; k < 20; k++) { const a = rnd(0, TAU), d = nearX !== undefined ? rnd(3, 6) : rnd(42, 60); x = cx + Math.cos(a) * d; z = cz + Math.sin(a) * d; if (Math.hypot(x, z) < WR - 3 && hAt(x, z) > WATER + 0.3) break; }
-  const n = G ? Math.max(1, G.night) : 1;
+  const n = G ? Math.max(1, Math.min(6, G.night)) : 1;
   const w = { x, z, y: hAt(x, z), yaw: 0, hp: 1 + n, max: 1 + n, st: 'stalk', t: 0, ph: rnd(0, TAU), orbit: rnd(9, 15) * (Math.random() < 0.5 ? 1 : -1), atkT: rnd(3, 7), speed: 0, flash: 0, dying: 0, seed: Math.random() * 100, dmg: 10 + n * 3, scale: 1, t2: 0 };
   if (isBoss) Object.assign(w, { boss: true, hp: 40, max: 40, scale: 3.2, dmg: 28, atkT: 5, orbit: 14, summonT: 6 });
+  { const D0 = DIFF[diffI]; w.hp *= D0.hp; if (G && G.endless && isBoss) w.hp *= 1 + G.night * 0.1; w.max = w.hp; w.dmg *= D0.dmg; }
   wolves.push(w); return w;
 }
-function hurtWolf(w, dmg, fx, fz) {
+function hurtWolf(w, dmg, fx, fz, crit) {
   if (w.dying) return;
-  w.hp -= dmg; w.flash = 0.25;
+  w.hp -= dmg; w.flash = 0.25; w.hitT = T; if (state === 'play') dmgNum(w.x, w.y + 1.5 * w.scale, w.z, dmg, crit);
   const dx = w.x - fx, dz = w.z - fz, d = Math.hypot(dx, dz) || 1;
   if (!w.boss) { w.x += dx / d * 1.2; w.z += dz / d * 1.2; w.st = 'flee'; w.t = 1.2; }
-  if (w.hp <= 0) { w.dying = 1.2; if (G) G.kills++; S.growl(w.x, w.z); if (w.boss) { $('bossui').classList.add('hide'); banner('Хозяин леса повержен!', '#9dffb8', 4); S.win(); } }
+  if (w.hp <= 0) { w.dying = 1.2; if (G) { G.kills++; addPts(w.boss ? 10 : 1); } S.growl(w.x, w.z); if (w.boss) { $('bossui').classList.add('hide'); banner('Хозяин леса повержен!', '#9dffb8', 4); S.win(); if (G) G.bossKilled = true; } }
 }
 function hurtPlayer(d, fx, fz) {
   if (P.inv > 0 || G.god) return;
@@ -2185,6 +2253,7 @@ function makeWolf(boss) {
   for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 6), m); e.position.set(sx * 0.08, 0.15, -0.04); e.rotation.set(-0.15, 0, -sx * 0.25); head.add(e);
     const ey = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), WEYE); ey.position.set(sx * 0.065, 0.035, 0.12); head.add(ey);
     const f = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.05, 5), WFANG); f.position.set(sx * 0.03, -0.09, 0.28); f.rotation.x = Math.PI; head.add(f); }
+  if (HATS) addHat(head, boss);
   if (boss) for (const sx of [-1, 1]) { const V = (x, y, z) => new THREE.Vector3(sx * x, y, z); const p = [V(0.08, 0.1, -0.02), V(0.18, 0.25, -0.08), V(0.28, 0.42, -0.02), V(0.3, 0.58, 0.1)]; for (let k = 0; k < 3; k++) capsuleBetween(head, AM.antler, p[k], p[k + 1], 0.03 - k * 0.006); }
   const tail = new THREE.Group(); tail.position.set(0, 0.84, -0.66); body.add(tail); const tm2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.4, 3, 8), m); tm2.rotation.x = -0.9; tm2.position.set(0, -0.12, -0.16); tail.add(tm2);
   const legs = [];
@@ -2218,10 +2287,10 @@ function drawWolf(w, dt) {
 }
 function cleanWolfMeshes() { for (const [w, M] of wolfMeshes) if (!wolves.includes(w)) { scene.remove(M.root); M.root.traverse(o => { if (o.isMesh && o.geometry !== SPH) o.geometry.dispose(); }); M.mat.dispose(); wolfMeshes.delete(w); } }
 function updateWolves(dt, ph) {
-  cleanWolfMeshes();
+  cleanWolfMeshes(); if (state === 'play') trapWolves(dt);
   const fr = fireR();
   for (let i = wolves.length - 1; i >= 0; i--) {
-    const w = wolves[i]; w.flash = Math.max(0, w.flash - dt);
+    const w = wolves[i]; w.flash = Math.max(0, w.flash - dt); if (!w.dying) frost(w, dt);
     if (w.dying) { w.dying -= dt; if (Math.random() < 0.8) FIRE.emit({ x: w.x + rnd(-0.4, 0.4) * w.scale, y: w.y + rnd(0.3, 1) * w.scale, z: w.z + rnd(-0.4, 0.4) * w.scale, vx: 0, vy: rnd(0.5, 2), vz: 0, life: 0.8, s0: 0.1, s1: 0.02, c0: [1, 0.5, 0.2], a0: 1, a1: 0 }); drawWolf(w, dt); if (w.dying <= 0) wolves.splice(i, 1); continue; }
     if (ph.night < 0.3 && state === 'play') { w.dying = 1.2; continue; }
     const dx = P.x - w.x, dz = P.z - w.z, d = Math.hypot(dx, dz) || 1;
@@ -2245,7 +2314,7 @@ function updateWolves(dt, ph) {
       const fd = Math.hypot(w.x, w.z) || 1;
       if (fr > 0 && fd < fr + 1.5) { tx = w.x / fd; tz = w.z / fd; sp = 7; if (w.st === 'attack') { w.st = 'flee'; w.t = 1; w.atkT = 3; } }
     }
-    w.speed = lerp(w.speed, sp, Math.min(1, dt * 4));
+    w.speed = lerp(w.speed, sp * slowMul(w), Math.min(1, dt * 4));
     if (sp > 0) { const ty = Math.atan2(tx, tz); let dy = ty - w.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.yaw += dy * Math.min(1, dt * 6); }
     w.x += Math.sin(w.yaw) * w.speed * dt; w.z += Math.cos(w.yaw) * w.speed * dt;
     w.ph += dt * (2 + w.speed * 1.4);
@@ -2264,17 +2333,20 @@ function updateWolves(dt, ph) {
 function updateBalls(dt) {
   ballLight.intensity = 0;
   for (let i = balls.length - 1; i >= 0; i--) {
-    const b = balls[i]; b.life -= dt; b.vy -= 3 * dt;
+    const b = balls[i]; b.life -= dt; if (b.arrow) b.vy -= 9.8 * dt; else if (!b.bolt) b.vy -= 3 * dt;
+    if (b.tgt && !b.tgt.dying && !b.tgt.dead) { const t = b.tgt, ty = t.mob ? mobCY(t) : t.y + 0.7 * t.scale, dx = t.x - b.x, dy = ty - b.y, dz = t.z - b.z, l = Math.hypot(dx, dy, dz) || 1, sp = Math.hypot(b.vx, b.vy, b.vz), k = Math.min(1, dt * 6); b.vx = lerp(b.vx, dx / l * sp, k); b.vy = lerp(b.vy, dy / l * sp, k); b.vz = lerp(b.vz, dz / l * sp, k); }
     b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
-    for (let k = 0; k < 3; k++) FIRE.emit({ x: b.x + rnd(-0.08, 0.08), y: b.y + rnd(-0.08, 0.08), z: b.z + rnd(-0.08, 0.08), vx: rnd(-0.4, 0.4), vy: rnd(0, 0.8), vz: rnd(-0.4, 0.4), life: rnd(0.3, 0.6), s0: 0.42, s1: 0.05, c0: [1, 0.7, 0.3], c1: [0.9, 0.2, 0.02], a0: 0.9, a1: 0 });
-    FIRE.push(b.x, b.y, b.z, 0.55, 1, 0.9, 0.6, 1); FIREFAR.push(b.x, b.y, b.z, 1.6, 1, 0.45, 0.1, 0.5); if (Math.random() < 0.5) SMOKE.emit({ x: b.x, y: b.y, z: b.z, vx: 0, vy: 0.4, vz: 0, life: 0.8, s0: 0.2, s1: 0.6, c0: [0.15, 0.12, 0.1], a0: 0.3, a1: 0 });
-    ballLight.position.set(b.x, b.y, b.z); ballLight.intensity = 14;
+    if (b.arrow) arrowDraw(b); else {
+    for (let k = 0; k < 3; k++) FIRE.emit({ x: b.x + rnd(-0.08, 0.08), y: b.y + rnd(-0.08, 0.08), z: b.z + rnd(-0.08, 0.08), vx: rnd(-0.4, 0.4), vy: rnd(0, 0.8), vz: rnd(-0.4, 0.4), life: rnd(0.3, 0.6), s0: 0.42, s1: 0.05, c0: FCE().c0, c1: FCE().c1, a0: 0.9, a1: 0 });
+    FIRE.push(b.x, b.y, b.z, 0.55, 1, 0.9, 0.6, 1); { const g = FCE().g; FIREFAR.push(b.x, b.y, b.z, 1.6, g[0], g[1], g[2], 0.5); } if (Math.random() < 0.5) SMOKE.emit({ x: b.x, y: b.y, z: b.z, vx: 0, vy: 0.4, vz: 0, life: 0.8, s0: 0.2, s1: 0.6, c0: [0.15, 0.12, 0.1], a0: 0.3, a1: 0 });
+    ballLight.position.set(b.x, b.y, b.z); ballLight.intensity = 14; ballLight.color.setHex(FCE().hex); }
     let hit = b.life <= 0 || b.y < hAt(b.x, b.z) + 0.05;
-    for (const w of wolves) { if (w.dying) continue; const s = w.scale; if (Math.hypot(b.x - w.x, b.z - w.z) < 0.85 * s && b.y > w.y && b.y < w.y + 1.4 * s) { hurtWolf(w, 1, b.x, b.z); hit = true; break; } }
-    if (!hit) for (const a of animals) { if (a.dead) continue; const ar = AK[a.kind].hr[0], ah = AK[a.kind].hr[1]; if (Math.hypot(b.x - a.x, b.z - a.z) < ar && b.y > a.y - 0.2 && b.y < a.y + ah) { hurtAnimal(a, 1); hit = true; break; } }
+    for (const w of wolves) { if (w.dying) continue; const s = w.scale; if (Math.hypot(b.x - w.x, b.z - w.z) < 0.85 * s && b.y > w.y && b.y < w.y + 1.4 * s) { if (b.arrow) hitFoe(w, 1.5, b.x, b.z); else ballHit(w, b); hit = true; break; } }
+    if (!hit) { const o = mobBallHit(b); if (o) { if (b.arrow) hurtMob(o, 1.5); else ballHit(o, b); hit = true; } }
+    if (!hit) for (const a of animals) { if (a.dead || a.pet) continue; const ar = AK[a.kind].hr[0], ah = AK[a.kind].hr[1]; if (Math.hypot(b.x - a.x, b.z - a.z) < ar && b.y > a.y - 0.2 && b.y < a.y + ah) { hurtAnimal(a, b.arrow ? 2 : 1); hit = true; break; } }
     if (!hit) { for (const t of trees) { if (t.gone) continue; const dx = t.x - b.x, dz = t.z - b.z; if (Math.abs(dx) > 4 || Math.abs(dz) > 4) continue; const d = Math.hypot(dx, dz), top = t.y + (t.type === 'pine' ? 10 : t.type === 'birch' ? 9 : 7.5) * t.s;
-      if ((d < 0.55 * t.s && b.y < top) || (t.type !== 'pine' && d < 2.6 * t.s && b.y > t.y + 4 * t.s && b.y < top) || (t.type === 'pine' && b.y > t.y + 2 && b.y < top && d < 3 * t.s * (1 - (b.y - t.y) / (11 * t.s)))) { hit = true; igniteTree(t); break; } } }
-    if (hit) { explode(b.x, b.y, b.z); balls.splice(i, 1); }
+      if ((d < 0.55 * t.s && b.y < top) || (t.type !== 'pine' && d < 2.6 * t.s && b.y > t.y + 4 * t.s && b.y < top) || (t.type === 'pine' && b.y > t.y + 2 && b.y < top && d < 3 * t.s * (1 - (b.y - t.y) / (11 * t.s)))) { hit = true; if (!b.arrow) igniteTree(t); break; } } }
+    if (hit) { if (b.arrow) arrowEnd(b); else explode(b.x, b.y, b.z); balls.splice(i, 1); }
   }
 }
 const burning = [];
@@ -2306,11 +2378,12 @@ function updateBurning(dt) {
 }
 function explode(x, y, z) {
   S.boom(x, z);
-  for (let k = 0; k < 18; k++) FIRE.emit({ x, y, z, vx: rnd(-6, 6), vy: rnd(3, 8), vz: rnd(-6, 6), life: rnd(0.8, 1.4), s0: 0.05, s1: 0.02, c0: [1, 0.85, 0.4], c1: [1, 0.3, 0.05], a0: 1, a1: 0, grav: -9 });
-  for (let k = 0; k < 40; k++) { const a = rnd(0, TAU), u = rnd(-0.2, 1), v = rnd(2, 7), q = Math.sqrt(1 - u * u); FIRE.emit({ x, y, z, vx: Math.cos(a) * v * q, vy: u * v + 1, vz: Math.sin(a) * v * q, life: rnd(0.3, 0.8), s0: rnd(0.15, 0.4), s1: 0.02, c0: [1, 0.8, 0.4], c1: [1, 0.25, 0.02], a0: 1, a1: 0, drag: 0.08, grav: -4 }); }
+  for (let k = 0; k < 18; k++) FIRE.emit({ x, y, z, vx: rnd(-6, 6), vy: rnd(3, 8), vz: rnd(-6, 6), life: rnd(0.8, 1.4), s0: 0.05, s1: 0.02, c0: FCE().c0, c1: FCE().c1, a0: 1, a1: 0, grav: -9 });
+  for (let k = 0; k < 40; k++) { const a = rnd(0, TAU), u = rnd(-0.2, 1), v = rnd(2, 7), q = Math.sqrt(1 - u * u); FIRE.emit({ x, y, z, vx: Math.cos(a) * v * q, vy: u * v + 1, vz: Math.sin(a) * v * q, life: rnd(0.3, 0.8), s0: rnd(0.15, 0.4), s1: 0.02, c0: FCE().c0, c1: FCE().c1, a0: 1, a1: 0, drag: 0.08, grav: -4 }); }
   for (let k = 0; k < 10; k++) SMOKE.emit({ x: x + rnd(-0.3, 0.3), y: y + rnd(0, 0.4), z: z + rnd(-0.3, 0.3), vx: rnd(-0.5, 0.5), vy: rnd(0.6, 1.4), vz: rnd(-0.5, 0.5), life: rnd(1.2, 2.2), s0: 0.6, s1: 1.8, c0: [0.25, 0.23, 0.22], a0: 0.5, a1: 0, wind: 1 });
   for (const w of wolves) if (!w.dying && Math.hypot(w.x - x, w.z - z) < 2.2 * w.scale) hurtWolf(w, 0.5, x, z);
   for (const a of animals) if (!a.dead && Math.hypot(a.x - x, a.z - z) < 2) hurtAnimal(a, 0.6);
+  for (const o of mobs) if (!o.dead && Math.hypot(o.x - x, o.z - z) < 2.4) hurtMob(o, 0.5);
 }
 function updateFire(dt, ph) {
   const k = G ? clamp(G.fuel / 60, 0, 1.2) : 1, on = !G || G.fuel > 0;
@@ -2335,7 +2408,7 @@ function updateTorch(dt, ph) {
   const fl = Math.sin(T * 17) * 0.1 + Math.sin(T * 29.3) * 0.07;
   torchLight.position.copy(tp); torchLight.position.y += 0.15;
   const flick = G && G.flick > 0 ? (Math.random() < 0.5 ? 0.15 : 0.6) : 1; if (G && G.flick > 0) G.flick -= dt;
-  torchLight.intensity = on ? (4 + ph.night * 10) * (1 + fl) * flick : 0;
+  torchLight.intensity = on ? (4 + ph.night * 10) * (1 + fl) * flick * (G && G.ext && tools().lantern ? 1.8 : 1) : 0; torchLight.distance = G && G.ext && tools().lantern ? 34 : 22;
   { _tv.copy(tp); camera.worldToLocal(_tv); const rv = P.vx * Math.cos(P.yaw) - P.vz * Math.sin(P.yaw); const lean = clamp(-rv * 0.07 - P.swing * 0.3 + Math.sin(T * 1.7) * 0.05, -0.6, 0.6);
     torchFlames.forEach((f, k) => { f.visible = on && !(LOW && k === 2); f.position.set(_tv.x + (k - 1) * 0.012, _tv.y - 0.05, _tv.z - k * 0.008); f.material.uniforms.uLean.value = lean; f.material.uniforms.uInt.value = flick * (k ? 0.8 : 1); });
     torch.userData.bundle.emissiveIntensity = (1.3 + fl * 2) * flick; }
@@ -2396,6 +2469,448 @@ function updateCritters(dt, ph) {
       if (k >= 1) { fish.t = -1; fish.g.visible = false; splashFx(x, z, 14); S.splash(x, z); } }
   } else fish.g.visible = false;
 }
+// ===================================================================== ПАКЕТ: полоски здоровья, урон, комбо, сложность, сохранение, достижения, режимы
+const DIFF = [{ name: '😊 Лёгкий', hp: 0.7, dmg: 0.6 }, { name: '😐 Нормальный', hp: 1, dmg: 1 }, { name: '💀 Кошмар', hp: 1.4, dmg: 1.5 }];
+let diffI = +(localStorage.getItem('dn_diff') ?? 1); if (!DIFF[diffI]) diffI = 1;
+const FCOLS = [{ name: '🔥 Оранжевый', c0: [1, 0.7, 0.3], c1: [0.9, 0.2, 0.02], g: [1, 0.45, 0.1], hex: 0xff7a2a },
+  { name: '💙 Синий', c0: [0.55, 0.85, 1], c1: [0.1, 0.3, 1], g: [0.3, 0.6, 1], hex: 0x4a9aff },
+  { name: '💚 Зелёный', c0: [0.7, 1, 0.5], c1: [0.1, 0.7, 0.15], g: [0.4, 1, 0.3], hex: 0x5aff6a },
+  { name: '💜 Фиолетовый', c0: [0.95, 0.65, 1], c1: [0.55, 0.1, 1], g: [0.7, 0.35, 1], hex: 0xb05aff }];
+let fcI = +(localStorage.getItem('dn_fc') || 0); if (!FCOLS[fcI]) fcI = 0;
+const FC = () => FCOLS[fcI];
+let HATS = localStorage.getItem('dn_hats') === '1';
+const HATM = [0xff4a8a, 0x4ad0ff, 0xffd23a, 0x7aff6a].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
+const HATW = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }), HATB = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.5 });
+function addHat(head, boss) {
+  if (boss) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.2, 14), HATB); c.position.set(0, 0.24, -0.02); head.add(c); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 16), HATB); b.position.set(0, 0.14, -0.02); head.add(b); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.04, 14), HATM[0]); r.position.set(0, 0.17, -0.02); head.add(r); return; }
+  const m = HATM[Math.random() * HATM.length | 0], c = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.24, 12), m); c.position.set(0, 0.25, -0.02); c.rotation.x = -0.25; head.add(c);
+  const p = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), HATW); p.position.set(0, 0.37, -0.05); head.add(p);
+}
+// ---- полоски здоровья над врагами (маленькие)
+const hpLayer = document.createElement('div'); hpLayer.id = 'hpL'; document.body.appendChild(hpLayer);
+const hpPool = [], _hv = new THREE.Vector3();
+function hpEl(i) { if (!hpPool[i]) { const d = document.createElement('div'); d.className = 'hpb'; d.innerHTML = '<i></i>'; hpLayer.appendChild(d); hpPool[i] = d; } return hpPool[i]; }
+const ANH = { deer: 2.1, boar: 1.3, fox: 0.85, rabbit: 0.6 };
+function updateHPBars() {
+  let n = 0;
+  if (state === 'play') {
+    const put = (o, y, wd, k, max) => {
+      if (n >= 14) return; const dx = o.x - P.x, dz = o.z - P.z; if (dx * dx + dz * dz > 1600) return;
+      _hv.set(o.x, y, o.z).project(camera); if (_hv.z > 1 || Math.abs(_hv.x) > 1.05 || Math.abs(_hv.y) > 1.05) return;
+      const e = hpEl(n++), hot = (o.hitT !== undefined && T - o.hitT < 3) ? ' hot' : '', cls = 'hpb ' + k + hot;
+      if (e._c !== cls) { e._c = cls; e.className = cls; e.style.width = wd + 'px'; }
+      e.style.display = 'block'; e.style.transform = `translate(${((_hv.x * 0.5 + 0.5) * innerWidth - wd / 2) | 0}px,${((-_hv.y * 0.5 + 0.5) * innerHeight) | 0}px)`;
+      const pc = Math.max(0, o.hp / max * 100) | 0; if (e._p !== pc) { e._p = pc; e.firstChild.style.width = pc + '%'; }
+    };
+    for (const w of wolves) if (!w.dying) put(w, w.y + 1.45 * w.scale, w.boss ? 64 : 28, w.boss ? 'b' : 'w', w.max);
+    for (const a of animals) if (!a.dead && a.hp < AK[a.kind].hp) put(a, a.y + ANH[a.kind], 24, 'a', AK[a.kind].hp);
+    if (typeof updateHPExtra === 'function') updateHPExtra(put);
+  }
+  for (let i = n; i < hpPool.length; i++) if (hpPool[i].style.display !== 'none') hpPool[i].style.display = 'none';
+}
+// ---- цифры урона
+const dmgPool = [], dmgs = [];
+function dmgNum(x, y, z, v, crit) {
+  let e = dmgPool.pop(); if (!e) { e = document.createElement('div'); hpLayer.appendChild(e); }
+  e.className = 'dmgn' + (crit ? ' c' : ''); e.textContent = '-' + Math.max(1, Math.round(v)); e.style.display = 'block';
+  dmgs.push({ e, x: x + rnd(-0.3, 0.3), y, z, t: 0 }); if (dmgs.length > 12) { const o = dmgs.shift(); o.e.style.display = 'none'; dmgPool.push(o.e); }
+}
+function updateDmg(dt) {
+  for (let i = dmgs.length - 1; i >= 0; i--) { const d = dmgs[i]; d.t += dt;
+    if (d.t > 0.9 || state !== 'play') { d.e.style.display = 'none'; dmgPool.push(d.e); dmgs.splice(i, 1); continue; }
+    _hv.set(d.x, d.y + d.t * 1.2, d.z).project(camera); if (_hv.z > 1) { d.e.style.opacity = 0; continue; }
+    d.e.style.opacity = 1 - Math.max(0, d.t - 0.5) / 0.4; d.e.style.transform = `translate(${((_hv.x * 0.5 + 0.5) * innerWidth - 8) | 0}px,${((-_hv.y * 0.5 + 0.5) * innerHeight) | 0}px)`; }
+}
+// ---- комбо
+function comboHit() {
+  if (!G) return 1; G.combo = (T - (G.comboT ?? -9) < 2.5) ? (G.combo || 0) + 1 : 1; G.comboT = T; G.bestCombo = Math.max(G.bestCombo || 0, G.combo);
+  if (G.combo >= 2) { const e = $('combo'); e.textContent = `🔥 КОМБО x${G.combo}${G.combo >= 3 ? ' · урон ×1.5' : ''}`; e.style.opacity = 1; }
+  if (G.combo === 5 || G.combo === 10 || G.combo === 20) { P.hp = Math.min(100, P.hp + 10); banner(`Комбо x${G.combo}! +10 ❤️`, '#ffcf6a', 2); }
+  return G.combo >= 3 ? 1.5 : 1;
+}
+// ---- миникарта
+const miniC = $('mini'), miniG = miniC.getContext('2d'); let miniT = 0;
+function drawMini(dt) {
+  miniT -= dt; if (miniT > 0) return; miniT = 0.2;
+  const g = miniG, W0 = 88, c = W0 / 2, K = 40 / 60, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+  const to = (x, z) => { const dx = x - P.x, dz = z - P.z; return [c + (dx * rx + dz * rz) * K, c - (dx * fx + dz * fz) * K]; };
+  g.clearRect(0, 0, W0, W0); g.save(); g.beginPath(); g.arc(c, c, c - 1, 0, TAU); g.clip();
+  g.fillStyle = 'rgba(20,40,25,.55)'; g.fillRect(0, 0, W0, W0);
+  { const [x, y] = to(LX, LZ); g.fillStyle = 'rgba(70,140,220,.7)'; g.beginPath(); g.arc(x, y, 27 * K, 0, TAU); g.fill(); }
+  g.strokeStyle = 'rgba(255,255,255,.25)'; { const [x, y] = to(0, 0); g.beginPath(); g.arc(x, y, WR * K, 0, TAU); g.stroke(); }
+  g.font = '11px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const pl of PLACES) if (G.found[pl.id]) { const [x, y] = to(pl.x, pl.z); g.fillText(pl.ic, x, y); }
+  { const [x, y] = to(0, 0); g.fillStyle = '#ffa030'; g.beginPath(); g.arc(x, y, 3.5, 0, TAU); g.fill(); }
+  if (G.story === 1) for (const s of shards) if (!s.got) { const [x, y] = to(s.x, s.z); g.fillStyle = '#7ff6ff'; g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill(); }
+  g.fillStyle = '#ff3a2a'; for (const w of wolves) if (!w.dying) { const [x, y] = to(w.x, w.z); g.beginPath(); g.arc(x, y, w.boss ? 4.5 : 2.5, 0, TAU); g.fill(); }
+  if (typeof drawMiniExtra === 'function') drawMiniExtra(g, to);
+  g.restore(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(c, c - 6); g.lineTo(c + 4.5, c + 4.5); g.lineTo(c - 4.5, c + 4.5); g.closePath(); g.fill();
+}
+// ---- сохранение
+function hasSave() { try { return !!JSON.parse(localStorage.getItem('dn_save')); } catch (e) { return false; } }
+function saveGame() {
+  if (!G || G.endless || G.ending || (state !== 'play' && state !== 'pause')) return;
+  try { localStorage.setItem('dn_save', JSON.stringify({ v: 1, t: G.t, fuel: G.fuel, kills: G.kills, felled: G.felled, cooked: G.cooked, hunted: G.hunted, goal: G.goal, story: G.story, shards: G.shards, signal: G.signal, found: G.found, read: G.read, looted: G.looted, craft: G.craft, bestCombo: G.bestCombo || 0, ext: G.ext || {},
+    P: { x: P.x, z: P.z, hp: P.hp, food: P.food, it: P.it, axe: P.axe }, sh: shards.map(s => [s.x, s.z, s.y, s.got ? 1 : 0]), built: built.map(b => [b.type, b.x, b.z, b.yaw]), diff: diffI })); } catch (e) {}
+}
+function loadGame() {
+  let s = null; try { s = JSON.parse(localStorage.getItem('dn_save')); } catch (e) {} if (!s) return start();
+  if (DIFF[s.diff]) diffI = s.diff;
+  start(); sayQ.length = 0; sayT = 0; $('story').style.opacity = 0;
+  Object.assign(G, { t: s.t, fuel: s.fuel, kills: s.kills, felled: s.felled, cooked: s.cooked, hunted: s.hunted, goal: s.goal, story: s.story, shards: s.shards, signal: s.signal, found: s.found || {}, read: s.read || {}, looted: s.looted || {}, craft: s.craft, bestCombo: s.bestCombo, ext: Object.assign(newExt(), s.ext || {}) });
+  Object.assign(P, { x: s.P.x, z: s.P.z, y: hAt(s.P.x, s.P.z) + 0.5, hp: s.P.hp, food: s.P.food, it: Object.assign(P.it, s.P.it), axe: s.P.axe });
+  for (const pl of PLACES) if (G.looted[pl.id]) { if (pl.axeM) pl.axeM.visible = false; if (pl.chest) pl.chest.rotation.x = -0.4; }
+  (s.sh || []).forEach(([x, z, y, got], k) => { const sh = shards[k]; if (!sh) return; sh.x = x; sh.z = z; sh.y = y; if (sh.b) sh.b.position.set(x, y, z); if (got) { sh.got = true; sh.g.visible = false; if (sh.b) sh.b.visible = false; } });
+  for (const [type, x, z, yaw] of (s.built || [])) buildAt(type, x, z, yaw);
+  if (typeof loadExtra === 'function') loadExtra(s);
+  banner('💾 Игра продолжена!', '#9dffb8', 3); abUI();
+}
+// ---- бесконечная ночь
+const NIGHT_T = 182;
+function startEndless() {
+  start(); G.endless = true; G.t = NIGHT_T; G.night = 0; G.isNight = false; G.fuel = 100; G.waveT = 50; G.goal = GOALS.length - 1; G.shards = 3; G.story = 3; G.signal = false;
+  for (const s of shards) { s.got = true; s.g.visible = false; if (s.b) s.b.visible = false; }
+  Object.assign(P.it, { stick: 6, log: 2, stone: 3, berry: 4, cooked: 2 }); P.axe = true;
+  sayQ.length = 0; sayT = 0; $('story').style.opacity = 0; show('goal', false); podBeam.material.uniforms.uA.value = 0; abUI();
+  banner('🌙 Бесконечная ночь! Продержись как можно больше волн', '#a8b8ff', 4);
+}
+function bestEndless() { return +localStorage.getItem('dn_endless') || 0; }
+// ---- достижения
+const ACH = [
+  ['first', '🐺', 'Первая тень', 'Победи первого волка', () => G.kills >= 1],
+  ['k25', '⚔️', 'Охотник на тени', 'Победи 25 волков за одну игру', () => G.kills >= 25],
+  ['boss', '👑', 'Сильнее Хозяина', 'Победи Хозяина леса', () => G.bossKilled],
+  ['night1', '🌙', 'Первая ночь', 'Переживи первую ночь', () => !G.endless && G.night >= 1 && !G.isNight],
+  ['shards', '💠', 'Звёздный собиратель', 'Найди все 3 осколка звезды', () => !G.endless && G.shards >= 3],
+  ['secret', '🛸', 'Привет, пришельцы!', 'Открой секретную концовку', () => G.ending > 0],
+  ['places', '🗺', 'Путешественник', 'Найди все места на карте', () => Object.keys(G.found).length >= PLACES.length],
+  ['notes', '📖', 'Читатель', 'Прочитай все записки', () => Object.keys(G.read).length >= PLACES.length],
+  ['lumber', '🪓', 'Лесоруб', 'Сруби 5 деревьев', () => G.felled >= 5],
+  ['builder', '🏗', 'Строитель', 'Построй 3 постройки', () => built.length >= 3],
+  ['boar', '🐗', 'Смелый охотник', 'Победи кабана', () => G.boarKill],
+  ['combo10', '🔥', 'Огненное комбо', 'Сделай комбо x10', () => (G.bestCombo || 0) >= 10],
+  ['wave5', '🌌', 'Бессонный', 'Дойди до 5-й волны бесконечной ночи', () => G.endless && G.night >= 5],
+  ['tower', '🗼', 'Высоко сижу', 'Залезь на сторожевую вышку', () => P.y > hAt(P.x, P.z) + 5],
+  ['hats', '🎩', 'Модный лес', 'Победи волка в шапке', () => HATS && G.kills >= 1],
+  ['hard', '💀', 'Кошмар', 'Переживи ночь на сложности «Кошмар»', () => diffI === 2 && !G.endless && G.night >= 1 && !G.isNight],
+];
+let ACHD = {}; try { ACHD = JSON.parse(localStorage.getItem('dn_ach')) || {}; } catch (e) {}
+let achT = 0;
+function checkAch(dt) {
+  achT -= dt; if (achT > 0 || !G) return; achT = 1;
+  for (const [id, ic, name, , f] of ACH) if (!ACHD[id]) { let ok = false; try { ok = f(); } catch (e) {} if (ok) { ACHD[id] = 1; localStorage.setItem('dn_ach', JSON.stringify(ACHD)); toast(`🏅 Достижение: ${ic} ${name}`); S.goal(); } }
+}
+function toast(s) { const e = $('achT'); e.textContent = s; e.style.opacity = 1; e.style.transform = 'translate(-50%,0)'; clearTimeout(toast.t); toast.t = setTimeout(() => { e.style.opacity = 0; e.style.transform = 'translate(-50%,-20px)'; }, 3200); }
+function openAch() { const n = ACH.filter(a => ACHD[a[0]]).length; $('achL').innerHTML = `<div class="best">Открыто: ${n} / ${ACH.length}</div>` + ACH.map(([id, ic, name, d]) => `<div class="achI${ACHD[id] ? ' on' : ''}"><b>${ACHD[id] ? ic : '🔒'}</b><div><div>${name}</div><small>${d}</small></div></div>`).join(''); show('achUI', true); }
+function openJournal() {
+  const read = PLACES.filter(pl => G && G.read[pl.id]);
+  $('jL').innerHTML = (read.length ? read.map(pl => `<div class="jI"><span class="t">${pl.ic} ${pl.name}</span><div>${pl.note.join(' ')}</div></div>`).join('') : '<div class="best">Пока пусто. Ищи места на карте 🗺 и читай записки ✋</div>') + `<div class="best">Прочитано: ${read.length} / ${PLACES.length}</div>`;
+  show('jUI', true);
+}
+// ---- северное сияние и радуга
+const aurora = (() => {
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT: { value: 0 }, uA: { value: 0 } },
+    vertexShader: 'varying vec2 vU; uniform float uT; void main(){ vU = uv; vec3 p = position; p.z += sin(p.x * 0.012 + uT * 0.15) * 40.0 + sin(p.x * 0.031 - uT * 0.1) * 15.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
+    fragmentShader: 'varying vec2 vU; uniform float uT, uA; void main(){ float b = sin(vU.x * 38.0 + uT * 0.5 + sin(vU.x * 9.0 + uT * 0.3) * 2.0) * 0.5 + 0.5; b = pow(b, 2.5) * 0.75 + 0.25; float v = smoothstep(0.0, 0.3, vU.y) * pow(1.0 - vU.y, 1.5); vec3 c = mix(vec3(0.15, 1.0, 0.55), vec3(0.55, 0.3, 1.0), smoothstep(0.3, 1.0, vU.y)); gl_FragColor = vec4(c * b * v * uA, 1.0); }' });
+  const me = new THREE.Mesh(new THREE.PlaneGeometry(700, 130, 80, 1), m); me.frustumCulled = false; me.visible = false; scene.add(me); return me;
+})();
+const rainbow = (() => {
+  const g = new THREE.RingGeometry(160, 178, 80, 1, 0, Math.PI);
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uA: { value: 0 } },
+    vertexShader: 'varying float vR; void main(){ vR = (length(position.xy) - 160.0) / 18.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying float vR; uniform float uA; vec3 h(float x){ return clamp(abs(mod(x * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); } void main(){ float e = sin(vR * 3.14159); gl_FragColor = vec4(h(0.8 - vR * 0.8) * e * uA, 1.0); }' });
+  const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.visible = false; scene.add(me); return me;
+})();
+function updateSkyFx(dt, ph) {
+  grass.visible = PERF < 2; if (PERF === 1) grass.geometry.instanceCount = GCOUNT >> 1; else grass.geometry.instanceCount = GCOUNT;
+  const cx = camera.position.x, cz = camera.position.z;
+  const aA = G && PERF < 2 ? ph.night * (G.aurora ? 1 : 0) * (1 - W.cloud) : 0;
+  aurora.visible = aA > 0.02; if (aurora.visible) { aurora.position.set(cx, 150, cz - 420); aurora.material.uniforms.uT.value = T; aurora.material.uniforms.uA.value = aA * 0.55; }
+  if (G) { if (W.rain > 0.4) G.wasRain = 1; if (G.wasRain && W.rain < 0.12 && ph.night < 0.2) { G.wasRain = 0; G.rainbowT = 50; banner('🌈 После дождя — радуга!', '#c8f0ff', 3); } G.rainbowT = Math.max(0, (G.rainbowT || 0) - dt); }
+  const rA = G ? Math.min(1, G.rainbowT / 6) * Math.min(1, (50 - G.rainbowT) / 6) * (1 - ph.night) : 0;
+  rainbow.visible = rA > 0.01; if (rainbow.visible) { const d = L.sunDir.value, l = Math.hypot(d.x, d.z) || 1; rainbow.position.set(cx - d.x / l * 320, hAt(cx, cz) - 40, cz - d.z / l * 320); rainbow.lookAt(cx, rainbow.position.y, cz); rainbow.material.uniforms.uA.value = rA * 0.35; }
+}
+function updateFeat(dt, ph) {
+  updateHPBars(); updateDmg(dt); checkAch(dt); updateSkyFx(dt, ph);
+  if (G && state === 'play') { drawMini(dt); if (T - (G.comboT ?? -9) > 2.5) $('combo').style.opacity = 0; G.saveT = (G.saveT || 0) - dt; if (G.saveT <= 0) { G.saveT = 30; saveGame(); } }
+}
+// ===================================================================== ПАКЕТ 2: прокачка, стихии, новые силы, враги, мини-боссы
+const ELEM = { fire: { name: '🔥 Огонь', d: 'Обычный огненный шар', cost: 0 },
+  ice: { name: '❄️ Лёд', d: 'Замедляет врагов на 3 сек', cost: 4, c0: [0.85, 0.97, 1], c1: [0.3, 0.6, 1], g: [0.4, 0.7, 1], hex: 0x8ad0ff },
+  bolt: { name: '⚡ Молния', d: 'Летит очень быстро и бьёт ещё одного врага рядом', cost: 6, c0: [1, 1, 0.75], c1: [0.6, 0.7, 1], g: [0.8, 0.85, 1], hex: 0xdde4ff } };
+const FCE = () => (!G || !G.ext || G.ext.elem === 'fire') ? FC() : ELEM[G.ext.elem];
+const UPS = { dmg: { ic: '💥', name: 'Сила огня', d: '+35% урона', max: 3 }, rate: { ic: '⚡', name: 'Скорострельность', d: 'Шары летят чаще', max: 3 }, shield: { ic: '🛡', name: 'Долгий щит', d: '+2 сек щита', max: 3 }, wave: { ic: '🌋', name: 'Большая волна', d: '+3 м радиус волны', max: 3 } };
+const POW = { dragon: { ic: '🐉', name: 'Дракончик', d: 'Летает рядом 20 сек и стреляет во врагов', cd: 60, cost: 5 },
+  tele: { ic: '🌀', name: 'Телепорт', d: 'Прыжок на 12 м вперёд', cd: 8, cost: 5 },
+  slow: { ic: '⏳', name: 'Замедление', d: 'Все враги медленные 6 сек', cd: 40, cost: 5 },
+  rain: { ic: '☄️', name: 'Огненный дождь', d: 'Метеоры падают впереди тебя', cd: 45, cost: 6 } };
+const newExt = () => ({ pts: 0, up: { dmg: 0, rate: 0, shield: 0, wave: 0 }, pows: {}, pow: null, elems: { fire: 1 }, elem: 'fire', mb: {}, powT: 0 });
+const X = () => G.ext;
+function addPts(n) { if (!G || !G.ext) return; X().pts += n; }
+function openUp() {
+  if (!G) return; const x = X(), box = $('upL'); box.innerHTML = `<div class="best">✨ Очки силы: <b>${x.pts}</b> · даются за победы над врагами</div>`;
+  const card = (ic, name, d, right, ok, f) => { const el = document.createElement('div'); el.className = 'rc' + (ok ? '' : ' no'); el.innerHTML = `<span class="i2">${ic}</span><div>${name}<small>${d}</small></div><span class="cost">${right}</span>`; el.onclick = () => { if (f()) { S.craft(); openUp(); } else S.nope(); }; box.appendChild(el); };
+  const h = t => { const e = document.createElement('div'); e.className = 'uph'; e.textContent = t; box.appendChild(e); };
+  h('Улучшения');
+  for (const k in UPS) { const u = UPS[k], lv = x.up[k], c = 3 * (lv + 1); card(u.ic, `${u.name} · ур. ${lv}/${u.max}`, u.d, lv >= u.max ? '✔ макс' : `✨ ${c}`, lv < u.max && x.pts >= c, () => { if (lv >= u.max || x.pts < c) return false; x.pts -= c; x.up[k]++; return true; }); }
+  h('Стихия шара');
+  for (const k in ELEM) { const e = ELEM[k], has = x.elems[k]; card(e.name.split(' ')[0], e.name.split(' ')[1], e.d, x.elem === k ? '✔ выбрано' : has ? 'выбрать' : `✨ ${e.cost}`, has || x.pts >= e.cost, () => { if (!has) { if (x.pts < e.cost) return false; x.pts -= e.cost; x.elems[k] = 1; } x.elem = k; return true; }); }
+  h('Особая сила (кнопка ✨ / клавиша T)');
+  for (const k in POW) { const p = POW[k], has = x.pows[k]; card(p.ic, p.name, p.d + ` · перезарядка ${p.cd} сек`, x.pow === k ? '✔ выбрано' : has ? 'выбрать' : `✨ ${p.cost}`, has || x.pts >= p.cost, () => { if (!has) { if (x.pts < p.cost) return false; x.pts -= p.cost; x.pows[k] = 1; } x.pow = k; x.powT = 0; return true; }); }
+  show('upUI', true);
+}
+// ---- особые силы
+const dragon = (() => {
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0xd8401a, roughness: 0.5, emissive: 0x6a1000, emissiveIntensity: 0.6 }), y = new THREE.MeshStandardMaterial({ color: 0xffc040, roughness: 0.5, emissive: 0x804000, emissiveIntensity: 0.5 });
+  blob(g, m, 0, 0, 0, 0.14, 0.13, 0.24); blob(g, y, 0, -0.04, 0.04, 0.09, 0.08, 0.16); blob(g, m, 0, 0.1, 0.24, 0.1, 0.09, 0.12);
+  const sn = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 8), m); sn.rotation.x = Math.PI / 2; sn.position.set(0, 0.08, 0.37); g.add(sn);
+  for (const sx of [-1, 1]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.09, 6), y); h.position.set(sx * 0.05, 0.2, 0.2); h.rotation.x = -0.5; g.add(h); blob(g, WEYE, sx * 0.05, 0.13, 0.32, 0.015, 0.015, 0.015); }
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.4, 8), m); tail.rotation.x = -Math.PI / 2 - 0.3; tail.position.set(0, 0.04, -0.38); g.add(tail);
+  mergeDeep(g);
+  const wings = []; for (const sx of [-1, 1]) { const w = new THREE.Group(); w.position.set(sx * 0.1, 0.07, 0.02); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.42, 0.1); sh.lineTo(0.36, -0.08); sh.lineTo(0.2, -0.16); sh.lineTo(0, -0.12); const wm = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color: 0xff7a30, side: THREE.DoubleSide, roughness: 0.6, emissive: 0x501000 })); wm.rotation.x = Math.PI / 2; wm.scale.x = sx; w.add(wm); g.add(w); wings.push(w); }
+  g.visible = false; scene.add(g); return { g, wings, t: 0, shot: 0, x: 0, y: 0, z: 0 };
+})();
+function nearestFoe(x, z, R0, skip) {
+  let b = null, bd = R0;
+  for (const w of wolves) if (!w.dying && w !== skip) { const d = Math.hypot(w.x - x, w.z - z); if (d < bd) { bd = d; b = w; } }
+  for (const o of mobs) if (!o.dead && o !== skip) { const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; b = o; } }
+  return b;
+}
+function usePow() {
+  if (!G || state !== 'play' || !X().pow || X().powT > 0 || G.ending) return;
+  const k = X().pow, p = POW[k]; X().powT = p.cd; P.castT = 1;
+  if (k === 'dragon') { dragon.t = 20; dragon.x = P.x; dragon.y = P.y + 2; dragon.z = P.z; dragon.g.visible = true; S.roar(P.x, P.z); banner('🐉 Дракончик с тобой!', '#ffb070', 2); }
+  else if (k === 'tele') { const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let d = 12; for (; d > 2; d -= 1) { const x = P.x + fx * d, z = P.z + fz * d; if (Math.hypot(x, z) < WR - 8 && hAt(x, z) > WATER + 0.2) break; }
+    for (let i = 0; i < 40; i++) FIRE.emit({ x: P.x, y: P.y + rnd(0.2, 1.8), z: P.z, vx: rnd(-3, 3), vy: rnd(-1, 2), vz: rnd(-3, 3), life: 0.5, s0: 0.08, c0: [0.7, 0.5, 1], c1: [0.3, 0.2, 1], a0: 1, a1: 0 });
+    P.x += fx * d; P.z += fz * d; P.y = Math.max(P.y, hAt(P.x, P.z)); G.dashFx = 1; S.dash(); }
+  else if (k === 'slow') { G.slowT = 6; S.shield(); banner('⏳ Время замедлилось!', '#b8d8ff', 2); }
+  else if (k === 'rain') { G.rainT = 6; G.rainX = P.x - Math.sin(P.yaw) * 14; G.rainZ = P.z - Math.cos(P.yaw) * 14; G.rainS = 0; S.wave(); banner('☄️ Огненный дождь!', '#ffb070', 2); }
+}
+function updatePow(dt) {
+  if (!G || !G.ext) { dragon.g.visible = false; return; }
+  X().powT = Math.max(0, X().powT - dt); G.slowT = Math.max(0, (G.slowT || 0) - dt);
+  $('slowfx').style.opacity = G.slowT > 0 ? Math.min(1, G.slowT) * 0.8 : 0;
+  if (dragon.t > 0) { dragon.t -= dt; const d = dragon, tx = P.x + Math.cos(P.yaw) * 1.4 + Math.sin(P.yaw) * 0.8, tz = P.z - Math.sin(P.yaw) * 1.4 + Math.cos(P.yaw) * 0.8, ty = P.y + 2.4 + Math.sin(T * 2) * 0.2;
+    d.x = lerp(d.x, tx, Math.min(1, dt * 3)); d.y = lerp(d.y, ty, Math.min(1, dt * 3)); d.z = lerp(d.z, tz, Math.min(1, dt * 3));
+    d.g.position.set(d.x, d.y, d.z); const f = nearestFoe(d.x, d.z, 30); d.g.rotation.y = f ? Math.atan2(f.x - d.x, f.z - d.z) : P.yaw + Math.PI;
+    d.wings.forEach((w, i) => w.rotation.z = (i ? 1 : -1) * Math.sin(T * 14) * 0.7);
+    d.shot -= dt; if (f && d.shot <= 0) { d.shot = 1.1; const fy = (f.y || hAt(f.x, f.z)) + 0.7 * (f.scale || 1), dx = f.x - d.x, dy = fy - d.y, dz = f.z - d.z, l = Math.hypot(dx, dy, dz), sp = 28; balls.push({ x: d.x, y: d.y, z: d.z, vx: dx / l * sp, vy: dy / l * sp, vz: dz / l * sp, life: 2, tgt: f, bolt: true }); S.fireball(); }
+    if (Math.random() < dt * 20) FIRE.emit({ x: d.x, y: d.y, z: d.z, vx: rnd(-0.3, 0.3), vy: -0.3, vz: rnd(-0.3, 0.3), life: 0.4, s0: 0.06, c0: [1, 0.7, 0.3], a0: 0.9, a1: 0 });
+    if (dragon.t <= 0) { d.g.visible = false; for (let i = 0; i < 30; i++) FIRE.emit({ x: d.x, y: d.y, z: d.z, vx: rnd(-2, 2), vy: rnd(-1, 2), vz: rnd(-2, 2), life: 0.6, s0: 0.1, c0: [1, 0.6, 0.2], a0: 1, a1: 0 }); } }
+  else dragon.g.visible = false;
+  if (G.rainT > 0) { G.rainT -= dt; G.rainS -= dt; if (G.rainS <= 0) { G.rainS = 0.18; const x = G.rainX + rnd(-6, 6), z = G.rainZ + rnd(-6, 6); balls.push({ x: x + rnd(-3, 3), y: hAt(x, z) + 26, z: z + rnd(-3, 3), vx: rnd(-1, 1), vy: -32, vz: rnd(-1, 1), life: 3, big: 1 }); } }
+  const on = X().pow && (state === 'play' || state === 'pause'), p = on && X().powT > 0 ? X().powT / POW[X().pow].cd * 100 : 0, bg = `conic-gradient(rgba(0,0,0,.72) ${p}%, rgba(170,90,220,.55) 0)`;
+  const b1 = $('b_pow'), b2 = $('k_pow'); if (on) { const ic = POW[X().pow].ic; if (b1.firstChild.textContent !== ic) b1.firstChild.textContent = ic; if (b2.firstChild.textContent !== ic) b2.firstChild.textContent = ic; }
+  b1.style.display = on && MOBILE ? 'flex' : 'none'; b1.style.background = bg; b2.style.display = on && !MOBILE ? 'flex' : 'none'; b2.style.background = bg;
+}
+function slowMul(o) { return ((o.slowT || 0) > 0 ? 0.4 : 1) * (G && G.slowT > 0 ? 0.45 : 1); }
+function frost(o, dt) { if ((o.slowT || 0) > 0) { o.slowT -= dt; if (Math.random() < dt * 12) FIRE.emit({ x: o.x + rnd(-0.4, 0.4), y: (o.y || 0) + rnd(0.2, 1.2), z: o.z + rnd(-0.4, 0.4), vx: 0, vy: 0.4, vz: 0, life: 0.6, s0: 0.05, c0: [0.7, 0.9, 1], a0: 1, a1: 0 }); } }
+function boltChain(src, dmg) {
+  const o = nearestFoe(src.x, src.z, 9, src); if (!o) return;
+  const y0 = (src.y || 0) + 0.8, y1 = (o.y || 0) + 0.8; for (let k = 0; k <= 12; k++) { const t = k / 12; FIRE.emit({ x: lerp(src.x, o.x, t) + rnd(-0.2, 0.2), y: lerp(y0, y1, t) + rnd(-0.2, 0.2), z: lerp(src.z, o.z, t) + rnd(-0.2, 0.2), vx: 0, vy: 0, vz: 0, life: 0.25, s0: 0.12, c0: [0.9, 0.95, 1], a0: 1, a1: 0 }); }
+  hitFoe(o, dmg, src.x, src.z); S.zap();
+}
+function hitFoe(o, dmg, fx, fz, crit) { if (o.mob) hurtMob(o, dmg, crit); else hurtWolf(o, dmg, fx, fz, crit); }
+function ballHit(o, b) {
+  const x = X(), cm = b.big ? 1 : comboHit(), dmg = (b.big ? 2 : cm) * (1 + 0.35 * x.up.dmg) * (x.elem === 'ice' ? 0.8 : x.elem === 'bolt' ? 0.9 : 1);
+  hitFoe(o, dmg, b.x, b.z, cm > 1); if (x.elem === 'ice') o.slowT = 3; if (x.elem === 'bolt') boltChain(o, dmg * 0.7);
+}
+// ---- новые враги: теневая сова и паук-тень
+const mobs = [];
+const MOBM = new THREE.MeshStandardMaterial({ color: 0x2c2a36, map: FURT, roughness: 0.9, emissive: 0x18102a, emissiveIntensity: 0.6 });
+const SPM = new THREE.MeshStandardMaterial({ color: 0x141016, roughness: 0.5, emissive: 0x1a0505, emissiveIntensity: 0.5 });
+const REYE = new THREE.MeshBasicMaterial({ color: 0xff3020, toneMapped: false }), YEYE = new THREE.MeshBasicMaterial({ color: 0xffe040, toneMapped: false });
+const STOM = new THREE.MeshStandardMaterial({ color: 0x6a6670, roughness: 0.95, emissive: 0xff5010, emissiveIntensity: 0.05 }), GHM = new THREE.MeshStandardMaterial({ color: 0x9af0ff, roughness: 0.3, emissive: 0x30c0e0, emissiveIntensity: 0.9, transparent: true, opacity: 0.55, depthWrite: false });
+function makeOwl() {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  blob(body, MOBM, 0, 0, 0, 0.22, 0.3, 0.22); blob(body, MOBM, 0, 0.32, 0.03, 0.2, 0.18, 0.18);
+  for (const sx of [-1, 1]) { blob(body, YEYE, sx * 0.08, 0.34, 0.16, 0.045, 0.045, 0.02); const e = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.12, 5), MOBM); e.position.set(sx * 0.12, 0.48, 0); e.rotation.z = -sx * 0.3; body.add(e); }
+  const bk = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 5), AM.antler); bk.rotation.x = Math.PI / 2 + 0.5; bk.position.set(0, 0.28, 0.2); body.add(bk);
+  mergeDeep(g);
+  const wings = []; for (const sx of [-1, 1]) { const w = new THREE.Group(); w.position.set(sx * 0.18, 0.12, 0); const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.03, 0.3), MOBM); m.position.x = sx * 0.3; w.add(m); g.add(w); wings.push(w); }
+  scene.add(g); return { g, wings };
+}
+function makeSpider() {
+  const g = new THREE.Group(); blob(g, SPM, 0, 0.32, -0.25, 0.28, 0.24, 0.34); blob(g, SPM, 0, 0.28, 0.12, 0.16, 0.14, 0.17);
+  for (const sx of [-1, 1]) for (const k of [0, 1]) blob(g, REYE, sx * (0.04 + k * 0.05), 0.34 + k * 0.02, 0.27, 0.022, 0.022, 0.022);
+  mergeDeep(g);
+  const legs = []; for (let i = 0; i < 8; i++) { const sx = i < 4 ? -1 : 1, k = i % 4, L = new THREE.Group(); L.position.set(sx * 0.12, 0.3, 0.18 - k * 0.12); L.rotation.y = sx * (0.5 + k * 0.35) * (k < 2 ? 1 : 1) - (sx < 0 ? 0 : 0); const a = capsuleBetween(L, SPM, new THREE.Vector3(0, 0, 0), new THREE.Vector3(sx * 0.35, 0.22, 0), 0.025); const b = capsuleBetween(L, SPM, new THREE.Vector3(sx * 0.35, 0.22, 0), new THREE.Vector3(sx * 0.6, -0.3, 0), 0.02); g.add(L); legs.push({ L, sx, k }); }
+  const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1, 4), new THREE.MeshBasicMaterial({ color: 0xcccccc, transparent: true, opacity: 0.5 })); thread.geometry.translate(0, 0.5, 0); g.add(thread);
+  g.scale.setScalar(1.3); scene.add(g); return { g, legs, thread };
+}
+function makeGolem() {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  for (const [x, y, z, s] of [[0, 2.1, 0, 0.9], [0, 2.9, 0.1, 0.55], [0, 1.4, 0, 0.7], [-0.5, 2.4, 0.2, 0.4], [0.5, 2.4, 0.2, 0.4]]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), STOM); r.position.set(x, y, z); r.rotation.set(rnd(0, 3), rnd(0, 3), 0); body.add(r); }
+  for (const sx of [-1, 1]) { blob(body, REYE, sx * 0.18, 3.0, 0.55, 0.07, 0.05, 0.03); }
+  mergeDeep(g);
+  const arms = []; for (const sx of [-1, 1]) { const a = new THREE.Group(); a.position.set(sx * 1.0, 2.6, 0); for (const [y, s] of [[-0.3, 0.38], [-0.9, 0.34], [-1.5, 0.45]]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), STOM); r.position.y = y; a.add(r); } body.add(a); arms.push(a); }
+  const legs = []; for (const sx of [-1, 1]) { const l = new THREE.Group(); l.position.set(sx * 0.45, 1.1, 0); for (const [y, s] of [[-0.35, 0.36], [-0.85, 0.4]]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), STOM); r.position.y = y; l.add(r); } g.add(l); legs.push(l); }
+  scene.add(g); return { g, body, arms, legs };
+}
+function makeGhost() {
+  const g = new THREE.Group(), c = new THREE.Mesh(new THREE.ConeGeometry(0.7, 2.2, 16, 1, true), GHM); c.position.y = 0; g.add(c); blob(g, GHM, 0, 1.2, 0, 0.45, 0.5, 0.45);
+  for (const sx of [-1, 1]) blob(g, YEYE, sx * 0.16, 1.25, 0.38, 0.07, 0.04, 0.03);
+  const orbs = []; for (let k = 0; k < 4; k++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: 0x9af6ff, toneMapped: false })); g.add(o); orbs.push(o); }
+  scene.add(g); return { g, orbs };
+}
+const MOBK = { owl: { hp: 1.5, r: 0.8, name: 'Теневая сова', pts: 2 }, spider: { hp: 1.2, r: 0.8, name: 'Паук-тень', pts: 1 },
+  golem: { hp: 25, r: 1.6, name: 'Страж пещеры', pts: 8, boss: 1 }, ghost: { hp: 18, r: 1.1, name: 'Дух каменного круга', pts: 8, boss: 1 } };
+function spawnMob(kind, x, z) {
+  const K = MOBK[kind], D0 = DIFF[diffI], m = kind === 'owl' ? makeOwl() : kind === 'spider' ? makeSpider() : kind === 'golem' ? makeGolem() : makeGhost();
+  const o = Object.assign(m, { mob: true, kind, x, z, y: hAt(x, z), hp: K.hp * D0.hp, max: K.hp * D0.hp, st: 'idle', t: rnd(2, 4), dead: 0, ph: rnd(0, TAU), yaw: 0, atk: 0, scale: K.boss ? 2.2 : 0.6 });
+  if (kind === 'owl') { o.y = hAt(x, z) + 10; o.st = 'circle'; o.ang = rnd(0, TAU); }
+  if (kind === 'spider') { o.top = hAt(x, z) + 7; o.y = o.top; o.st = 'drop'; }
+  if (kind === 'ghost') o.y = hAt(x, z) + 2;
+  mobs.push(o); return o;
+}
+function removeMob(o) { const i = mobs.indexOf(o); if (i >= 0) mobs.splice(i, 1); scene.remove(o.g); }
+function hurtMob(o, dmg, crit) {
+  if (o.dead) return; o.hp -= dmg; o.hitT = T; o.flash = 0.2; if (state === 'play') dmgNum(o.x, o.y + (o.kind === 'golem' ? 3.6 : o.kind === 'ghost' ? 2 : 0.8), o.z, dmg, crit);
+  if (o.kind === 'owl' && o.st === 'dive') { o.st = 'climb'; o.t = 2; }
+  if (o.kind === 'ghost' && (o.hits = (o.hits || 0) + 1) % 4 === 0) { const a = rnd(0, TAU); for (let i = 0; i < 30; i++) FIRE.emit({ x: o.x, y: o.y + 1, z: o.z, vx: rnd(-2, 2), vy: rnd(-1, 2), vz: rnd(-2, 2), life: 0.6, s0: 0.1, c0: [0.6, 1, 1], a0: 1, a1: 0 }); o.x = P.x + Math.cos(a) * 9; o.z = P.z + Math.sin(a) * 9; S.vanish(); }
+  if (o.hp <= 0) { o.dead = 1; S.growl(o.x, o.z); const K = MOBK[o.kind]; addPts(K.pts); if (G) G.kills++;
+    for (let i = 0; i < (K.boss ? 80 : 25); i++) FIRE.emit({ x: o.x, y: o.y + rnd(0, K.boss ? 3 : 0.6), z: o.z, vx: rnd(-3, 3), vy: rnd(0, 4), vz: rnd(-3, 3), life: rnd(0.5, 1), s0: 0.1, c0: o.kind === 'ghost' ? [0.6, 1, 1] : [1, 0.5, 0.2], a0: 1, a1: 0 });
+    if (K.boss) { X().mb[o.kind] = 1; banner(`🏆 ${K.name} повержен! +${K.pts} ✨`, '#9dffb8', 4); S.win(); if (o.kind === 'golem') { P.it.stone += 6; P.it.log += 3; } else { P.hp = 100; P.it.berry += 6; } }
+    else if (Math.random() < 0.3) banner(`+${K.pts} ✨`, '#e0b8ff', 1.2); }
+}
+function updateMobs(dt, ph) {
+  if (!G) { for (const o of [...mobs]) removeMob(o); return; }
+  const night = ph.night > 0.5 && state === 'play';
+  if (night && !G.ending) {
+    const n = G.endless ? Math.min(G.night, 8) : G.night;
+    G.mobT = (G.mobT ?? 8) - dt;
+    if (G.mobT <= 0) { G.mobT = rnd(10, 18);
+      const owls = mobs.filter(o => o.kind === 'owl').length, spiders = mobs.filter(o => o.kind === 'spider').length;
+      if (owls < Math.min(3, 1 + (n >> 1)) && Math.random() < 0.6) { const a = rnd(0, TAU); spawnMob('owl', P.x + Math.cos(a) * 30, P.z + Math.sin(a) * 30); }
+      else if (spiders < Math.min(3, 1 + (n >> 1))) { const t = trees.find(t => !t.gone && Math.hypot(t.x - P.x, t.z - P.z) > 9 && Math.hypot(t.x - P.x, t.z - P.z) < 22 && Math.random() < 0.3); if (t) spawnMob('spider', t.x + 0.6, t.z + 0.6); } }
+    for (const [id, kind, R0] of [['cave', 'golem', 24], ['stones', 'ghost', 22]]) { const pl = PLACES.find(p => p.id === id); if (pl && !X().mb[kind] && !mobs.some(o => o.kind === kind) && Math.hypot(pl.x - P.x, pl.z - P.z) < R0) { const o = spawnMob(kind, pl.x, pl.z + (kind === 'golem' ? 4 : 0)); banner(`⚠️ ${MOBK[kind].name} проснулся!`, '#ff9a8a', 3); S.roar(o.x, o.z); } }
+  }
+  for (let i = mobs.length - 1; i >= 0; i--) {
+    const o = mobs[i]; o.flash = Math.max(0, (o.flash || 0) - dt);
+    if (o.dead) { o.dead += dt; o.g.scale.multiplyScalar(Math.max(0, 1 - dt * 3)); o.y -= dt * (o.kind === 'owl' ? 6 : 0); o.g.position.y = o.y; if (o.dead > 1) removeMob(o); continue; }
+    if ((!night && state === 'play') || Math.hypot(o.x - P.x, o.z - P.z) > (MOBK[o.kind].boss ? 60 : 80)) { o.dead = 0.01; continue; }
+    frost(o, dt); const sm = slowMul(o), dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || 1; o.t -= dt; o.atk -= dt; o.ph += dt * 10 * sm;
+    if (o.kind === 'owl') {
+      const gy = hAt(o.x, o.z);
+      if (o.st === 'circle') { o.ang += dt * 0.6 * sm; const tx = P.x + Math.cos(o.ang) * 11, tz = P.z + Math.sin(o.ang) * 11; o.x = lerp(o.x, tx, Math.min(1, dt * 1.2 * sm)); o.z = lerp(o.z, tz, Math.min(1, dt * 1.2 * sm)); o.y = lerp(o.y, Math.max(gy, P.y) + 9, Math.min(1, dt)); o.yaw = o.ang + Math.PI; if (o.t <= 0) { o.st = 'dive'; S.scream && Math.random() < 0.3 && S.farScream(); } }
+      else if (o.st === 'dive') { const ty = P.y + 1.4, dy = ty - o.y, l = Math.hypot(dx, dy, dz) || 1, sp = 15 * sm; o.x += dx / l * sp * dt; o.y += dy / l * sp * dt; o.z += dz / l * sp * dt; o.yaw = Math.atan2(dx, dz); if (l < 1.3) { hurtPlayer(8 * DIFF[diffI].dmg, o.x, o.z); o.st = 'climb'; o.t = 2.5; } if (o.y < gy + 0.5) { o.st = 'climb'; o.t = 2; } }
+      else { o.y += dt * 6 * sm; o.x -= dx / d * dt * 4; o.z -= dz / d * dt * 4; if (o.t <= 0) { o.st = 'circle'; o.t = rnd(3, 6); o.ang = Math.atan2(o.z - P.z, o.x - P.x); } }
+      o.g.position.set(o.x, o.y, o.z); o.g.rotation.set(o.st === 'dive' ? 0.5 : 0, o.yaw, 0); const fl = o.st === 'dive' ? 0.3 : Math.sin(o.ph) * 0.8; o.wings[0].rotation.z = fl; o.wings[1].rotation.z = -fl;
+    } else if (o.kind === 'spider') {
+      const gy = hAt(o.x, o.z);
+      if (o.st === 'drop') { o.y = Math.max(gy, o.y - dt * 3); o.thread.scale.y = Math.max(0.01, o.top - o.y); o.thread.visible = true; if (o.y <= gy + 0.01) { o.st = 'chase'; o.thread.visible = false; S.creep(panOf(o.x, o.z)); } }
+      else { o.y = gy; const sp = (d > 1.1 ? 4.6 : 0) * sm; o.x += dx / d * sp * dt; o.z += dz / d * sp * dt; o.yaw = Math.atan2(dx, dz); collide(o, 0.4); if (d < 1.3 && o.atk <= 0) { o.atk = 1.5; hurtPlayer(6 * DIFF[diffI].dmg, o.x, o.z); S.bite(o.x, o.z); } }
+      o.g.position.set(o.x, o.y, o.z); o.g.rotation.y = o.yaw; o.legs.forEach(L => L.L.rotation.x = Math.sin(o.ph * 1.5 + L.k * 1.6 + (L.sx > 0 ? Math.PI : 0)) * 0.35 * (o.st === 'chase' ? 1 : 0.2));
+    } else if (o.kind === 'golem') {
+      const sp = (o.st === 'slam' ? 0 : 2.4) * sm; o.yaw = Math.atan2(dx, dz);
+      if (o.st !== 'slam') { if (d > 3) { o.x += dx / d * sp * dt; o.z += dz / d * sp * dt; } if (d < 4.2 && o.atk <= 0) { o.st = 'slam'; o.t = 0.9; S.creak(o.x, o.z); } }
+      else if (o.t <= 0) { o.st = 'walk'; o.atk = 2.2; G.shake = 0.4; S.wave(); const gy = hAt(o.x, o.z); for (let k = 0; k < 40; k++) { const a = k / 40 * TAU; SMOKE.emit({ x: o.x + Math.sin(o.yaw) * 2, y: gy + 0.2, z: o.z + Math.cos(o.yaw) * 2, vx: Math.cos(a) * 6, vy: 0.5, vz: Math.sin(a) * 6, life: 0.9, s0: 0.5, s1: 1.4, c0: [0.45, 0.4, 0.35], a0: 0.6, a1: 0 }); } if (d < 5) hurtPlayer(18 * DIFF[diffI].dmg, o.x, o.z); }
+      o.y = hAt(o.x, o.z); collide(o, 1.2); o.g.position.set(o.x, o.y, o.z); o.g.rotation.y = o.yaw;
+      const wk = Math.sin(o.ph * 0.5) * (o.st === 'slam' ? 0 : 0.4); o.legs[0].rotation.x = wk; o.legs[1].rotation.x = -wk;
+      const up = o.st === 'slam' ? Math.sin(Math.max(0, o.t) / 0.9 * Math.PI) * 2.6 : 0; o.arms.forEach((a, k) => a.rotation.x = -up - (k ? -wk : wk) * 0.5);
+      STOM.emissiveIntensity = 0.05 + (o.flash > 0 ? 1.5 : 0) + (o.st === 'slam' ? 0.6 : 0);
+    } else if (o.kind === 'ghost') {
+      o.ang = (o.ang || 0) + dt * 0.7 * sm; const tx = P.x + Math.cos(o.ang) * 8, tz = P.z + Math.sin(o.ang) * 8; o.x = lerp(o.x, tx, Math.min(1, dt * 0.8)); o.z = lerp(o.z, tz, Math.min(1, dt * 0.8)); o.y = hAt(o.x, o.z) + 1.6 + Math.sin(T * 1.5) * 0.4; o.yaw = Math.atan2(dx, dz);
+      if (o.atk <= 0) { o.atk = 2.2 / sm; ghostOrbs.push({ x: o.x, y: o.y + 1.2, z: o.z, life: 5 }); S.hum(panOf(o.x, o.z), 1); }
+      o.g.position.set(o.x, o.y, o.z); o.g.rotation.y = o.yaw; o.orbs.forEach((b, k) => { const a = T * 2 + k * TAU / 4; b.position.set(Math.cos(a) * 1.1, 1.2 + Math.sin(T * 3 + k) * 0.3, Math.sin(a) * 1.1); });
+      GHM.opacity = 0.45 + (o.flash > 0 ? 0.4 : 0) + Math.sin(T * 4) * 0.08;
+    }
+    if (G.shieldT > 0 && d < 2 && o.kind !== 'owl') { hurtMob(o, 1); G.shieldHit = 0.8; S.zap(); }
+  }
+  for (let i = ghostOrbs.length - 1; i >= 0; i--) { const b = ghostOrbs[i]; b.life -= dt; const dx = P.x - b.x, dy = P.y + 1.3 - b.y, dz = P.z - b.z, l = Math.hypot(dx, dy, dz) || 1, sp = 7 * slowMul({}); b.x += dx / l * sp * dt; b.y += dy / l * sp * dt; b.z += dz / l * sp * dt;
+    FIRE.push(b.x, b.y, b.z, 0.35, 0.5, 0.95, 1, 1); FIREFAR.push(b.x, b.y, b.z, 1.4, 0.2, 0.6, 0.9, 0.5);
+    if (l < 0.9) { hurtPlayer(10 * DIFF[diffI].dmg, b.x, b.z); ghostOrbs.splice(i, 1); continue; } if (b.life <= 0) ghostOrbs.splice(i, 1); }
+}
+const ghostOrbs = [];
+function mobBallHit(b) { for (const o of mobs) { if (o.dead) continue; const K = MOBK[o.kind], cy = o.y + (o.kind === 'golem' ? 2 : o.kind === 'ghost' ? 1 : o.kind === 'owl' ? 0.1 : 0.35); if (Math.hypot(b.x - o.x, b.y - cy, b.z - o.z) < K.r + (K.boss ? 0.6 : 0)) return o; } return null; }
+function updateHPExtra(put) { for (const o of mobs) if (!o.dead && (o.kind !== 'spider' || o.st === 'chase')) put(o, o.y + (o.kind === 'golem' ? 3.8 : o.kind === 'ghost' ? 2.2 : 0.9), MOBK[o.kind].boss ? 64 : 24, MOBK[o.kind].boss ? 'b' : 'm', o.max); }
+function drawMiniExtra(g, to) { g.fillStyle = '#c58aff'; for (const o of mobs) if (!o.dead) { const [x, y] = to(o.x, o.z); g.beginPath(); g.arc(x, y, MOBK[o.kind].boss ? 4.5 : 2.5, 0, TAU); g.fill(); } if (dragon.t > 0) { const [x, y] = to(dragon.x, dragon.z); g.fillStyle = '#ffa040'; g.fillRect(x - 2, y - 2, 4, 4); } }
+// ---- ловушки
+function trapWolves(dt) {
+  for (const b of built) { if (b.type !== 'spikes' && b.type !== 'pit') continue;
+    if (b.type === 'pit') FIREFAR.push(b.x, hAt(b.x, b.z) + 0.6, b.z, 2.2, 1, 0.4, 0.08, 0.45); if (b.type === 'pit' && Math.random() < dt * 25) FIRE.emit({ x: b.x + rnd(-0.5, 0.5), y: hAt(b.x, b.z) + 0.1, z: b.z + rnd(-0.5, 0.5), vx: 0, vy: rnd(1.2, 2.4), vz: 0, life: rnd(0.4, 0.7), s0: 0.32, s1: 0.03, c0: [1, 0.75, 0.35], c1: [0.9, 0.2, 0.02], a0: 1, a1: 0 });
+    for (const w of [...wolves, ...mobs]) { if (w.dying || w.dead || w.kind === 'owl' || w.boss) continue; if (Math.hypot(w.x - b.x, w.z - b.z) > 1.3) continue; w.trapT = (w.trapT || 0) - dt; if (w.trapT > 0) continue; w.trapT = 0.7;
+      hitFoe(w, b.type === 'pit' ? 1 : 0.7, b.x, b.z); if (b.type === 'spikes') { w.slowT = Math.max(w.slowT || 0, 1.5); S.bite(b.x, b.z); } b.hp -= 1; if (b.hp <= 0) { destroyPiece(b); break; } } }
+}
+// ===================================================================== ПАКЕТ 3: инструменты, рыбалка, лук, лодка, огород, ручная лиса
+const TOOLS = { rod: '🎣', bow: '🏹', spear: '🗡', lantern: '🏮', boat: '🛶' };
+const tools = () => (G && G.ext ? (G.ext.tools = G.ext.tools || {}) : {});
+// ---- стрелы
+const arrowGeo = (() => { const a = new THREE.CylinderGeometry(0.012, 0.012, 0.75, 5); a.rotateX(Math.PI / 2); return a; })(), arrowTip = new THREE.ConeGeometry(0.03, 0.1, 6), arrowM = new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.8 }), featherM = new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.9, side: THREE.DoubleSide });
+function makeArrow() { const g = new THREE.Group(); g.add(new THREE.Mesh(arrowGeo, arrowM)); const t = new THREE.Mesh(arrowTip, AM.dark); t.rotation.x = Math.PI / 2; t.position.z = 0.42; g.add(t); for (const r of [0, Math.PI / 2]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.14), featherM); f.position.z = -0.32; f.rotation.set(Math.PI / 2, r, 0); g.add(f); } scene.add(g); return g; }
+const arrowPool = [];
+function shootArrow() {
+  if (!G || state !== 'play' || !tools().bow) return;
+  if ((P.bowCd || 0) > 0) return; if (!(P.it.arrow > 0)) { banner('Нет стрел — сделай их в крафте 🔨', '#ffcf8a', 2); S.nope(); return; }
+  P.it.arrow--; P.bowCd = 0.6; P.swing = 0.5;
+  const o = camera.localToWorld(new THREE.Vector3(0.05, -0.08, -0.5)), d = new THREE.Vector3(); camera.getWorldDirection(d);
+  const m = arrowPool.pop() || makeArrow(); m.visible = true;
+  balls.push({ x: o.x, y: o.y, z: o.z, vx: d.x * 46, vy: d.y * 46 + 0.8, vz: d.z * 46, life: 2.5, arrow: true, m });
+  if (aOk('arrow', 0.1)) { noise(0.12, { type: 'highpass', f: 1800, vol: 0.08 }); tone(220, 0.1, { type: 'triangle', vol: 0.05, f2: 120 }); }
+}
+function arrowDraw(b) { b.m.position.set(b.x, b.y, b.z); b.m.lookAt(b.x + b.vx, b.y + b.vy, b.z + b.vz); }
+function arrowEnd(b) { S.thud(0.4, b.x, b.z, 'arrow'); chips(b.x, b.y, b.z, 3); b.m.visible = false; arrowPool.push(b.m); }
+// ---- лодка
+const boatM = (() => { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 2.6, 12, 1, true, Math.PI / 2, Math.PI), woodM); h.rotation.x = Math.PI / 2; h.scale.set(1, 1, 0.55); g.add(h); const s = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.35), plankM); s.position.set(0, 0.05, 0.3); g.add(s); mergeDeep(g); g.visible = false; scene.add(g); return g; })();
+// ---- рыбалка
+const bobber = (() => { const g = new THREE.Group(); blob(g, new THREE.MeshStandardMaterial({ color: 0xff3030, roughness: 0.4 }), 0, 0.03, 0, 0.05, 0.05, 0.05); blob(g, HATW, 0, 0.08, 0, 0.035, 0.035, 0.035); g.visible = false; scene.add(g); return g; })();
+function waterAhead(d = 3.2) { const x = P.x - Math.sin(P.yaw) * d, z = P.z - Math.cos(P.yaw) * d; return hAt(x, z) < WATER - 0.2 ? [x, z] : null; }
+function startFish() { const w = waterAhead(4.5) || waterAhead(); if (!w) return; G.fish = { x: w[0], z: w[1], t: rnd(2.5, 7), bite: 0 }; bobber.visible = true; S.splash(w[0], w[1]); banner('🎣 Ждём поклёвку… Когда поплавок нырнёт — жми ✋', '#c8f0ff', 3); }
+function reelFish() { const f = G.fish; if (!f) return; if (f.bite > 0) { P.it.meat++; banner('🐟 Поймал рыбу! +1 🥩 (пожарь у костра)', '#9dffb8', 2.5); S.pick(); splashFx(f.x, f.z, 12); G.ext.fish = (G.ext.fish || 0) + 1; } else banner('Сматываешь удочку…', '#ffcf8a', 1.5); G.fish = null; bobber.visible = false; }
+function updateFishing(dt) {
+  const f = G.fish; if (!f) { bobber.visible = false; return; }
+  if (Math.hypot(f.x - P.x, f.z - P.z) > 9) { G.fish = null; bobber.visible = false; return; }
+  f.t -= dt; if (f.t <= 0 && f.bite <= 0 && f.bite > -1) { f.bite = 1.3; S.splash(f.x, f.z); splashFx(f.x, f.z, 6); }
+  if (f.bite > 0) { f.bite -= dt; if (f.bite <= 0) { banner('Рыба сорвалась 😅 Попробуй ещё', '#ffcf8a', 2); f.bite = 0; f.t = rnd(3, 7); } }
+  bobber.position.set(f.x, WATER - (f.bite > 0 ? 0.12 : 0) + Math.sin(T * 3) * 0.015, f.z);
+}
+// ---- огород
+function updateGardens(dt) {
+  for (const b of built) if (b.type === 'garden') { b.grow = Math.min(1, (b.grow || 0) + dt / 90); const u = b.g.userData; u.sprouts.scale.setScalar(0.2 + b.grow * 0.8); u.berries.visible = b.grow >= 1; }
+}
+// ---- ручная лиса
+function petFood() { const it = P.it; return it.meat ? 'meat' : it.cooked ? 'cooked' : it.berry ? 'berry' : null; }
+function feedFox(a) { const k = petFood(); if (!k) { banner('Нужна еда: 🥩, 🍖 или 🫐', '#ffcf8a', 2); return; } P.it[k]--; a.fed = (a.fed || 0) + 1; S.eat(); hearts(a);
+  if (a.fed >= 3) { a.pet = true; X().pet = true; banner('🦊 Лиса стала твоим другом! Она будет помогать в бою', '#9dffb8', 4); S.goal(); } else banner(`🦊 Лиса доверяет тебе: ${a.fed}/3`, '#ffd9a8', 2); }
+function hearts(a) { for (let i = 0; i < 8; i++) FIRE.emit({ x: a.x + rnd(-0.3, 0.3), y: a.y + 0.8, z: a.z + rnd(-0.3, 0.3), vx: rnd(-0.3, 0.3), vy: rnd(0.8, 1.6), vz: rnd(-0.3, 0.3), life: 1, s0: 0.08, c0: [1, 0.35, 0.5], a0: 1, a1: 0 }); }
+function updatePet(a, dt) {
+  let tx = P.x + Math.cos(P.yaw) * 1.8 + Math.sin(P.yaw) * 1.5, tz = P.z - Math.sin(P.yaw) * 1.8 + Math.cos(P.yaw) * 1.5, sp = 0;
+  const foe = nearestFoe(P.x, P.z, 10); if (foe && !foe.boss && foe.kind !== 'owl' && !(foe.kind === 'golem' || foe.kind === 'ghost')) { tx = foe.x; tz = foe.z; a.biteT = (a.biteT || 0) - dt; if (Math.hypot(foe.x - a.x, foe.z - a.z) < 1.3 && a.biteT <= 0) { a.biteT = 0.9; hitFoe(foe, 0.6, a.x, a.z); S.bite(a.x, a.z); } }
+  const d = Math.hypot(tx - a.x, tz - a.z); if (d > 40) { a.x = P.x + 2; a.z = P.z + 2; }
+  if (d > 0.8) { a.tyaw = Math.atan2(tx - a.x, tz - a.z); sp = d > 5 ? 9 : d > 2 ? 4 : 1.5; }
+  a.st = sp > 4 ? 'flee' : sp > 0 ? 'wander' : 'graze'; a.t = 1; if (Math.random() < dt * 0.3) hearts(a);
+  return sp;
+}
+function loadExtra(s) { if (G.ext.pet) { const a = spawnAnimal('fox', true); a.x = P.x + 2; a.z = P.z + 2; a.pet = true; a.fed = 3; } }
+function updateFeat3(dt) {
+  if (!G || state !== 'play') { boatM.visible = false; return; }
+  P.bowCd = Math.max(0, (P.bowCd || 0) - dt); updateFishing(dt); updateGardens(dt);
+  if (P.inBoat) { boatM.visible = true; boatM.position.set(P.x, WATER + 0.02 + Math.sin(T * 1.5) * 0.03, P.z); boatM.rotation.set(Math.sin(T * 1.2) * 0.03, P.yaw, 0); if (hAt(P.x, P.z) > WATER + 0.05) { P.inBoat = false; banner('🛶 Ты на берегу', '#c8f0ff', 1.5); } }
+  else boatM.visible = false;
+  const b1 = $('b_bow'), on = !!tools().bow && MOBILE; if (b1.style.display !== (on ? 'flex' : 'none')) b1.style.display = on ? 'flex' : 'none';
+}
+function extraTarget() {
+  const tl = tools(), fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+  if (G.fish) return { kind: 'reel', label: G.fish.bite > 0 ? '🎣 ТЯНИ!' : '🎣 Смотать удочку' };
+  if (petFood()) for (const a of animals) if (a.kind === 'fox' && !a.dead && !a.pet && Math.hypot(a.x - P.x, a.z - P.z) < 3.2) return { kind: 'feedfox', o: a, label: `🦊 Покормить лису (${a.fed || 0}/3)` };
+  if (tl.spear) { const f = nearestFoe(P.x, P.z, 2.8); let tgt = f; if (!tgt) for (const a of animals) if (!a.dead && !a.pet && Math.hypot(a.x - P.x, a.z - P.z) < 2.8) { tgt = a; break; } if (tgt) { const dx = tgt.x - P.x, dz = tgt.z - P.z, l = Math.hypot(dx, dz) || 1; if ((dx * fx + dz * fz) / l > 0.4) return { kind: 'stab', o: tgt, label: '🗡 Ударить копьём' }; } }
+  for (const b of built) if (b.type === 'garden' && b.grow >= 1 && Math.hypot(b.x - P.x, b.z - P.z) < 2.2) return { kind: 'harvest', o: b, label: '🌱 Собрать урожай (+4 🫐)' };
+  for (const b of built) if (b.type === 'house' && Math.hypot(b.x - P.x, b.z - P.z) < 1.7) return { kind: 'sleep', o: b, label: '🛏 Отдохнуть и сохраниться' };
+  if (P.inBoat) { const x = P.x + fx * 2, z = P.z + fz * 2; if (hAt(x, z) > WATER) return { kind: 'unboat', label: '🛶 Выйти на берег' }; }
+  else if (tl.boat && waterAhead(2.5)) return { kind: 'boat', label: '🛶 Сесть в лодку' };
+  if (tl.rod && !P.inBoat && hAt(P.x, P.z) > WATER - 0.3 && (waterAhead(4.5) || waterAhead())) return { kind: 'fish', label: '🎣 Закинуть удочку' };
+  return null;
+}
+function extraAct(t) {
+  if (t.kind === 'reel') reelFish();
+  else if (t.kind === 'fish') startFish();
+  else if (t.kind === 'stab') { P.swing = 1; S.chop(); if (t.o.kind && AK[t.o.kind] && !t.o.mob) hurtAnimal(t.o, 2); else hitFoe(t.o, 2, P.x, P.z); }
+  else if (t.kind === 'feedfox') feedFox(t.o);
+  else if (t.kind === 'harvest') { t.o.grow = 0; P.it.berry += 4; S.pick(); banner('+4 🫐 с грядки', '#9dffb8', 2); }
+  else if (t.kind === 'sleep') { P.hp = 100; saveGame(); S.dawn(); banner('🛏 Ты отдохнул. Игра сохранена 💾', '#9dffb8', 2.5); }
+  else if (t.kind === 'boat') { const w = waterAhead(2.5); P.inBoat = true; P.x = w[0]; P.z = w[1]; S.splash(P.x, P.z); banner('🛶 Плывём! Иди вперёд, чтобы грести', '#c8f0ff', 2.5); }
+  else if (t.kind === 'unboat') { P.inBoat = false; P.x += -Math.sin(P.yaw) * 2; P.z += -Math.cos(P.yaw) * 2; S.step(true); }
+}
 const flies = Array.from({ length: HIGH ? 200 : 150 }, () => ({ x: 0, y: 0, z: 0, ph: rnd(0, TAU), sp: rnd(0.5, 1.2), init: false }));
 const m4b = new THREE.Matrix4(), qb = new THREE.Quaternion(), eb = new THREE.Euler(), vb = new THREE.Vector3(), sb = new THREE.Vector3();
 function updateAmbient(dt, ph) {
@@ -2453,7 +2968,7 @@ function updatePlayer(dt) {
   if (keys.a || keys.arrowleft || keys['ф']) mx -= 1; if (keys.d || keys.arrowright || keys['в']) mx += 1; if (keys.w || keys.arrowup || keys['ц']) mz -= 1; if (keys.s || keys.arrowdown || keys['ы']) mz += 1;
   const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
   const run = keys.shift || Math.hypot(joy.dx, joy.dy) > 0.92;
-  const gh0 = hAt(P.x, P.z), wet0 = gh0 < WATER - 0.3;
+  const gh0 = hAt(P.x, P.z), wet0 = gh0 < WATER - 0.3 && !P.inBoat;
   const sp = (run ? 7 : 4.2) * (1 - Math.min(0.4, P.it.log * 0.06)) * (wet0 ? 0.55 : 1);
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
   const vx = (fx * -mz + rx * mx) * sp, vz = (fz * -mz + rz * mx) * sp, acc = P.ground ? 12 : 2.5;
@@ -2466,7 +2981,7 @@ function updatePlayer(dt) {
   const gh = hAt(P.x, P.z), inWater = gh < WATER;
   if (input.jump && P.ground) { P.vy = 5.2; P.ground = false; } input.jump = false;
   P.vy -= 16 * dt; P.y += P.vy * dt;
-  const floor = Math.max(inWater ? Math.max(gh, WATER - 0.6) : gh, platformY(P.x, P.z, P.y));
+  const floor = Math.max(inWater ? (P.inBoat ? WATER + 0.15 : Math.max(gh, WATER - 0.6)) : gh, platformY(P.x, P.z, P.y));
   if (P.y <= floor) { if (!P.ground && P.vy < -4) S.step(W.wet > 0.4); if (!P.ground && P.vy < -11) hurtPlayer((-P.vy - 11) * 6, P.x, P.z); P.y = floor; P.vy = 0; P.ground = true; } else if (P.y > floor + 0.05) P.ground = false;
   const moving = Math.hypot(P.vx, P.vz) > 0.6 && P.ground;
   if (moving) { P.stepPh += dt * (run ? 11 : 7.5); const st = Math.floor(P.stepPh / Math.PI); if (st !== P.lastSt) { P.lastSt = st; S.step(W.wet > 0.4 || inWater); } }
@@ -2495,31 +3010,33 @@ function updatePlayer(dt) {
       castHand.position.set(-0.24 + bobX * 1.3 - wv * 0.05, lerp(-0.72, -0.21, P.handR) + bobY * 0.8 + wv * 0.06, -0.5 - th * 0.14 - wv * 0.08);
       castHand.rotation.set(-0.1 - th * 0.5 - wv * 0.6, 0.3, 0.12 + Math.sin(T * 2.3) * 0.03);
       castPalm.getWorldPosition(_cv); const cyan = G.shieldT > 0 || G.dashFx > 0 || G.grabShard > 0, fl = 0.85 + Math.sin(T * 23) * 0.15;
-      FIREFAR.push(_cv.x, _cv.y, _cv.z, 0.35 * fl, cyan ? 0.3 : 1, cyan ? 0.8 : 0.45, cyan ? 1 : 0.1, 0.5 * P.handR); FIRE.push(_cv.x, _cv.y, _cv.z, (0.1 + P.handR * 0.06 + th * 0.08) * fl, cyan ? 0.5 : 1, cyan ? 0.95 : 0.6, cyan ? 1 : 0.2, P.handR);
-      if (Math.random() < dt * 25 * P.handR) FIRE.emit({ x: _cv.x + rnd(-0.03, 0.03), y: _cv.y, z: _cv.z + rnd(-0.03, 0.03), vx: rnd(-0.1, 0.1), vy: rnd(0.2, 0.6), vz: rnd(-0.1, 0.1), life: rnd(0.2, 0.4), s0: 0.025, s1: 0.005, c0: cyan ? [0.6, 1, 1] : [1, 0.7, 0.3], a0: 1, a1: 0 }); } }
+      const fg = cyan ? [0.3, 0.8, 1] : FCE().g; FIREFAR.push(_cv.x, _cv.y, _cv.z, 0.35 * fl, fg[0], fg[1], fg[2], 0.5 * P.handR); FIRE.push(_cv.x, _cv.y, _cv.z, (0.1 + P.handR * 0.06 + th * 0.08) * fl, cyan ? 0.5 : FCE().c0[0], cyan ? 0.95 : FCE().c0[1], cyan ? 1 : FCE().c0[2], P.handR);
+      if (Math.random() < dt * 25 * P.handR) FIRE.emit({ x: _cv.x + rnd(-0.03, 0.03), y: _cv.y, z: _cv.z + rnd(-0.03, 0.03), vx: rnd(-0.1, 0.1), vy: rnd(0.2, 0.6), vz: rnd(-0.1, 0.1), life: rnd(0.2, 0.4), s0: 0.025, s1: 0.005, c0: cyan ? [0.6, 1, 1] : FCE().c0, a0: 1, a1: 0 }); } }
   G.grabShard = Math.max(0, (G.grabShard || 0) - dt * 1.2);
   { const at = !!aimTarget(); if (at !== G.aimOn) { G.aimOn = at; $('cross').classList.toggle('on', at); } }
   $('speed').style.opacity = (G.dashFx || 0) * 0.9; $('wflash').style.opacity = Math.pow(G.waveFx || 0, 2) * 0.55;
   updateBody(dt);
   grass.material.uniforms.uPl.value.set(P.x, P.y, P.z);
-  G.inHut = built.some(b => b.type === 'hut' && Math.hypot(b.x - P.x, b.z - P.z) < 1.5);
+  G.inHut = built.some(b => (b.type === 'hut' && Math.hypot(b.x - P.x, b.z - P.z) < 1.5) || (b.type === 'house' && Math.hypot(b.x - P.x, b.z - P.z) < 1.5));
   updateBuild();
   const t = nearestTarget(); $('prompt').textContent = t ? (t.kind === 'build' ? t.label : (MOBILE ? '✋ ' : 'E — ') + t.label) : (G.inHut ? '⛺ Ты в шалаше — здоровье восстанавливается' : '');
 }
 
 function update(dt) {
-  G.t += dt;
+  G.t += G.endless ? 0 : dt;
   if (G.ending) { updateEnding(dt); if (state !== 'play') return; }
   const ph = phase(G.t), dayNo = Math.floor((G.t + 10) / CYCLE) + 1;
   const isNight = ph.night > 0.5;
+  if (isNight && !G.isNight) { saveGame(); G.aurora = Math.random() < 0.55; }
   if (isNight && !G.isNight) { G.isNight = true; G.night = dayNo; G.spawned = 0; banner(`Ночь ${G.night}. Тени вышли на охоту`, '#a8b8ff', 4); S.howl(); if (G.night === 3) G.bossDue = true; }
-  if (!isNight && G.isNight) { G.isNight = false; S.dawn(); if (G.night >= 3) { if (G.signal) startEnding(); else { end(true); return; } } banner(`Рассвет! Ты пережил ночь ${G.night}`, '#ffe2a8', 4); }
+  if (G.endless) { G.waveT -= dt; if (G.waveT <= 0) { G.waveT = 50; G.night++; G.spawned = 0; banner(`🌙 Волна ${G.night}!`, '#a8b8ff', 3); S.howl(); if (G.night % 5 === 0) G.bossDue = true; if (G.night > 1) { P.it.stick += 2; G.fuel = Math.min(100, G.fuel + 25); } } }
+  if (!isNight && G.isNight) { G.isNight = false; S.dawn(); setTimeout(saveGame, 500); if (G.night >= 3) { if (G.signal) startEnding(); else { end(true); return; } } banner(`Рассвет! Ты пережил ночь ${G.night}`, '#ffe2a8', 4); }
   if (ph.dusk > 0.5 && ph.e < 0.05 && !G.duskSaid && !isNight) { G.duskSaid = true; S.dusk(); banner('Темнеет… Подбрось веток в костёр 🔥', '#ffb880', 4); }
   if (ph.night < 0.1 && ph.e > 0.3) G.duskSaid = false;
-  $('dayT').textContent = (isNight ? '🌙 Ночь ' + G.night : '☀️ День ' + dayNo) + ' / 3';
+  $('dayT').textContent = G.endless ? '🌙 Волна ' + G.night : (isNight ? '🌙 Ночь ' + G.night : '☀️ День ' + dayNo) + ' / 3';
   if (G.fuel > 0) { G.fuel = Math.max(0, G.fuel - dt * (isNight ? 0.55 : 0.3) * (1 + W.rain * 0.6)); if (G.fuel === 0) banner('Костёр погас! Скорее подбрось ветку', '#ff8a6a', 3); }
   if (isNight && !G.ending) {
-    const nn = Math.min(3, G.night), cap = [0, 4, 6, 8][nn], total = [0, 7, 12, 16][nn];
+    const nn = Math.max(1, Math.min(3, G.night)); let cap = [0, 4, 6, 8][nn], total = [0, 7, 12, 16][nn]; if (G.endless) { cap = Math.min(3 + G.night, 12); total = 1e9; }
     G.spT -= dt; if (G.spT <= 0 && wolves.filter(w => !w.dying && !w.boss).length < cap && G.spawned < total) { G.spT = rnd(3, 7); spawnWolf(); G.spawned++; }
     if (G.bossDue && ph.e < -0.6) { G.bossDue = false; boss = spawnWolf(true); $('bossui').classList.remove('hide'); banner('Пришёл Хозяин леса!', '#ff7aa8', 4); S.roar(boss.x, boss.z); }
   }
@@ -2532,14 +3049,14 @@ function update(dt) {
   ballLight.distance = 16;
   updateBalls(dt);
   updateBurning(dt);
-  updateBuilt(dt); updateBodies(dt); updateFelling(dt); updateAnimals(dt, ph); updateHorror(dt, ph); updateStory(dt, ph); updateSay(dt); updatePlaces(dt, ph);
+  updateBuilt(dt); updateBodies(dt); updateFelling(dt); updateAnimals(dt, ph); updateMobs(dt, ph); updatePow(dt); updateFeat3(dt); updateHorror(dt, ph); updateStory(dt, ph); updateSay(dt); updatePlaces(dt, ph);
   $('vig').style.opacity = Math.min(1, ph.night * 0.45 + HR.fear * 0.55);
   if (G.goal < GOALS.length - 1 && GOALS[G.goal].ok()) { G.goal++; S.goal(); banner('✔ Цель выполнена!', '#9dffb8', 2.2); }
   G.hudT = (G.hudT || 0) - dt;
   if (G.hudT <= 0) {
     G.hudT = 0.15;
     $('hpF').style.width = Math.max(0, P.hp) + '%'; $('foodF').style.width = P.food + '%'; $('fuelF').style.width = G.fuel + '%';
-    $('inv').textContent = '☠ ' + G.kills;
+    $('inv').textContent = '☠ ' + G.kills + (G.ext ? ' · ✨ ' + X().pts : '');
     renderInv();
     { const sg = storyGoal(); $('goal').innerHTML = `🎯 ${G.goal + 1}/${GOALS.length}: ${GOALS[G.goal].t}` + (sg ? `<br><span style="color:#8ff6ff">${sg}</span>` : ''); }
     $('wxT').textContent = { clear: '', cloudy: '☁️ Тучи', rain: '🌧 Дождь', storm: '⛈ Гроза' }[W.state];
@@ -2550,10 +3067,12 @@ function update(dt) {
 function show(id, on) { $(id).classList.toggle('hide', !on); }
 let invKey = '';
 function renderInv() {
-  const it = P.it, key = JSON.stringify(it) + P.axe; if (key === invKey) return; invKey = key;
+  const it = P.it, key = JSON.stringify(it) + P.axe + JSON.stringify(G && G.ext ? tools() : 0); if (key === invKey) return; invKey = key;
   const bar = $('invbar'); bar.innerHTML = '';
   const slot = (ic, n, k) => { const d = document.createElement('div'); d.className = 'slot' + (n ? '' : ' dim') + (k && n ? ' eat' : ''); d.innerHTML = `${ic}<b>${n}</b>`; if (k) d.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); eat(k); }); bar.appendChild(d); };
   if (P.axe) slot('🪓', '✓');
+  { const tl = Object.keys(tools()).filter(k => TOOLS[k]).map(k => TOOLS[k]).join(''); if (tl && !MOBILE) { slot(tl, '✓'); bar.lastChild.classList.add('tl'); } }
+  if (tools().bow) slot('➶', it.arrow || 0);
   slot('🥢', it.stick); slot('🪨', it.stone); slot('🪵', it.log); slot('🫐', it.berry, 'berry'); slot('🥩', it.meat, 'meat'); slot('🍖', it.cooked, 'cooked');
 }
 function clearWorld() {
@@ -2572,6 +3091,7 @@ function start() {
   clearWorld();
   Object.assign(P, { x: 0, z: 6, y: hAt(0, 6), vy: 0, vx: 0, vz: 0, yaw: 0, pitch: -0.12, hp: 100, food: 100, it: { stick: 0, log: 0, stone: 0, berry: 0, meat: 0, cooked: 0 }, axe: false, cd: 0, inv: 0, kx: 0, kz: 0 });
   G = { t: 12, fuel: 70, night: 0, isNight: false, kills: 0, spT: 3, spawned: 0, wplan: 0, shake: 0, bossDue: false, god: false, duskSaid: false, locked: false, goal: 0, felled: 0, cooked: 0, hunted: 0, craft: false, inHut: false, shards: 0, story: 0, abT: { dash: 0, wave: 0, shield: 0 }, shieldT: 0, shieldHit: 0, dashFx: 0, waveFx: 0, signal: false, ending: 0, sawW: 0, found: {}, read: {}, looted: {}, altar: {} };
+  G.ext = newExt(); G.fish = null; for (const o of [...mobs]) removeMob(o); ghostOrbs.length = 0; dragon.t = 0;
   for (const pl of PLACES) { if (pl.axeM) pl.axeM.visible = true; if (pl.chest) pl.chest.rotation.x = 0; }
   invKey = ''; hrReset(); $('vig').style.opacity = 0;
   resetStory(); sayQ.length = 0; sayT = 0; camera.fov = 72; camera.updateProjectionMatrix(); alienLight.distance = 26;
@@ -2593,11 +3113,14 @@ function start() {
 function end(win) {
   if (state !== 'play') return;
   state = 'over'; try { document.exitPointerLock(); } catch (e) {}
-  const nights = win ? 3 : Math.max(0, (G.night || 1) - (G.isNight ? 1 : 0));
+  localStorage.removeItem('dn_save');
+  if (G.endless) { const wv = G.night; if (wv > bestEndless()) localStorage.setItem('dn_endless', wv); }
+  const nights = G.endless ? 0 : win ? 3 : Math.max(0, (G.night || 1) - (G.isNight ? 1 : 0));
   if (nights > best()) localStorage.setItem('dn3_best', nights);
   $('overT').textContent = win ? (G.signal ? 'Они вернулись за своим кораблём 🛸' : 'Ты пережил три ночи! 🏆') : 'Тьма победила…';
   const stat = `☠ теней: <b>${G.kills}</b> · 🌲 срублено: <b>${G.felled}</b> · 🚧 построек: <b>${built.length}</b> · 🎯 целей: <b>${G.goal}/${GOALS.length - 1}</b>`;
   $('overTxt').innerHTML = win ? (G.signal ? `Корабль забрал капсулу и осколки и исчез в утреннем небе. А огонь остался в твоих руках навсегда.<br><b style="color:#8ff6ff">⭐ Секретная концовка открыта!</b><br>${stat}` : `Солнце встаёт над лесом. Тени отступили.<br>${stat}<br><span style="color:#8ff6ff">Есть секретная концовка: собери 3 осколка 💠 и отнеси их к кораблю 🛸</span>`) : `Пережито ночей: <b>${nights}</b><br>${stat}<br>Совет: построй загон из заборов вокруг костра и держи огонь горящим.`;
+  if (G.endless) { $('overT').textContent = `🌙 Волна ${G.night}`; $('overTxt').innerHTML = `Ты продержался ${G.night} волн бесконечной ночи!<br>🏆 Рекорд: <b>${bestEndless()}</b> волн<br>☠ теней: <b>${G.kills}</b> · 🔥 лучшее комбо: <b>${G.bestCombo || 0}</b>`; }
   if (win) S.win();
   cancelBuild(); show('craft', false); show('invbar', false); show('goal', false); watcher.visible = false; $('vig').style.opacity = 0;
   show('hud', false); show('cross', false); show('touch', false); show('bossui', false); $('prompt').textContent = ''; $('hurt').style.opacity = 0;
@@ -2605,26 +3128,30 @@ function end(win) {
   setTimeout(() => show('over', true), 600);
 }
 function togglePause() {
-  if (state === 'play') { state = 'pause'; show('paused', true); sndStatus(); $('fpsT').textContent = fpsShow ? `FPS: ${fpsShow} · качество ${Math.round(PR * 100)}%` : ''; try { document.exitPointerLock(); } catch (e) {} }
+  if (state === 'play') { saveGame(); state = 'pause'; show('paused', true); sndStatus(); $('fpsT').textContent = fpsShow ? `FPS: ${fpsShow} · качество ${Math.round(PR * 100)}%${PERF ? ' · ⚡ турбо ' + PERF : ''}` : ''; try { document.exitPointerLock(); } catch (e) {} }
   else if (state === 'pause') { state = 'play'; show('paused', false); if (G) G.locked = false; lock(); }
 }
 function menuWolves() { wolves.length = 0; for (let k = 0; k < 3; k++) { const w = spawnWolf(); const a = k * 2.1; w.x = Math.cos(a) * 14; w.z = Math.sin(a) * 14; w.seed = a * 10; } }
 function toMenu() { state = 'menu'; clearWorld(); G = null; abUI(); sayQ.length = 0; $('story').style.opacity = 0; shieldMesh.visible = false; ship.visible = false; balls.length = 0; for (const id of ['over', 'paused', 'hud', 'cross', 'touch', 'bossui', 'invbar', 'goal', 'buildbar']) show(id, false); show('menu', true); showBest(); Object.assign(W, { state: 'clear', timer: 9999, rain: 0, storm: 0, cloud: 0.1, wet: 0 }); menuWolves(); }
-function showBest() { const b = best(); $('bestTxt').textContent = b ? (b >= 3 ? '🏆 Ты уже пережил все три ночи!' : '🏆 Рекорд: пережито ночей — ' + b) : ''; }
+function showBest() { $('cont').style.display = hasSave() ? '' : 'none'; const eb = bestEndless(); setTimeout(() => { if (eb) $('bestTxt').textContent += ` · 🌙 Рекорд волн: ${eb}`; }); const b = best(); $('bestTxt').textContent = b ? (b >= 3 ? '🏆 Ты уже пережил все три ночи!' : '🏆 Рекорд: пережито ночей — ' + b) : ''; }
 $('howTxt').innerHTML = MOBILE ? '👈 Левая половина экрана — идти · правая — смотреть<br>🔥 огненный шар (держи — стреляет сам и наводится на волков) · ✋ взять / рубить / в костёр · 🔨 крафт и стройка<br>Нажми на 🫐 или 🍖 вверху, чтобы поесть · ⛶ — полный экран · 🗺 — карта' : 'WASD — идти · мышь — смотреть · Shift — бег · Пробел — прыжок<br>ЛКМ (держи) — огненный шар · M — карта · E — взять / рубить / в костёр · C — крафт · Q — съесть<br>Силы осколков: F — рывок · G — огненная волна · V — щит';
 setSens(SENS);
-$('play').onclick = start; $('again').onclick = start; $('toMenu').onclick = toMenu; $('quit').onclick = toMenu;
+$('play').onclick = () => { localStorage.removeItem('dn_save'); start(); }; $('cont').onclick = loadGame; $('endB').onclick = startEndless;
+const setDiff = () => { $('diffB').textContent = DIFF[diffI].name; localStorage.setItem('dn_diff', diffI); }; $('diffB').onclick = () => { diffI = (diffI + 1) % DIFF.length; setDiff(); }; setDiff();
+const setFc = () => { $('fcB').textContent = FC().name; localStorage.setItem('dn_fc', fcI); }; $('fcB').onclick = () => { fcI = (fcI + 1) % FCOLS.length; setFc(); }; setFc();
+const setHats = () => { $('hatB').textContent = '🎩 Шапки волкам: ' + (HATS ? 'вкл' : 'выкл'); localStorage.setItem('dn_hats', HATS ? '1' : '0'); }; $('hatB').onclick = () => { HATS = !HATS; setHats(); for (const [w, M] of wolfMeshes) { scene.remove(M.root); wolfMeshes.delete(w); } }; setHats();
+$('achB').onclick = $('achB2').onclick = openAch; $('achX').onclick = () => show('achUI', false); $('jB').onclick = openJournal; $('upB').onclick = openUp; $('upX').onclick = () => show('upUI', false); $('jX').onclick = () => show('jUI', false); $('again').onclick = () => (G && G.endless) ? startEndless() : start(); $('toMenu').onclick = toMenu; $('quit').onclick = toMenu;
 $('pauseB').onclick = togglePause; $('resume').onclick = togglePause;
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 
-let last = performance.now(), fpsAcc = 0, fpsN = 0, fpsA = 0, fpsB = 0, fpsShow = 0;
-const PRMAX = Math.min(devicePixelRatio || 1, HIGH ? 2 : LOW ? 1 : 1.25), PRMIN = LOW ? 0.55 : 0.7;
+let slowN = 0, fastN = 0, last = performance.now(), fpsAcc = 0, fpsN = 0, fpsA = 0, fpsB = 0, fpsShow = 0;
+const PRMAX = Math.min(devicePixelRatio || 1, HIGH ? 2 : LOW ? 1 : 1.25), PRMIN = QUAL === 'min' ? 0.45 : LOW ? 0.5 : 0.7;
 function frame(now) {
   const rdt = (now - last) / 1000, dt = Math.min(0.05, rdt); last = now;
   if (state === 'play') { fpsA += rdt; fpsB++; if (fpsA > 1) { fpsShow = Math.round(fpsB / fpsA); fpsA = fpsB = 0; } }
   step(state === 'pause' ? 0 : dt);
   renderer.render(scene, camera);
-  if ((QUAL === 'auto' || LOW) && state === 'play') { fpsAcc += dt; fpsN++; if (fpsAcc > 2) { const fps = fpsN / fpsAcc; fpsAcc = fpsN = 0; if (fps < (LOW ? 30 : 38) && PR > PRMIN) { PR = Math.max(PRMIN, PR - 0.1); renderer.setPixelRatio(PR); onResize(); } else if (fps > (LOW ? 50 : 57) && PR < PRMAX) { PR = Math.min(PR + 0.1, PRMAX); renderer.setPixelRatio(PR); onResize(); } } }
+  if ((QUAL === 'auto' || LOW) && state === 'play') { fpsAcc += dt; fpsN++; if (fpsAcc > 2) { const fps = fpsN / fpsAcc; fpsAcc = fpsN = 0; if (fps < (LOW ? 30 : 38) && PR > PRMIN) { PR = Math.max(PRMIN, PR - 0.1); renderer.setPixelRatio(PR); onResize(); } else if (fps < 28 && PERF < 3) { if (++slowN >= 2) { slowN = 0; PERF++; toast(`⚡ Турбо-режим ${PERF}/3 — упрощаю графику ради FPS`); } } else if (fps > 52 && PERF > (QUAL === 'min' ? 2 : 0)) { if (++fastN >= 4) { fastN = 0; PERF--; } } else if (fps > (LOW ? 50 : 57) && PR < PRMAX) { PR = Math.min(PR + 0.1, PRMAX); renderer.setPixelRatio(PR); onResize(); } if (fps >= 28) slowN = 0; if (fps <= 52) fastN = 0; } }
   requestAnimationFrame(frame);
 }
 function step(dt) {
@@ -2638,7 +3165,7 @@ function step(dt) {
   }
   const ph = updateSky(G && state !== 'menu' ? G.t : MENU_T, dt);
   if (state === 'menu' || state === 'over') updateWolves(dt, ph);
-  updateTreeChunks(); updateFire(dt, ph); updateTorch(dt, ph); updateAmbient(dt, ph); ambience(dt, ph);
+  updateTreeChunks(); updateFire(dt, ph); updateTorch(dt, ph); updateAmbient(dt, ph); ambience(dt, ph); updateFeat(dt, ph);
   grass.material.uniforms.uCam.value.copy(camera.position);
   FIRE.update(dt); SMOKE.update(dt); LEAVES.update(dt); FIREFAR.update(dt);
   FIRE.end(); SMOKE.end(); LEAVES.end(); FIREFAR.end();
@@ -2650,7 +3177,7 @@ requestAnimationFrame(() => {
   $('load').style.display = 'none'; show('menu', true); showBest();
   requestAnimationFrame(frame);
 });
-window.__dn = { ducks, fish, bflies, lakePts, AK, input, castHand, aimTarget, PLACES, openMap, closeMap, platforms, TREE_CHUNKS, camera, renderer, say, shards, pod, ship, me, useDash, useWave, useShield, pickShard, startEnding, resetStory, CRX, CRZ, HR, hrAppear, watcher, hurtAnimal, butcher, animals, bodies, built, felling, spawnBody, spawnAnimal, fellTree, startBuild, placeBuild, openCraft, closeCraft, eat, trees, igniteTree, scene, dome, sky, stars, moon, moonCore, clouds, get state() { return state; }, get G() { return G; }, P, W, wolves, start, step, spawnWolf, phase, look, castFire, act, keys };
+window.__dn = { setPerf: v => { PERF = v; }, tools, shootArrow, startFish, reelFish, extraTarget, extraAct, nearestTarget, boatM, mobs, spawnMob, hurtMob, usePow, openUp, dragon, X: () => G.ext, buildAt, hurtWolf, saveGame, loadGame, startEndless, openAch, openJournal, aurora, rainbow, ACHD, hasSave, ducks, fish, bflies, lakePts, AK, input, castHand, aimTarget, PLACES, openMap, closeMap, platforms, TREE_CHUNKS, camera, renderer, say, shards, pod, ship, me, useDash, useWave, useShield, pickShard, startEnding, resetStory, CRX, CRZ, HR, hrAppear, watcher, hurtAnimal, butcher, animals, bodies, built, felling, spawnBody, spawnAnimal, fellTree, startBuild, placeBuild, openCraft, closeCraft, eat, trees, igniteTree, scene, dome, sky, stars, moon, moonCore, clouds, get state() { return state; }, get G() { return G; }, P, W, wolves, start, step, spawnWolf, phase, look, castFire, act, keys };
 }
 </script>
 </body>
