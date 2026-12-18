@@ -35,6 +35,7 @@
   .stats{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:26px auto 0;max-width:720px}
   .stat{min-width:120px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
   .stat b{display:block;font-size:26px;font-weight:900}.stat span{font-size:12.5px;opacity:.7}
+  .stat.jv{border-color:rgba(90,200,255,.35);background:linear-gradient(160deg,rgba(60,170,255,.14),rgba(255,255,255,.03))}.stat.jv b{color:#8fd8ff}
 
   section.wrap{max-width:1020px;margin:0 auto;padding:34px 16px 0}
   .sh{display:flex;align-items:center;gap:10px;margin:0 4px 16px;font-size:22px;font-weight:900}
@@ -108,11 +109,13 @@
 </nav>
 
 <header class="reveal">
-  <div class="hi"><b></b> Новое: большое обновление «Дикой ночи»</div>
+  <div class="hi"><b></b> Новое: Джарвис переводит и считает валюты · большое обновление «Дикой ночи»</div>
   <h1>Мои проекты</h1>
   <div class="type" id="type"></div>
   <div class="stats">
     <div class="stat"><b data-n="4">0</b><span>проекта</span></div>
+    <div class="stat jv"><b data-n="81">0</b><span>🤖 валюта у Джарвиса</span></div>
+    <div class="stat jv"><b data-n="42">0</b><span>🤖 языка в переводчике</span></div>
     <div class="stat"><b data-n="600">0</b><span>блюд в PLANET</span></div>
     <div class="stat"><b data-n="8">0</b><span>мест в «Дикой ночи»</span></div>
     <div class="stat"><b data-n="16">0</b><span>достижений</span></div>
@@ -159,7 +162,7 @@
       <div class="ic">🤖</div>
       <div><span class="tag">Android</span><span class="tag">Голосовой помощник</span></div>
       <h3>J.A.R.V.I.S.</h3>
-      <p>Умный помощник на телефоне: голосовые команды, скины, боты и защита на случай потери телефона.</p>
+      <p>Умный помощник на телефоне: голосовые команды, скины, боты, конвертер 81 валюты, переводчик на 42 языка и защита на случай потери телефона.</p>
       <div class="btns"><a class="btn" href="https://github.com/funrook01558165-max/funrook01558165-max.github.io/releases/latest/download/jarvis.apk">⬇ Скачать APK</a><a class="btn ghost" href="jarvis.html">Подробнее</a></div>
     </div></div>
     <div class="card pla reveal"><div class="in"><div class="glow"></div>
@@ -191,7 +194,7 @@ let shoot = null;
   x.globalAlpha = 1; requestAnimationFrame(loop);
 })(0);
 // печатающийся текст
-const lines = ['Приложения для Android и игры прямо в браузере — без скачивания.', 'Джарвис слушает твои команды 🤖', 'PLANET знает, что приготовить на ужин 🍲', 'А в «Дикой ночи» кто-то смотрит из темноты… 👀'];
+const lines = ['Приложения для Android и игры прямо в браузере — без скачивания.', 'Джарвис слушает твои команды 🤖', 'Джарвис переведёт «привет, как дела?» на 42 языка 🌍', 'PLANET знает, что приготовить на ужин 🍲', 'А в «Дикой ночи» кто-то смотрит из темноты… 👀'];
 let li = 0, ci = 0, del = false; const tp = document.getElementById('type');
 (function typing() { const L = lines[li]; tp.textContent = L.slice(0, ci); if (!del) { ci++; if (ci > L.length) { del = true; return setTimeout(typing, 2200); } } else { ci -= 2; if (ci <= 0) { del = false; li = (li + 1) % lines.length; ci = 0; } } setTimeout(typing, del ? 18 : 42); })();
 // светлячки в сцене игры
