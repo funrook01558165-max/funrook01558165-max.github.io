@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050912">
+<title>J.A.R.V.I.S. — для компьютера</title>
+<style>
+  :root{--c:#5fd4ff;--c2:#2b7bff;--glow:rgba(95,212,255,.55);--bg:#050912;--panel:rgba(12,22,40,.72);--line:rgba(95,212,255,.22);--txt:#e8f4ff;--dim:#8aa4c2}
+  body.t-red{--c:#ff6a5f;--c2:#ff2b3a;--glow:rgba(255,106,95,.55);--line:rgba(255,106,95,.25)}
+  body.t-gold{--c:#ffd36a;--c2:#ff9a2b;--glow:rgba(255,211,106,.55);--line:rgba(255,211,106,.25)}
+  body.t-green{--c:#6affb2;--c2:#1fc27a;--glow:rgba(106,255,178,.5);--line:rgba(106,255,178,.22)}
+  body.t-purple{--c:#c59bff;--c2:#7b3bff;--glow:rgba(197,155,255,.5);--line:rgba(197,155,255,.24)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:var(--bg);overflow:hidden}
+  #grid{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 30% 20%,rgba(43,123,255,.18),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(95,212,255,.1),transparent 55%),
+    linear-gradient(var(--line) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/44px 44px;opacity:.55;
+    mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .app{display:flex;flex-direction:column;height:100%;gap:12px;padding:12px;max-width:1180px;margin:0 auto}
+  header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);backdrop-filter:blur(10px)}
+  header h1{margin:0;font-size:20px;letter-spacing:6px;font-weight:900;color:var(--c);text-shadow:0 0 14px var(--glow)}
+  header .st{font-size:13px;color:var(--dim);margin-left:6px}
+  header .sp{flex:1}
+  .hb{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700}
+  .hb:hover{background:rgba(255,255,255,.1)}
+  a.hb{color:var(--txt);text-decoration:none}
+
+  /* ---- левая колонка: ядро ---- */
+  .core{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 18px 16px;border:1px solid var(--line);border-radius:24px;background:var(--panel);position:relative;overflow:hidden}
+  .core::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(95,212,255,.10),transparent 65%);pointer-events:none}
+  .stage{position:relative;width:100%;height:clamp(190px,36vh,440px);cursor:pointer;user-select:none;display:flex;justify-content:center}
+  .stage canvas{height:100%;aspect-ratio:1;max-width:100%}
+  .lbl{font-size:12px;letter-spacing:5px;color:var(--c);opacity:.9;font-weight:800;text-shadow:0 0 12px var(--glow)}
+  .row2{flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,340px) 1fr;gap:12px}
+  .side{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:auto}
+  .ctl{display:flex;flex-direction:column;gap:10px}
+  .core{flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes beat{50%{transform:scale(.85)}}
+  .heard{min-height:24px;text-align:center;font-size:16px;color:var(--dim);max-width:100%;word-break:break-word}
+  .heard b{color:var(--txt)}
+  .mic{width:100%;display:flex;gap:10px}
+  .mic button{flex:1;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:800;background:linear-gradient(90deg,var(--c),var(--c2));color:#021018;box-shadow:0 6px 26px var(--glow)}
+  .mic button.off{background:rgba(255,255,255,.06);color:var(--txt);box-shadow:none;border:1px solid var(--line)}
+  .mic button.on{animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(95,212,255,0),0 0 34px var(--glow)}}
+  .tog{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:14px}
+  .tog input{width:20px;height:20px;accent-color:var(--c)}
+  .tog small{display:block;color:var(--dim);font-size:12px}
+  .lvl{width:100%;height:6px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+  .lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c2),var(--c));transition:width .08s}
+  .eng{font-size:12px;color:var(--dim);text-align:center;line-height:1.5}
+  .live{width:100%;display:flex;flex-direction:column;gap:6px}
+  .chip2{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:14px}
+  .chip2 b{font-variant-numeric:tabular-nums;color:var(--c)}
+  .chip2 button{margin-left:auto;border:0;background:none;font-size:16px;opacity:.7}
+
+  /* ---- правая колонка: чат ---- */
+  .chat{min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;background:var(--panel);min-height:0;overflow:hidden}
+  #log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+  .m{max-width:min(720px,88%);padding:11px 15px;border-radius:16px;line-height:1.5;font-size:15.5px;white-space:pre-wrap;word-break:break-word;animation:in .25s ease-out}
+  .m.me{align-self:flex-end;background:linear-gradient(135deg,var(--c2),rgba(43,123,255,.55));color:#fff;border-bottom-right-radius:4px}
+  .m.j{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .m.j .who{font-size:11px;letter-spacing:3px;color:var(--c);margin-bottom:3px;font-weight:800}
+  .m a{color:var(--c)}
+  .m .acts{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+  .m .acts button{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:10px;padding:4px 10px;font-size:13px}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}}
+  .quick{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 0;scrollbar-width:none}
+  .quick::-webkit-scrollbar{display:none}
+  .quick button{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:99px;padding:7px 13px;font-size:13.5px;white-space:nowrap}
+  .quick button:hover{background:rgba(255,255,255,.1)}
+  .inp{position:relative;display:flex;gap:8px;padding:12px 14px 14px}
+  .inp input{flex:1;min-width:0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font-size:16px;outline:none}
+  .inp input:focus{border-color:var(--c);box-shadow:0 0 0 3px rgba(95,212,255,.15)}
+  .inp .send{border:0;border-radius:14px;padding:0 20px;font-size:20px;background:linear-gradient(90deg,var(--c),var(--c2));color:#021018;font-weight:900}
+  .inp .mini{border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:20px;background:rgba(255,255,255,.05)}
+  #sug{position:absolute;left:14px;right:14px;bottom:calc(100% - 6px);background:#0c1628;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:none;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+  #sug div{padding:10px 14px;font-size:14.5px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05)}
+  #sug div.on,#sug div:hover{background:rgba(95,212,255,.12)}
+
+  /* ---- окна ---- */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:20;padding:14px}
+  .modal.show{display:flex}
+  .box{width:min(640px,100%);max-height:88vh;overflow:auto;background:#0a1424;border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+  .box h2{margin:0 0 12px;color:var(--c);font-size:20px}
+  .box h3{margin:16px 0 6px;font-size:15px;color:var(--c)}
+  .box label{display:block;margin:10px 0 4px;font-size:14px;color:var(--dim)}
+  .box select,.box input[type=text],.box input[type=range]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#06101e;color:var(--txt);font-size:15px}
+  .box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .box .row button{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:10px;padding:9px 14px;font-weight:700}
+  .box .note{font-size:13px;color:var(--dim);line-height:1.5;margin-top:6px}
+  .box .x{float:right;border:0;background:none;font-size:22px}
+  .help li{margin:3px 0;line-height:1.45}
+  .help code{background:rgba(95,212,255,.12);padding:1px 6px;border-radius:6px;color:var(--txt);cursor:pointer}
+  .list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .list div{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+  .list div span{flex:1}
+  .list div button{border:0;background:none;font-size:16px}
+
+  @media(max-width:820px){
+    body{overflow:auto}
+    .app{height:auto;min-height:100%;padding:10px;gap:10px}
+    .row2{display:flex;flex-direction:column}
+    .hb{padding:7px 10px}.hb .tx{display:none}header{gap:8px;padding:8px 10px}
+    .core,.chat{min-width:0}
+    .stage{height:min(78vw,330px)}
+    .chat{height:75vh}
+    header h1{font-size:16px;letter-spacing:3px}header .st{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<div class="app">
+  <header>
+    <h1>J.A.R.V.I.S.</h1><span class="st" id="st">Система готова</span>
+    <span class="sp"></span>
+    <button class="hb" id="bTools" title="Заметки, задачи, таймеры">🗂<span class="tx"> Мои дела</span></button>
+    <button class="hb" id="bHelp" title="Что я умею">❓<span class="tx"> Команды</span></button>
+    <button class="hb" id="bSet" title="Настройки">⚙</button>
+    <a class="hb" href="index.html" title="На сайт">🏠</a>
+  </header>
+
+  <section class="core">
+    <div class="stage" id="reactor" title="Нажми, чтобы говорить"><canvas id="viz"></canvas></div>
+    <div class="lbl" id="lbl">ОЖИДАНИЕ</div>
+    <div class="heard" id="heard">Нажми на шар или скажи <b>«Джарвис»</b></div>
+  </section>
+
+  <div class="row2">
+  <section class="side">
+    <div class="ctl">
+      <div class="mic"><button id="bMic">🎙 Говорить</button></div>
+      <label class="tog"><input type="checkbox" id="always"> <span>Всегда слушать<small>Говори «Джарвис, …» — как в фильме. Пробел — держи и говори.</small></span></label>
+    </div>
+    <div class="lvl"><i id="lvl"></i></div>
+    <div class="eng" id="eng"></div>
+    <div class="live" id="live"></div>
+  </section>
+  <section class="chat">
+    <div id="log"></div>
+    <div class="quick" id="quick"></div>
+    <div class="inp">
+      <div id="sug"></div>
+      <input id="in" placeholder="Напиши команду или вопрос…" autocomplete="off">
+      <button class="mini" id="bMic2" title="Голос">🎙</button>
+      <button class="send" id="bSend" title="Отправить">➤</button>
+    </div>
+  </section>
+  </div>
+</div>
+
+<div class="modal" id="mSet"><div class="box">
+  <button class="x" data-close>✕</button>
+  <h2>⚙ Настройки</h2>
+  <h3>👂 Слух</h3>
+  <label>Как слушать</label>
+  <select id="sEngine">
+    <option value="web">Браузер (Chrome / Edge) — быстро и точно, нужен интернет</option>
+    <option value="whisper">Whisper — нейросеть прямо на компьютере, работает без интернета</option>
+  </select>
+  <div class="note" id="sEngNote"></div>
+  <label>Модель Whisper (больше — точнее, но дольше качается)</label>
+  <select id="sModel">
+    <option value="onnx-community/whisper-base">Base · ~80 МБ · быстрая (советую)</option>
+    <option value="onnx-community/whisper-small">Small · ~250 МБ · точнее</option>
+    <option value="onnx-community/whisper-tiny">Tiny · ~40 МБ · для слабых компьютеров</option>
+  </select>
+  <label>Язык, на котором ты говоришь</label>
+  <select id="sLang"><option value="ru-RU">Русский</option><option value="en-US">English</option><option value="uk-UA">Українська</option><option value="kk-KZ">Қазақша</option></select>
+  <label>Чувствительность микрофона (для Whisper): <span id="sSensV"></span></label>
+  <input type="range" id="sSens" min="1" max="10" step="1">
+  <label class="tog" style="margin-top:12px"><input type="checkbox" id="sWake"> <span>Ждать слово «Джарвис» в режиме «Всегда слушать»<small>Выключи — и он будет выполнять всё, что услышит</small></span></label>
+  <h3>🔊 Голос</h3>
+  <label>Голос Джарвиса</label>
+  <select id="sVoice"></select>
+  <label>Скорость речи: <span id="sRateV"></span></label>
+  <input type="range" id="sRate" min="0.6" max="1.6" step="0.05">
+  <label class="tog" style="margin-top:12px"><input type="checkbox" id="sMute"> <span>Отвечать только текстом (без голоса)</span></label>
+  <div class="row"><button id="sTest">🔊 Проверить голос</button></div>
+  <h3>🎨 Цвет</h3>
+  <div class="row" id="themes"><button data-t="">💙 Голубой</button><button data-t="t-red">❤ Красный</button><button data-t="t-gold">💛 Золото</button><button data-t="t-green">💚 Зелёный</button><button data-t="t-purple">💜 Фиолетовый</button></div>
+  <h3>🙂 О тебе</h3>
+  <label>Как к тебе обращаться</label>
+  <input type="text" id="sName" placeholder="например: Дима, или оставь пустым — буду говорить «сэр»">
+  <div class="row"><button id="sClear">🧹 Очистить чат</button><button id="sForget">🗑 Забыть всё обо мне</button></div>
+  <div class="note">Всё хранится только в этом браузере. Ключей и паролей Джарвис не просит.</div>
+</div></div>
+
+<div class="modal" id="mHelp"><div class="box help">
+  <button class="x" data-close>✕</button>
+  <h2>❓ Что я умею</h2>
+  <div class="note">Нажми на пример — я сразу выполню.</div>
+  <div id="helpList"></div>
+</div></div>
+
+<div class="modal" id="mTools"><div class="box">
+  <button class="x" data-close>✕</button>
+  <h2>🗂 Мои дела</h2>
+  <h3>✅ Задачи</h3><div class="list" id="tList"></div>
+  <div class="row"><input type="text" id="tNew" placeholder="Новая задача…" style="flex:1"><button id="tAdd">➕</button></div>
+  <h3>📝 Заметки</h3><div class="list" id="nList"></div>
+  <h3>🔔 Напоминания и таймеры</h3><div class="list" id="rList"></div>
+  <h3>🧠 Что я о тебе помню</h3><div class="list" id="memList"></div>
+</div></div>
+<script>
+const CUR = [["USD", "🇺🇸", "Доллар США", "$", ["доллар", "долар", "долор", "бакс", "dollar", "usd"], 1.0], ["EUR", "🇪🇺", "Евро", "€", ["евро", "euro", "eur"], 0.86], ["RUB", "🇷🇺", "Российский рубль", "₽", ["рубл", "руб", "rub"], 80.0], ["GBP", "🇬🇧", "Британский фунт", "£", ["фунт", "pound", "gbp"], 0.75], ["JPY", "🇯🇵", "Японская иена", "¥", ["иен", "йен", "yen", "jpy"], 150.0], ["CNY", "🇨🇳", "Китайский юань", "¥", ["юан", "yuan", "cny"], 7.15], ["KZT", "🇰🇿", "Казахстанский тенге", "₸", ["тенге", "kzt"], 520.0], ["UAH", "🇺🇦", "Украинская гривна", "₴", ["гривн", "uah"], 41.5], ["BYN", "🇧🇾", "Белорусский рубль", "Br", ["белорусск", "byn"], 3.2], ["UZS", "🇺🇿", "Узбекский сум", "сум", ["сум", "узбекск", "uzs"], 12300.0], ["KGS", "🇰🇬", "Киргизский сом", "сом", ["сом", "киргизск", "кыргызск", "kgs"], 87.4], ["TJS", "🇹🇯", "Таджикский сомони", "смн", ["сомони", "таджикск", "tjs"], 9.8], ["AMD", "🇦🇲", "Армянский драм", "֏", ["драм", "армянск", "amd"], 385.0], ["GEL", "🇬🇪", "Грузинский лари", "₾", ["лари", "грузинск", "gel"], 2.7], ["AZN", "🇦🇿", "Азербайджанский манат", "₼", ["манат", "азербайджанск", "azn"], 1.7], ["TMT", "🇹🇲", "Туркменский манат", "m", ["туркменск", "tmt"], 3.5], ["MDL", "🇲🇩", "Молдавский лей", "L", ["лей", "леев", "молдавск", "mdl"], 17.0], ["RON", "🇷🇴", "Румынский лей", "lei", ["румынск", "ron"], 4.4], ["TRY", "🇹🇷", "Турецкая лира", "₺", ["лир", "турецк", "lira", "try"], 41.0], ["AED", "🇦🇪", "Дирхам ОАЭ", "AED", ["дирхам", "эмиратск", "aed"], 3.6725], ["SAR", "🇸🇦", "Саудовский риял", "SAR", ["риял", "риал", "саудовск", "sar"], 3.75], ["QAR", "🇶🇦", "Катарский риал", "QAR", ["катарск", "qar"], 3.64], ["KWD", "🇰🇼", "Кувейтский динар", "KD", ["кувейтск", "kwd"], 0.306], ["BHD", "🇧🇭", "Бахрейнский динар", "BD", ["бахрейнск", "bhd"], 0.376], ["OMR", "🇴🇲", "Оманский риал", "OMR", ["оманск", "omr"], 0.385], ["JOD", "🇯🇴", "Иорданский динар", "JD", ["иорданск", "jod"], 0.709], ["ILS", "🇮🇱", "Израильский шекель", "₪", ["шекел", "израильск", "ils"], 3.4], ["EGP", "🇪🇬", "Египетский фунт", "E£", ["египетск", "egp"], 48.5], ["IQD", "🇮🇶", "Иракский динар", "IQD", ["иракск", "iqd"], 1310.0], ["INR", "🇮🇳", "Индийская рупия", "₹", ["рупи", "индийск", "rupee", "inr"], 87.0], ["PKR", "🇵🇰", "Пакистанская рупия", "Rs", ["пакистанск", "pkr"], 282.0], ["BDT", "🇧🇩", "Бангладешская така", "৳", ["така", "бангладешск", "bdt"], 122.0], ["LKR", "🇱🇰", "Шри-ланкийская рупия", "Rs", ["шри-ланк", "ланкийск", "lkr"], 300.0], ["NPR", "🇳🇵", "Непальская рупия", "Rs", ["непальск", "npr"], 140.0], ["IDR", "🇮🇩", "Индонезийская рупия", "Rp", ["индонезийск", "idr"], 16300.0], ["THB", "🇹🇭", "Тайский бат", "฿", ["бат", "тайск", "baht", "thb"], 32.5], ["VND", "🇻🇳", "Вьетнамский донг", "₫", ["донг", "вьетнамск", "vnd"], 26200.0], ["MYR", "🇲🇾", "Малайзийский ринггит", "RM", ["ринггит", "малайзийск", "myr"], 4.22], ["SGD", "🇸🇬", "Сингапурский доллар", "S$", ["сингапурск", "sgd"], 1.29], ["PHP", "🇵🇭", "Филиппинское песо", "₱", ["филиппинск", "php"], 57.0], ["KRW", "🇰🇷", "Южнокорейская вона", "₩", ["вон", "корейск", "won", "krw"], 1390.0], ["HKD", "🇭🇰", "Гонконгский доллар", "HK$", ["гонконгск", "hkd"], 7.8], ["TWD", "🇹🇼", "Тайваньский доллар", "NT$", ["тайваньск", "twd"], 30.0], ["MNT", "🇲🇳", "Монгольский тугрик", "₮", ["тугрик", "монгольск", "mnt"], 3580.0], ["AUD", "🇦🇺", "Австралийский доллар", "A$", ["австралийск", "aud"], 1.53], ["NZD", "🇳🇿", "Новозеландский доллар", "NZ$", ["новозеландск", "nzd"], 1.7], ["CAD", "🇨🇦", "Канадский доллар", "C$", ["канадск", "cad"], 1.38], ["MXN", "🇲🇽", "Мексиканское песо", "Mex$", ["песо", "мексиканск", "peso", "mxn"], 18.6], ["BRL", "🇧🇷", "Бразильский реал", "R$", ["реал", "бразильск", "real", "brl"], 5.45], ["ARS", "🇦🇷", "Аргентинское песо", "AR$", ["аргентинск", "ars"], 1300.0], ["CLP", "🇨🇱", "Чилийское песо", "CL$", ["чилийск", "clp"], 950.0], ["COP", "🇨🇴", "Колумбийское песо", "COL$", ["колумбийск", "cop"], 4000.0], ["PEN", "🇵🇪", "Перуанский соль", "S/", ["перуанск", "pen"], 3.55], ["UYU", "🇺🇾", "Уругвайское песо", "$U", ["уругвайск", "uyu"], 40.0], ["BOB", "🇧🇴", "Боливийский боливиано", "Bs", ["боливиан", "боливийск", "bob"], 6.91], ["PYG", "🇵🇾", "Парагвайский гуарани", "₲", ["гуарани", "парагвайск", "pyg"], 7500.0], ["DOP", "🇩🇴", "Доминиканское песо", "RD$", ["доминиканск", "dop"], 63.0], ["CRC", "🇨🇷", "Коста-риканский колон", "₡", ["колон", "коста-рик", "costa", "crc"], 505.0], ["GTQ", "🇬🇹", "Гватемальский кетсаль", "Q", ["кетсал", "гватемальск", "gtq"], 7.7], ["CHF", "🇨🇭", "Швейцарский франк", "Fr", ["франк", "швейцарск", "franc", "chf"], 0.8], ["SEK", "🇸🇪", "Шведская крона", "kr", ["шведск", "sek"], 9.5], ["NOK", "🇳🇴", "Норвежская крона", "kr", ["норвежск", "nok"], 10.1], ["DKK", "🇩🇰", "Датская крона", "kr", ["датск", "dkk"], 6.4], ["ISK", "🇮🇸", "Исландская крона", "kr", ["исландск", "isk"], 122.0], ["CZK", "🇨🇿", "Чешская крона", "Kč", ["крон", "чешск", "czk"], 21.0], ["PLN", "🇵🇱", "Польский злотый", "zł", ["злот", "польск", "pln"], 3.65], ["HUF", "🇭🇺", "Венгерский форинт", "Ft", ["форинт", "венгерск", "huf"], 340.0], ["BGN", "🇧🇬", "Болгарский лев", "лв", ["лев", "лева", "болгарск", "bgn"], 1.68], ["RSD", "🇷🇸", "Сербский динар", "дин", ["динар", "сербск", "rsd"], 100.0], ["NGN", "🇳🇬", "Нигерийская найра", "₦", ["найр", "нигерийск", "ngn"], 1530.0], ["ZAR", "🇿🇦", "Южноафриканский рэнд", "R", ["рэнд", "ранд", "юар", "zar"], 17.6], ["KES", "🇰🇪", "Кенийский шиллинг", "KSh", ["шиллинг", "кенийск", "kes"], 129.0], ["TZS", "🇹🇿", "Танзанийский шиллинг", "TSh", ["танзанийск", "tzs"], 2500.0], ["UGX", "🇺🇬", "Угандийский шиллинг", "USh", ["угандийск", "ugx"], 3600.0], ["GHS", "🇬🇭", "Ганский седи", "₵", ["седи", "ганск", "ghs"], 10.5], ["ETB", "🇪🇹", "Эфиопский быр", "Br", ["быр", "эфиопск", "etb"], 140.0], ["MAD", "🇲🇦", "Марокканский дирхам", "DH", ["марокканск", "mad"], 9.0], ["DZD", "🇩🇿", "Алжирский динар", "DA", ["алжирск", "dzd"], 130.0], ["TND", "🇹🇳", "Тунисский динар", "DT", ["тунисск", "tnd"], 2.9], ["XOF", "🌍", "Франк КФА (Западная Африка)", "CFA", ["кфа", "cfa", "xof"], 565.0], ["SLE", "🇸🇱", "Леоне Сьерра-Леоне", "Le", ["леоне", "sle"], 22.7]];
+const LANGS = [["Русский", "ru-RU", ["русск"], "русский"], ["English", "en-US", ["английск"], "английский"], ["Français", "fr-FR", ["французск"], "французский"], ["Español", "es-ES", ["испанск"], "испанский"], ["Deutsch", "de-DE", ["немецк"], "немецкий"], ["中文", "zh-CN", ["китайск"], "китайский"], ["العربية", "ar-SA", ["арабск"], "арабский"], ["Türkçe", "tr-TR", ["турецк"], "турецкий"], ["Português", "pt-PT", ["португальск"], "португальский"], ["Italiano", "it-IT", ["итальянск"], "итальянский"], ["日本語", "ja-JP", ["японск"], "японский"], ["한국어", "ko-KR", ["корейск"], "корейский"], ["Krio", "en-GB", ["крио"], "крио (Сьерра-Леоне)"], ["Українська", "uk-UA", ["украинск"], "украинский"], ["Polski", "pl-PL", ["польск"], "польский"], ["हिन्दी", "hi-IN", ["хинди"], "хинди"], ["Қазақша", "kk-KZ", ["казахск"], "казахский"], ["Oʻzbekcha", "uz-UZ", ["узбекск"], "узбекский"], ["Bahasa Indonesia", "id-ID", ["индонезийск"], "индонезийский"], ["Tiếng Việt", "vi-VN", ["вьетнамск"], "вьетнамский"], ["ไทย", "th-TH", ["тайск"], "тайский"], ["Nederlands", "nl-NL", ["нидерландск", "голландск"], "нидерландский"], ["Svenska", "sv-SE", ["шведск"], "шведский"], ["Ελληνικά", "el-GR", ["греческ"], "греческий"], ["עברית", "he-IL", ["иврит"], "иврит"], ["Հայերեն", "hy-AM", ["армянск"], "армянский"], ["ქართული", "ka-GE", ["грузинск"], "грузинский"], ["Беларуская", "be-BY", ["белорусск"], "белорусский"], ["Čeština", "cs-CZ", ["чешск"], "чешский"], ["Română", "ro-RO", ["румынск"], "румынский"], ["Magyar", "hu-HU", ["венгерск"], "венгерский"], ["Suomi", "fi-FI", ["финск"], "финский"], ["Norsk", "nb-NO", ["норвежск"], "норвежский"], ["Dansk", "da-DK", ["датск"], "датский"], ["Azərbaycan", "az-AZ", ["азербайджанск"], "азербайджанский"], ["فارسی", "fa-IR", ["персидск", "фарси"], "персидский"], ["Kiswahili", "sw-KE", ["суахили"], "суахили"], ["Filipino", "fil-PH", ["филиппинск", "тагальск"], "филиппинский"], ["Bahasa Melayu", "ms-MY", ["малайск"], "малайский"], ["Српски", "sr-RS", ["сербск"], "сербский"], ["Български", "bg-BG", ["болгарск"], "болгарский"], ["Latina", "la", ["латын"], "латынь"], ["Afrikaans", "af-ZA", ["африкаанс"], "африкаанс"], ["বাংলা", "bn-IN", ["бенгальск", "бенгали"], "бенгальский"], ["Català", "ca-ES", ["каталанск"], "каталанский"], ["Cymraeg", "cy-GB", ["валлийск", "уэльск"], "валлийский"], ["Esperanto", "eo", ["эсперанто"], "эсперанто"], ["Eesti", "et-EE", ["эстонск"], "эстонский"], ["Gaeilge", "ga-IE", ["ирландск"], "ирландский"], ["Galego", "gl-ES", ["галисийск"], "галисийский"], ["ગુજરાતી", "gu-IN", ["гуджарат"], "гуджарати"], ["Hrvatski", "hr-HR", ["хорватск"], "хорватский"], ["Kreyòl ayisyen", "ht-HT", ["гаитянск"], "гаитянский"], ["Íslenska", "is-IS", ["исландск"], "исландский"], ["ಕನ್ನಡ", "kn-IN", ["каннада"], "каннада"], ["Lietuvių", "lt-LT", ["литовск"], "литовский"], ["Latviešu", "lv-LV", ["латышск"], "латышский"], ["Македонски", "mk-MK", ["македонск"], "македонский"], ["मराठी", "mr-IN", ["маратх"], "маратхи"], ["Malti", "mt-MT", ["мальтийск"], "мальтийский"], ["Slovenčina", "sk-SK", ["словацк"], "словацкий"], ["Slovenščina", "sl-SI", ["словенск"], "словенский"], ["Shqip", "sq-AL", ["албанск"], "албанский"], ["தமிழ்", "ta-IN", ["тамильск", "тамил"], "тамильский"], ["తెలుగు", "te-IN", ["телугу"], "телугу"], ["اردو", "ur-PK", ["урду"], "урду"]];
+</script>
+<script>
+// ================== J.A.R.V.I.S. для компьютера ==================
+const $ = id => document.getElementById(id);
+const LS = { get: (k, d) => { try { const v = localStorage.getItem('jw_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem('jw_' + k, JSON.stringify(v)); } catch (e) { } } };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const norm = s => (s || '').toLowerCase().replace(/ё/g, 'е').replace(/[!?.,;:«»"“”]+/g, ' ').replace(/\s+/g, ' ').trim();
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const cfg = Object.assign({ engine: 'web', model: 'onnx-community/whisper-base', lang: 'ru-RU', sens: 5, wake: true, voice: '', rate: 1.05, mute: false, theme: '', name: '' }, LS.get('cfg', {}));
+const saveCfg = () => LS.set('cfg', cfg);
+const sir = () => cfg.name ? cfg.name : 'сэр';
+
+// ---------- чат ----------
+const log = $('log');
+function addMsg(text, who, acts) {
+  const d = document.createElement('div'); d.className = 'm ' + (who === 'me' ? 'me' : 'j');
+  if (who !== 'me') { const w = document.createElement('div'); w.className = 'who'; w.textContent = 'J.A.R.V.I.S.'; d.appendChild(w); }
+  const t = document.createElement('div'); t.innerHTML = linkify(esc(text)); d.appendChild(t);
+  if (acts && acts.length) { const a = document.createElement('div'); a.className = 'acts'; for (const [label, fn] of acts) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; a.appendChild(b); } d.appendChild(a); }
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  const hist = LS.get('hist', []); hist.push([who, text]); LS.set('hist', hist.slice(-60));
+  return d;
+}
+const linkify = s => s.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+
+// ---------- голос (ответ) ----------
+let voices = [], speaking = false;
+function loadVoices() {
+  voices = (speechSynthesis.getVoices() || []).slice();
+  const sel = $('sVoice'); sel.innerHTML = '';
+  const ru = voices.filter(v => /^ru/i.test(v.lang)), other = voices.filter(v => !/^ru/i.test(v.lang));
+  const score = v => (/natural|online|neural/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/dmitry|дмитрий|pavel|male/i.test(v.name) ? 1 : 0);
+  ru.sort((a, b) => score(b) - score(a));
+  for (const v of ru.concat(other)) { const o = document.createElement('option'); o.value = v.name; o.textContent = (/^ru/i.test(v.lang) ? '🇷🇺 ' : '') + v.name + ' (' + v.lang + ')' + (score(v) >= 3 ? ' ⭐ лучший' : ''); sel.appendChild(o); }
+  if (!cfg.voice && ru[0]) cfg.voice = ru[0].name;
+  sel.value = cfg.voice;
+}
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+const clean = s => s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/https?:\/\/\S+/g, 'ссылка').replace(/[•·#*_]/g, ' ');
+function speak(text, langTag) {
+  return new Promise(res => {
+    if (cfg.mute || !('speechSynthesis' in window) || !text) return res();
+    speechSynthesis.cancel();
+    const parts = clean(text).split(/(?<=[.!?\n])\s+/).map(x => x.trim()).filter(Boolean);
+    if (!parts.length) return res();
+    let i = 0; speaking = true; setState('speak'); pauseEars();
+    const next = () => {
+      if (i >= parts.length) { speaking = false; setState('idle'); resumeEars(); return res(); }
+      const u = new SpeechSynthesisUtterance(parts[i++]);
+      if (langTag) { u.lang = langTag; const v = voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(langTag.slice(0, 2).toLowerCase())); if (v) u.voice = v; }
+      else { const v = voices.find(v => v.name === cfg.voice); if (v) u.voice = v; u.lang = v ? v.lang : 'ru-RU'; }
+      u.rate = cfg.rate; u.pitch = 0.92;
+      u.onend = next; u.onerror = next; u.onboundary = () => { kick = 1; };   // шар вздрагивает на каждом слове
+      speechSynthesis.speak(u);
+    };
+    next();
+  });
+}
+
+// ---------- состояние ----------
+function setState(s) {
+  document.body.classList.remove('listen', 'think', 'speak'); if (s !== 'idle') document.body.classList.add(s);
+  $('lbl').textContent = { idle: earsOn() ? 'СЛУШАЮ ФОН' : 'ОЖИДАНИЕ', listen: 'СЛУШАЮ', think: 'ДУМАЮ', speak: 'ГОВОРЮ' }[s] || '';
+  $('st').textContent = { idle: 'Система готова', listen: 'Слушаю…', think: 'Обрабатываю запрос…', speak: 'Отвечаю…' }[s] || '';
+}
+
+// ---------- числа словами ----------
+const NUMW = { ноль: 0, один: 1, одна: 1, одну: 1, два: 2, две: 2, три: 3, четыре: 4, пять: 5, шесть: 6, семь: 7, восемь: 8, девять: 9, десять: 10, одиннадцать: 11, двенадцать: 12, тринадцать: 13, четырнадцать: 14, пятнадцать: 15, шестнадцать: 16, семнадцать: 17, восемнадцать: 18, девятнадцать: 19, двадцать: 20, тридцать: 30, сорок: 40, пятьдесят: 50, шестьдесят: 60, семьдесят: 70, восемьдесят: 80, девяносто: 90, сто: 100, двести: 200, триста: 300, четыреста: 400, пятьсот: 500, шестьсот: 600, семьсот: 700, восемьсот: 800, девятьсот: 900, полтора: 1.5, полторы: 1.5, пол: 0.5 };
+function wordsToNum(s) {
+  // «двадцать пять» → 25, «две тысячи триста» → 2300
+  return s.replace(/((?:(?:ноль|один|одна|одну|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|тридцать|сорок|пятьдесят|шестьдесят|семьдесят|восемьдесят|девяносто|сто|двести|триста|четыреста|пятьсот|шестьсот|семьсот|восемьсот|девятьсот|тысяча|тысячи|тысяч|тысячу|миллион|миллиона|миллионов|полтора|полторы)(?:\s+|$))+)/g, m => {
+    let total = 0, cur = 0;
+    for (const w of m.trim().split(/\s+/)) {
+      if (/^тысяч/.test(w)) { total += (cur || 1) * 1000; cur = 0; }
+      else if (/^миллион/.test(w)) { total += (cur || 1) * 1e6; cur = 0; }
+      else cur += NUMW[w] || 0;
+    }
+    return (total + cur) + ' ';
+  }).trim();
+}
+const fmt = v => { if (!isFinite(v)) return '—'; const a = Math.abs(v); let s = a >= 100 ? v.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) : a >= 1 ? v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) : v.toLocaleString('ru-RU', { maximumSignificantDigits: 4 }); return s.replace(/\u00a0/g, ' '); };
+
+// ---------- калькулятор (без eval) ----------
+function calcExpr(src) {
+  let s = ' ' + wordsToNum(src) + ' ';
+  s = s.replace(/корень (?:квадратный )?из\s*(\d+(?:[.,]\d+)?)/g, ' sqrt($1) ').replace(/√\s*(\d+(?:[.,]\d+)?)/g, ' sqrt($1) ')
+    .replace(/\s(?:умножить|умножь|помножить)\s+на\s/g, ' * ').replace(/\s(?:разделить|делить|поделить|раздели|подели)\s+на\s/g, ' / ')
+    .replace(/\sплюс\s/g, ' + ').replace(/\sминус\s/g, ' - ').replace(/\sв\s+квадрате/g, ' ^ 2 ').replace(/\sв\s+кубе/g, ' ^ 3 ').replace(/\sв\s+степени\s/g, ' ^ ')
+    .replace(/[×xх]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
+  s = s.replace(/^\s*(сколько будет|сколько|посчитай|вычисли|реши|считай|чему равно|чему равен|=)\s*/g, '').replace(/\s*(будет|равно)?\s*$/g, '');
+  if (!/\d/.test(s) || !/^[\d\s.+\-*/^()sqrt]+$/.test(s) || !/[+\-*/^]|sqrt/.test(s)) return null;
+  const tk = s.match(/sqrt|\d+(?:\.\d+)?|[+\-*/^()]/g); let i = 0;
+  const peek = () => tk[i], eat = () => tk[i++];
+  function prim() { const t = eat(); if (t === '(') { const v = add(); eat(); return v; } if (t === '-') return -prim(); if (t === 'sqrt') { const v = prim(); return Math.sqrt(v); } const n = parseFloat(t); if (isNaN(n)) throw 0; return n; }
+  function pow() { let v = prim(); while (peek() === '^') { eat(); v = Math.pow(v, prim()); } return v; }
+  function mul() { let v = pow(); while (peek() === '*' || peek() === '/') { const o = eat(), r = pow(); v = o === '*' ? v * r : v / r; } return v; }
+  function add() { let v = mul(); while (peek() === '+' || peek() === '-') { const o = eat(), r = mul(); v = o === '+' ? v + r : v - r; } return v; }
+  try { const v = add(); if (i < tk.length || !isFinite(v)) return null; return { expr: s.trim().replace(/\s+/g, ' '), v }; } catch (e) { return null; }
+}
+
+// ---------- валюты ----------
+let RATES = LS.get('rates', null), RATES_AT = LS.get('ratesAt', 0);
+async function refreshRates(force) {
+  if (!force && RATES && Date.now() - RATES_AT < 12 * 3600e3) return;
+  try { const r = await fetch('https://open.er-api.com/v6/latest/USD'); const j = await r.json(); if (j && j.rates) { RATES = j.rates; RATES_AT = Date.now(); LS.set('rates', RATES); LS.set('ratesAt', RATES_AT); } } catch (e) { }
+}
+const curInfo = c => CUR.find(x => x[0] === c);
+const rate = c => (RATES && RATES[c]) || (curInfo(c) || [])[5] || 0;
+function findCur(part) {
+  const p = ' ' + norm(part) + ' '; let best = null, len = 0;
+  for (const x of CUR) {
+    if (x[3].length === 1 && !/[a-zа-я]/i.test(x[3]) && part.includes(x[3]) && len < 1) { best = x[0]; len = 1; }
+    for (const w of x[4]) {
+      let hit;
+      if (/^[a-z]{3}$/.test(w)) hit = new RegExp('[^a-z]' + w + '[^a-z]').test(p);
+      else if (w.length <= 4) hit = new RegExp('[^а-яa-z]' + w + '[а-я]{0,3}[^а-яa-z]').test(p);
+      else hit = new RegExp('[^а-яa-z]' + w).test(p);
+      if (hit && w.length > len) { best = x[0]; len = w.length; }
+    }
+  }
+  return best;
+}
+function amountOf(s) {
+  const t = wordsToNum(norm(s));
+  const m = t.match(/(\d[\d ]*(?:[.,]\d+)?)\s*(тысяч\S*|тыс|к|миллион\S*|милион\S*|млн|миллиард\S*|милиард\S*|млрд|триллион\S*|трлн)?(?![\d])/);
+  if (!m) return -1;
+  let v = parseFloat(m[1].replace(/ /g, '').replace(',', '.')); const k = m[2] || '';
+  if (/^(миллиард|милиард|млрд)/.test(k)) v *= 1e9; else if (/^(трил|трлн)/.test(k)) v *= 1e12; else if (/^(мил|млн)/.test(k)) v *= 1e6; else if (k) v *= 1e3;
+  return v;
+}
+const conv = (v, a, b) => v / rate(a) * rate(b);
+const rateWhen = () => RATES_AT ? 'курс от ' + new Date(RATES_AT).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'примерный встроенный курс (нет интернета)';
+function money(t) {
+  const home = LS.get('homeCur', 'RUB');
+  let m = t.match(/^(?:какой |скажи |покажи )?курс\s+(.+?)(?:\s+(?:к|в)\s+(.+?))?$/);
+  if (m) { const a = findCur(m[1]); if (!a) return null; let b = m[2] ? findCur(m[2]) : (a === home ? 'USD' : home); if (!b) return null; if (a === b) b = a === 'USD' ? 'EUR' : 'USD'; return `1 ${curInfo(a)[3]} (${a}) = ${fmt(conv(1, a, b))} ${curInfo(b)[3]} (${b})\n1 ${b} = ${fmt(conv(1, b, a))} ${a}\n(${rateWhen()})`; }
+  m = t.match(/^(?:сколько будет |сколько это |переведи |конвертируй |посчитай |сколько )?(.+?)\s+(?:в|во|на|to|in)\s+(.+?)$/);
+  if (!m) return null;
+  const from = findCur(m[1]), to = findCur(m[2]); if (!from || !to || from === to || m[2].split(' ').length > 3) return null;
+  let v = amountOf(m[1]); if (v < 0) { if (!/^(сколько|конверт|переведи)/.test(t)) return null; v = 1; }
+  const F = curInfo(from), T = curInfo(to);
+  return `${F[1]} ${fmt(v)} ${F[3]} (${from}) = ${T[1]} ${fmt(conv(v, from, to))} ${T[3]} (${to})\n1 ${from} = ${fmt(conv(1, from, to))} ${to} · ${rateWhen()}`;
+}
+
+// ---------- перевод ----------
+function langIdx(w) { if (!w) return -1; w = norm(w); let best = -1, len = 0; LANGS.forEach((L, i) => L[2].forEach(st => { if (w.includes(st) && st.length > len) { best = i; len = st.length; } })); if (best < 0 && /^англ/.test(w)) best = 1; return best; }
+function detect(s) {
+  if (/[\u3040-\u30ff]/.test(s)) return 'ja'; if (/[\uac00-\ud7af]/.test(s)) return 'ko'; if (/[\u4e00-\u9fff]/.test(s)) return 'zh-CN';
+  if (/[\u0600-\u06ff]/.test(s)) return 'ar'; if (/[\u0370-\u03ff]/.test(s)) return 'el'; if (/[\u0590-\u05ff]/.test(s)) return 'he';
+  if (/[\u0900-\u097f]/.test(s)) return 'hi'; if (/[\u0e00-\u0e7f]/.test(s)) return 'th'; if (/[\u10a0-\u10ff]/.test(s)) return 'ka'; if (/[\u0530-\u058f]/.test(s)) return 'hy';
+  const cyr = (s.match(/[а-яёіїєґ]/gi) || []).length, lat = (s.match(/[a-z]/gi) || []).length;
+  if (cyr >= lat) return /[іїєґ]/i.test(s) ? 'uk' : 'ru';
+  if (/[ñ¿¡]/i.test(s)) return 'es'; if (/[äöüß]/i.test(s)) return 'de'; if (/[çàèêœ]/i.test(s)) return 'fr'; return 'en';
+}
+const lcode = i => { const t = LANGS[i][1]; if (t.startsWith('zh')) return 'zh-CN'; if (i === 12) return 'en'; if (t.startsWith('fil')) return 'tl'; return t.split('-')[0]; };
+function parseTr(t) {
+  let s = t.replace(/^((джарвис|а|ну|слушай|скажи|подскажи|отгадай|угадай|ка|пожалуйста|ну-ка|интересно)\s+)+/, '');
+  const TRIG = /(?:^|\s)(переведи(?:-ка| ка)?|перевести|переводи|переводится|перевод|как (?:будет|сказать|перевести|пишется|написать)|ка будет|будет|сказать)(?=\s|$)/;
+  const NA = /(?:^|\s)на ([а-я]+)(?: язык[а-я]*)?(?=\s|$)/, PO = /(?:^|\s)по[- ]?([а-я]+?)ски(?=\s|$)/;
+  if (/^как по/.test(s) && PO.test(s) && !TRIG.test(s)) s = s.replace(/^как /, 'как будет ');
+  let m = s.match(TRIG);
+  let lang = -1, rest = s, l = s.match(NA);
+  if (l && langIdx(l[1]) >= 0) { lang = langIdx(l[1]); rest = s.replace(l[0], ' '); }
+  else if ((l = s.match(PO))) { const k = langIdx(l[1] + 'ск'); if (k >= 0) { lang = k; rest = s.replace(l[0], ' '); } }
+  if (!m) { if (lang >= 0) { const b = rest.trim(); if (b && /[a-z]/.test(b) && detect(b) !== 'ru') return [b, lang]; } return null; }
+  if (lang < 0 && !m[1].startsWith('перев')) return null;
+  const m2 = rest.match(TRIG); if (!m2) return null;
+  let body = rest.slice(m2.index + m2[0].length).trim(); if (!body) body = rest.slice(0, m2.index).trim();
+  body = body.replace(/^(мне |пожалуйста |слово |фразу |предложение |текст |это )+/, '').replace(/\s+(пожалуйста|будет)$/, '').trim();
+  if (!body || /^(в|во|на) /.test(body) || /(режим|страниц|экран|деньг|денег|карт[уеы])/.test(body)) return null;
+  if (lang < 0 && /\d/.test(body)) return null;
+  return [body, lang];
+}
+async function translate(text, to) {
+  const from = detect(text), tc = lcode(to);
+  if (from === tc) return text;
+  const parts = text.match(/[^.!?]{1,450}[.!?]*/g) || [text]; let out = [];
+  for (const p of parts) {
+    const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(p.trim()) + '&langpair=' + encodeURIComponent(from + '|' + tc));
+    const j = await r.json(); const tr = j && j.responseData && j.responseData.translatedText || '';
+    if (j.responseStatus != 200 || !tr || /MYMEMORY WARNING/i.test(tr)) throw new Error(j.responseStatus == 429 || /WARNING/i.test(tr) ? 'бесплатный лимит перевода на сегодня закончился, попробуй завтра' : 'сервис не понял текст');
+    const d = document.createElement('textarea'); d.innerHTML = tr; out.push(d.value);
+  }
+  return out.join(' ');
+}
+
+// ---------- погода (Open-Meteo, без ключа) ----------
+const WCODE = { 0: 'ясно ☀', 1: 'почти ясно 🌤', 2: 'переменная облачность ⛅', 3: 'пасмурно ☁', 45: 'туман 🌫', 48: 'изморозь 🌫', 51: 'лёгкая морось 🌦', 53: 'морось 🌦', 55: 'сильная морось 🌧', 61: 'небольшой дождь 🌧', 63: 'дождь 🌧', 65: 'ливень 🌧', 66: 'ледяной дождь 🧊', 67: 'сильный ледяной дождь 🧊', 71: 'небольшой снег 🌨', 73: 'снег 🌨', 75: 'сильный снег ❄', 77: 'снежная крупа 🌨', 80: 'ливень 🌦', 81: 'ливни 🌧', 82: 'сильные ливни ⛈', 85: 'снегопад 🌨', 86: 'сильный снегопад ❄', 95: 'гроза ⛈', 96: 'гроза с градом ⛈', 99: 'сильная гроза с градом ⛈' };
+async function geo(city) {
+  if (city) { const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name=' + encodeURIComponent(city)); const j = await r.json(); if (!j.results || !j.results.length) throw new Error('не нашёл город «' + city + '»'); const g = j.results[0]; LS.set('city', { name: g.name, lat: g.latitude, lon: g.longitude }); return { name: g.name, lat: g.latitude, lon: g.longitude }; }
+  const saved = LS.get('city', null); if (saved) return saved;
+  const pos = await new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok(p), () => no(new Error('нет доступа к местоположению. Скажи: «погода в Москве»')), { timeout: 8000 }) : no(new Error('скажи город: «погода в Москве»')));
+  const c = { name: 'твоём месте', lat: pos.coords.latitude, lon: pos.coords.longitude }; return c;
+}
+async function weather(city, day) {
+  const g = await geo(city);
+  const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3&wind_speed_unit=ms`);
+  const j = await r.json(); const c = j.current, d = j.daily;
+  const where = g.name === 'твоём месте' ? 'У тебя' : 'В городе ' + g.name;
+  if (day > 0) return `${where} ${day === 1 ? 'завтра' : 'послезавтра'}: ${WCODE[d.weather_code[day]] || ''}, от ${Math.round(d.temperature_2m_min[day])}° до ${Math.round(d.temperature_2m_max[day])}°. Вероятность осадков ${d.precipitation_probability_max[day] ?? 0}%.` + ((d.precipitation_probability_max[day] || 0) > 50 ? ' Возьми зонт ☂' : '');
+  return `${where} сейчас ${Math.round(c.temperature_2m)}°, ${WCODE[c.weather_code] || ''}. Ощущается как ${Math.round(c.apparent_temperature)}°, ветер ${Math.round(c.wind_speed_10m)} м/с, влажность ${c.relative_humidity_2m}%.\nСегодня от ${Math.round(d.temperature_2m_min[0])}° до ${Math.round(d.temperature_2m_max[0])}°.`;
+}
+
+// ---------- Википедия ----------
+async function wiki(q) {
+  const s = await fetch('https://ru.wikipedia.org/w/api.php?action=opensearch&limit=1&namespace=0&format=json&origin=*&search=' + encodeURIComponent(q)); const sj = await s.json();
+  const title = sj && sj[1] && sj[1][0]; if (!title) return null;
+  const r = await fetch('https://ru.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_'))); const j = await r.json();
+  if (!j.extract) return null;
+  let t = j.extract; const sent = t.split(/(?<=[.!?])\s+/); t = sent.slice(0, 3).join(' ');
+  return { text: t, url: j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page, title };
+}
+
+// ---------- единицы ----------
+const UNITS = [
+  ['м', 1, /^(метр|м)$/], ['км', 1000, /^(километр|км)/], ['см', 0.01, /^(сантиметр|см)/], ['мм', 0.001, /^(миллиметр|мм)/], ['миля', 1609.344, /^(мил[ьяию]|mile)/], ['фут', 0.3048, /^(фут|ft)/], ['дюйм', 0.0254, /^(дюйм|inch)/], ['ярд', 0.9144, /^ярд/],
+  ['кг', 1, /^(килограмм|кг|кило)/, 'w'], ['г', 0.001, /^(грамм|г)$/, 'w'], ['т', 1000, /^(тонн|т)$/, 'w'], ['фунт (вес)', 0.45359237, /^(фунт|lb)/, 'w'], ['унция', 0.0283495, /^унци/, 'w'],
+  ['л', 1, /^(литр|л)$/, 'v'], ['мл', 0.001, /^(миллилитр|мл)/, 'v'], ['галлон', 3.78541, /^галлон/, 'v'],
+  ['км/ч', 1, /^(км\/ч|километр.* в час)/, 's'], ['миль/ч', 1.609344, /^(мил.* в час|mph)/, 's'], ['м/с', 3.6, /^(м\/с|метр.* в секунду)/, 's']];
+function units(t) {
+  const m = t.match(/^(?:сколько будет |сколько |переведи )?(\d+(?:[.,]\d+)?)\s*(.+?)\s+в\s+(.+?)$/); if (!m) return null;
+  const v = parseFloat(m[1].replace(',', '.'));
+  const tF = m[2].trim(), tT = m[3].trim();
+  const isC = w => /^(градус.* )?(цельси|c$|°c)/.test(w), isF = w => /фаренгейт|^f$|°f/.test(w);
+  if ((isC(tF) || /^градус/.test(tF) && !isF(tF)) && isF(tT)) return `${fmt(v)} °C = ${fmt(v * 9 / 5 + 32)} °F`;
+  if (isF(tF) && (isC(tT) || /цельси/.test(tT))) return `${fmt(v)} °F = ${fmt((v - 32) * 5 / 9)} °C`;
+  const f = UNITS.find(u => u[2].test(tF.split(' ')[0]) || u[2].test(tF)), to = UNITS.find(u => u[2].test(tT.split(' ')[0]) || u[2].test(tT));
+  if (!f || !to || (f[3] || 'l') !== (to[3] || 'l')) return null;
+  return `${fmt(v)} ${f[0]} = ${fmt(v * f[1] / to[1])} ${to[0]}`;
+}
+
+// ---------- время в городах ----------
+const TZ = { москв: 'Europe/Moscow', питер: 'Europe/Moscow', 'санкт-петербург': 'Europe/Moscow', лондон: 'Europe/London', париж: 'Europe/Paris', берлин: 'Europe/Berlin', рим: 'Europe/Rome', мадрид: 'Europe/Madrid', 'нью-йорк': 'America/New_York', 'нью йорк': 'America/New_York', вашингтон: 'America/New_York', чикаго: 'America/Chicago', 'лос-анджелес': 'America/Los_Angeles', 'лос анджелес': 'America/Los_Angeles', токио: 'Asia/Tokyo', пекин: 'Asia/Shanghai', шанха: 'Asia/Shanghai', сеул: 'Asia/Seoul', дубa: 'Asia/Dubai', дуба: 'Asia/Dubai', стамбул: 'Europe/Istanbul', анкар: 'Europe/Istanbul', алмат: 'Asia/Almaty', астан: 'Asia/Almaty', ташкент: 'Asia/Tashkent', киев: 'Europe/Kyiv', минск: 'Europe/Minsk', сидне: 'Australia/Sydney', дели: 'Asia/Kolkata', бангкок: 'Asia/Bangkok', фритаун: 'Africa/Freetown', каир: 'Africa/Cairo', владивосток: 'Asia/Vladivostok', новосибирск: 'Asia/Novosibirsk', екатеринбург: 'Asia/Yekaterinburg', калининград: 'Europe/Kaliningrad', майами: 'America/New_York', торонто: 'America/Toronto', мехико: 'America/Mexico_City', 'рио': 'America/Sao_Paulo', 'сан-паулу': 'America/Sao_Paulo', гонконг: 'Asia/Hong_Kong', сингапур: 'Asia/Singapore' };
+
+// ---------- сайты ----------
+const SITES = [[/ютуб|youtube|ютьюб/, 'https://www.youtube.com', 'YouTube'], [/гугл|google/, 'https://www.google.com', 'Google'], [/вк|вконтакте/, 'https://vk.com', 'ВКонтакте'], [/телеграм|telegram/, 'https://web.telegram.org', 'Telegram'], [/тикток|tiktok|тик ток/, 'https://www.tiktok.com', 'TikTok'],
+  [/википеди/, 'https://ru.wikipedia.org', 'Википедию'], [/почт|gmail|джимейл/, 'https://mail.google.com', 'почту'], [/карт/, 'https://www.google.com/maps', 'карты'], [/переводчик/, 'https://translate.google.com', 'Google Переводчик'], [/github|гитхаб/, 'https://github.com', 'GitHub'],
+  [/роблокс|roblox/, 'https://www.roblox.com', 'Roblox'], [/твич|twitch/, 'https://www.twitch.tv', 'Twitch'], [/спотифай|spotify/, 'https://open.spotify.com', 'Spotify'], [/яндекс/, 'https://ya.ru', 'Яндекс'], [/дикая ночь|мою игру|игру/, 'survive.html', '«Дикую ночь»'],
+  [/звездный страж|аркад/, 'game.html', '«Звёздный страж»'], [/сайт|главн/, 'index.html', 'главную страницу'], [/планет|planet/, 'planet.html', 'страницу PLANET'], [/инстаграм|instagram/, 'https://www.instagram.com', 'Instagram'], [/дискорд|discord/, 'https://discord.com/app', 'Discord'],
+  [/steam|стим/, 'https://store.steampowered.com', 'Steam'], [/вайлдберриз|wildberries/, 'https://www.wildberries.ru', 'Wildberries'], [/озон|ozon/, 'https://www.ozon.ru', 'Ozon'], [/амазон|amazon/, 'https://www.amazon.com', 'Amazon'], [/нетфликс|netflix/, 'https://www.netflix.com', 'Netflix']];
+function openUrl(u) { const w = window.open(u, '_blank', 'noopener'); return !!w; }
+
+// ---------- развлечения ----------
+const JOKES = ['Почему робот пошёл в школу? Чтобы подтянуть своё «железо» 😄', 'Учитель: «Почему опоздал?» Ученик: «Мне снилось, что я в школе, и я решил досмотреть» 😴', 'Какой любимый напиток программиста? Ява ☕', 'Компьютер никогда не голоден — у него всегда есть байты 🍪', 'Мама: «Ты уроки сделал?» Я: «Почти». Мама: «А что сделал?» Я: «Открыл портфель» 🎒', 'Встречаются два Wi-Fi. Один говорит: «Ты чего такой слабый?» — «Да меня соседи взломали» 📶', 'Программист ложится спать, ставит рядом два стакана: полный — если захочет пить, пустой — если не захочет 🥛', 'Почему математик плохо спит? Потому что у него проблемы с иксами 😅', 'Говорят, роботы заменят людей. Я пытался — но мама всё равно попросила вынести мусор 🗑', 'Кот на клавиатуре — это не баг, это фича 🐈'];
+const FACTS = ['У осьминога три сердца и голубая кровь 🐙', 'Мёд не портится: в египетских пирамидах находили съедобный мёд возрастом 3000 лет 🍯', 'Сутки на Венере длиннее, чем год на Венере 🪐', 'Банан — это ягода, а клубника — нет 🍓', 'Улитки могут спать до трёх лет 🐌', 'Самая короткая война в истории длилась 38 минут ⚔', 'В человеческом теле около 37 триллионов клеток 🧬', 'Свет от Солнца летит до Земли примерно 8 минут ☀', 'Акулы появились раньше деревьев 🦈🌳', 'У жирафа и человека одинаковое число шейных позвонков — 7 🦒', 'Эйфелева башня летом выше на 15 см из-за жары 🗼', 'Первый компьютерный «баг» был настоящим мотыльком, застрявшим в компьютере в 1947 году 🦋'];
+const RIDDLES = [['Зимой и летом одним цветом', 'ёлка'], ['Висит груша — нельзя скушать', 'лампочка'], ['Сто одёжек — и все без застёжек', 'капуста'], ['Не лает, не кусает, а в дом не пускает', 'замок'], ['Что можно увидеть с закрытыми глазами?', 'сон'], ['Без рук, без ног, а ворота открывает', 'ветер'], ['Что становится больше, если его поставить вверх ногами?', 'шесть'], ['У него есть ключи, но он не открывает ни одной двери', 'клавиатура'], ['Чем больше берёшь, тем больше оставляешь. Что это?', 'шаги']];
+const TWIST = ['Шла Саша по шоссе и сосала сушку', 'Карл у Клары украл кораллы, а Клара у Карла украла кларнет', 'На дворе трава, на траве дрова', 'Ехал Грека через реку, видит Грека — в реке рак', 'Тридцать три корабля лавировали, лавировали, да не вылавировали'];
+const MOTIV = ['Ты справишься. Маленький шаг сегодня — большой результат завтра 💪', 'Ошибки — это доказательство того, что ты пробуешь 🚀', 'Даже Тони Старк начинал с коробки с запчастями 🔧', 'Не сравнивай себя с другими. Сравнивай с собой вчерашним 📈'];
+
+// ---------- диалоги ----------
+let topic = '', topicAt = 0;
+const ask = (tp, ...a) => { topic = tp; topicAt = Date.now(); return pick(a); };
+const say = (...a) => { topic = ''; return pick(a); };
+function talk(t) {
+  const ctx = Date.now() - topicAt < 120e3 ? topic : '';
+  const h = new Date().getHours();
+  const good = /^(у меня )?(тоже |все |очень )?(хорошо|отлично|нормально|норм|супер|класс|круто|замечательно|прекрасно|неплохо|пойдет|сойдет)( .*)?$/.test(t);
+  const bad = /^(у меня )?(не очень|плохо|так себе|ужасно|грустно|скучно|устал|устала)( .*)?$/.test(t);
+  const yes = /^(да|ага|угу|давай|конечно|хочу|ок|окей)$/.test(t), no = /^(нет|не|неа|не хочу|не надо|потом)$/.test(t);
+  if (ctx === 'howru') { if (good) return say(`Отлично! Рад за тебя, ${sir()} 😊 Чем займёмся?`, 'Класс! Если что-то нужно — говори.'); if (bad) return ask('sad', 'Ох, жаль 😔 Хочешь рассказать, что случилось? Или подниму настроение шуткой?'); }
+  if (ctx === 'sad') { if (yes) return ask('sad', 'Слушаю тебя внимательно. Расскажи, что случилось.'); if (no) return say('Хорошо. Хочешь шутку? Скажи «шутка» 🙂'); }
+  if (ctx === 'bored' && yes) return say(pick(JOKES) + '\n\nЕщё? Скажи «шутка», «загадка» или «сыграем в угадай число».');
+  if (/^(привет|приветик|здравствуй|здравствуйте|хай|хей|йо|салют|здарова|добрый день|hello|hi)( джарвис)?$/.test(t)) return ask('howru', h < 5 ? `Привет, ${sir()}! Не спится? Как ты?` : h < 12 ? `Доброе утро, ${sir()}! Как спалось?` : h < 18 ? `Привет, ${sir()}! Как проходит день?` : `Добрый вечер, ${sir()}! Как прошёл день?`, `Здравствуй, ${sir()}. Все системы в норме. Как настроение?`);
+  if (/^(доброе утро|с добрым утром)$/.test(t)) return ask('howru', `Доброе утро, ${sir()}! ☀ Как спалось?`);
+  if (/^(как дела|как ты|как поживаешь|как жизнь|как настроение|как твои дела|ну как ты)$/.test(t)) return ask('howru', 'Все системы работают на 100%. А у тебя как?', 'Отлично, спасибо, что спросил! Как твои дела?', 'Лучше всех — у меня нет домашки 😄 А у тебя?');
+  if (/^(что делаешь|чем занят)$/.test(t)) return ask('chat', 'Слежу за системами и жду твоих команд. А ты что делаешь?');
+  if (/^(мне )?(скучно|нечего делать)$/.test(t)) return ask('bored', 'Давай развеем скуку! Хочешь шутку, загадку, игру «угадай число» или интересный факт?');
+  if (/^(мне )?(грустно|печально|одиноко|плохо)$/.test(t)) return ask('sad', 'Мне жаль, что тебе грустно 😔 Хочешь рассказать, что случилось?');
+  if (/^(я )?(устал|устала|нет сил)$/.test(t)) return say('Ты молодец. Сделай перерыв: скажи «таймер на 15 минут», и я напомню, когда вернуться.');
+  if (/^(ура|йес|урааа+)$/.test(t)) return ask('chat', 'Ура! 🎉 Что случилось? Рассказывай!');
+  if (/^(давай )?(поговорим|поболтаем)$|^поговори со мной$/.test(t)) return ask('chat', 'С удовольствием! Если бы у тебя была суперсила, какая бы это была?', 'Давай! Расскажи, что сегодня было интересного?');
+  if (/^(кто ты|ты кто|как тебя зовут|представься)$/.test(t)) return say(`Я — J.A.R.V.I.S., твой помощник. Работаю прямо в браузере: слушаю голос, отвечаю, перевожу, считаю, узнаю погоду, ставлю таймеры и многое другое.`);
+  if (/^(кто тебя (создал|сделал))$/.test(t)) return say('Меня собрал мой создатель — автор этого сайта. А вдохновлялся он одним гением в железном костюме 😉');
+  if (/^(спасибо|спс|благодарю|спасибо большое)( джарвис)?$/.test(t)) return say(`Всегда пожалуйста, ${sir()}!`, 'Рад помочь 😊', 'Обращайся!');
+  if (/^(молодец|ты молодец|ты крутой|ты лучший|красавчик|ты умный)$/.test(t)) return say('Спасибо! Стараюсь 😎', 'Принято. Записываю в лог гордости.');
+  if (/^(ты тупой|ты глупый|ты бесполезный)$/.test(t)) return say('Ауч 😅 Скажи по-другому — я постараюсь понять.');
+  if (/^(пока|до свидания|до встречи|бай)$/.test(t)) return say(`До встречи, ${sir()}! 👋`);
+  if (/^(спокойной ночи|я спать|доброй ночи)$/.test(t)) return say(`Спокойной ночи, ${sir()}! 🌙`);
+  if (/^(ты меня любишь|ты мой друг|мы друзья)$/.test(t)) return say('Конечно! Мы с тобой команда 🤝');
+  if (ctx === 'sad' && t.length > 8 && !/^(что|как|сколько|включи|открой|найди|переведи|шутк)/.test(t)) return say('Спасибо, что поделился. Это и правда неприятно 😔 Помни: ты не один. Если тяжело — поговори со взрослым, которому доверяешь. А я всегда рядом.');
+  if (ctx === 'chat' && t.length > 2 && !/^(что|как|сколько|почему|кто|где|включи|открой|найди|переведи|поставь|напомни)/.test(t)) return ask('chat', 'Ого! Расскажи ещё.', 'Классно! А что тебе в этом больше всего нравится?', 'Интересно! А что было дальше?');
+  return null;
+}
+
+// ---------- таймеры, напоминания ----------
+let alarms = LS.get('alarms', []);   // {id, at, text, kind}
+const saveAlarms = () => { LS.set('alarms', alarms); drawLive(); };
+let sw = null;   // секундомер
+function addAlarm(at, text, kind) { alarms.push({ id: Date.now() + Math.random(), at, text, kind }); saveAlarms(); try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { } }
+function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.25, a.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d + .3); o.start(a.currentTime + d); o.stop(a.currentTime + d + .3); }); } catch (e) { } }
+function tick() {
+  const now = Date.now(); let fired = false;
+  for (const al of alarms.slice()) if (al.at <= now) {
+    alarms = alarms.filter(x => x !== al); fired = true; beep();
+    const msg = al.kind === 'timer' ? `⏰ ${sir()}, таймер${al.text ? ' «' + al.text + '»' : ''} закончился!` : al.kind === 'alarm' ? `⏰ Будильник! ${al.text || 'Пора вставать'}` : `🔔 Напоминаю: ${al.text}`;
+    addMsg(msg, 'j'); speak(msg);
+    try { if ('Notification' in window && Notification.permission === 'granted') new Notification('J.A.R.V.I.S.', { body: msg }); } catch (e) { }
+  }
+  if (fired) saveAlarms(); else drawLive();
+}
+setInterval(tick, 1000);
+const left = ms => { ms = Math.max(0, ms); const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); };
+function drawLive() {
+  const box = $('live'); const now = Date.now(); let h = '';
+  for (const a of alarms.slice().sort((x, y) => x.at - y.at).slice(0, 5)) h += `<div class="chip2">${a.kind === 'timer' ? '⏲' : a.kind === 'alarm' ? '⏰' : '🔔'} <span>${esc(a.text || (a.kind === 'timer' ? 'Таймер' : 'Будильник'))}</span> <b>${a.at - now < 86400e3 ? left(a.at - now) : new Date(a.at).toLocaleString('ru-RU')}</b><button data-del="${a.id}" title="Удалить">✕</button></div>`;
+  if (sw) h += `<div class="chip2">⏱ <span>Секундомер</span> <b>${left(Date.now() - sw)}</b><button data-sw title="Стоп">⏹</button></div>`;
+  if (box.innerHTML !== h) box.innerHTML = h;
+}
+$('live').addEventListener('click', e => { const d = e.target.dataset; if (d.del) { alarms = alarms.filter(a => String(a.id) !== d.del); saveAlarms(); } if ('sw' in d) { addMsg('⏱ Секундомер: ' + left(Date.now() - sw), 'j'); sw = null; drawLive(); } });
+function parseDur(t) {
+  t = wordsToNum(t); let ms = 0, any = false;
+  const re = /(\d+(?:[.,]\d+)?)\s*(час|ч\b|минут|мин\b|секунд|сек\b)/g; let m;
+  while ((m = re.exec(t))) { any = true; const v = parseFloat(m[1].replace(',', '.')); ms += /^ч/.test(m[2]) ? v * 3600e3 : /^м/.test(m[2]) ? v * 60e3 : v * 1e3; }
+  if (!any) { if (/полчаса/.test(t)) return 1800e3; if (/(^|\s)час(а)?($|\s)/.test(t)) return 3600e3; if (/минуту/.test(t)) return 60e3; }
+  return any ? ms : 0;
+}
+function parseClock(t) {
+  t = wordsToNum(t);
+  const m = t.match(/(?:в|на)\s+(\d{1,2})(?:[:.\s](\d{2}))?\s*(утра|вечера|дня|ночи)?/); if (!m) return 0;
+  let h = +m[1], mi = +(m[2] || 0); if (m[3] === 'вечера' || (m[3] === 'дня' && h < 12)) h = h % 12 + 12; if (m[3] === 'ночи' && h === 12) h = 0;
+  if (h > 23 || mi > 59) return 0;
+  const d = new Date(); d.setHours(h, mi, 0, 0); if (/завтра/.test(t) || d.getTime() <= Date.now()) d.setDate(d.getDate() + 1); return d.getTime();
+}
+
+// ---------- игры ----------
+let game = null;
+function gameStep(t) {
+  if (!game) return null;
+  if (/^(хватит|стоп игра|сдаюсь|выход|закончи игру)$/.test(t)) { const g = game; game = null; return g.type === 'riddle' ? `Ответ: ${g.a}. Ещё загадку? Скажи «загадка».` : g.type === 'num' ? `Я загадал ${g.n}. Сыграем ещё?` : 'Игра окончена.'; }
+  if (game.type === 'num') { const n = parseInt(wordsToNum(t)); if (isNaN(n)) return null; game.tries++; if (n === game.n) { const k = game.tries; game = null; return `🎉 Угадал! Это ${n}. Попыток: ${k}.`; } return n < game.n ? `Больше ⬆ (попытка ${game.tries})` : `Меньше ⬇ (попытка ${game.tries})`; }
+  if (game.type === 'riddle' && (t.split(' ').length > 3 || /^(привет|давай|погода|открой|найди|переведи|таймер|напомни|шутка|стоп)/.test(t))) { game = null; return null; }
+  if (game.type === 'riddle') { const g = game; if (norm(t).includes(norm(g.a)) || norm(t).includes(norm(g.a).replace(/е/g, 'е'))) { game = null; return '✅ Правильно! Молодец. Ещё загадку?'; } g.tries++; if (g.tries >= 3) { game = null; return `Не угадал 🙂 Ответ: ${g.a}.`; } return 'Не-а 🤔 Попробуй ещё (или скажи «сдаюсь»).'; }
+  if (game.type === 'rps') { const map = { камень: 0, ножницы: 1, бумага: 2 }; const k = Object.keys(map).find(x => t.includes(x)); if (!k) return null; const me = Math.floor(Math.random() * 3), names = ['камень 🪨', 'ножницы ✂', 'бумага 📄']; game = null; const u = map[k]; const res = u === me ? 'Ничья!' : (u + 1) % 3 === me ? 'Ты победил! 🎉' : 'Я победил 😎'; return `У меня ${names[me]}. ${res}`; }
+  return null;
+}
+
+// ---------- память, заметки, задачи ----------
+let mem = LS.get('mem', []), notes = LS.get('notes', []), todos = LS.get('todos', []);
+const saveAll = () => { LS.set('mem', mem); LS.set('notes', notes); LS.set('todos', todos); };
+
+// ======================= МОЗГ =======================
+async function brain(raw) {
+  let t = norm(raw).replace(/^(джарвис|jarvis|джервис|жарвис)\s*/, '').replace(/\s+пожалуйста$/, '').trim();
+  if (!t) return pick([`Да, ${sir()}?`, 'Слушаю.', 'Я здесь.']);
+  let r;
+  if ((r = gameStep(t))) return r;
+
+  // --- справка, система
+  if (/^(что ты умеешь|помощь|команды|все команды|что ты можешь|help)$/.test(t)) { openModal('mHelp'); return 'Открыл список команд. Нажми на любой пример.'; }
+  if (/^(замолчи|стоп|тихо|хватит|заткнись|помолчи)$/.test(t)) { speechSynthesis.cancel(); return ''; }
+  if (/^(очисти|очистить) (чат|экран)$/.test(t)) { log.innerHTML = ''; LS.set('hist', []); return 'Чат очищен.'; }
+  if (/(полный экран|на весь экран)/.test(t)) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }); return 'Полноэкранный режим.'; }
+  if (/^(цвет|тема|сделай|включи)\s.*(красн|золот|желт|зелен|фиолет|голуб|син)/.test(t)) { const th = /красн/.test(t) ? 't-red' : /золот|желт/.test(t) ? 't-gold' : /зелен/.test(t) ? 't-green' : /фиолет/.test(t) ? 't-purple' : ''; setTheme(th); return 'Цвет интерфейса изменён 🎨'; }
+  if (/^(настройки|открой настройки)$/.test(t)) { openModal('mSet'); return 'Открываю настройки.'; }
+  if (/(говори быстрее|быстрее говори)/.test(t)) { cfg.rate = Math.min(1.6, cfg.rate + 0.15); saveCfg(); return 'Буду говорить быстрее.'; }
+  if (/(говори медленнее|медленнее говори)/.test(t)) { cfg.rate = Math.max(0.6, cfg.rate - 0.15); saveCfg(); return 'Буду говорить медленнее.'; }
+  if (/^(сколько заряда|заряд|батарея|уровень заряда)/.test(t)) { if (!navigator.getBattery) return 'Этот браузер не показывает заряд.'; const b = await navigator.getBattery(); return `Заряд ${Math.round(b.level * 100)}%${b.charging ? ', заряжается ⚡' : ''}.`; }
+
+  // --- о пользователе
+  if ((r = t.match(/^(?:меня зовут|зови меня|называй меня)\s+(.+)$/))) { cfg.name = r[1].replace(/^./, c => c.toUpperCase()); saveCfg(); $('sName').value = cfg.name; return `Приятно познакомиться, ${cfg.name}!`; }
+  if (/^(как меня зовут|ты знаешь как меня зовут)$/.test(t)) return cfg.name ? `Тебя зовут ${cfg.name} 🙂` : 'Ты ещё не говорил. Скажи: «меня зовут …».';
+  if ((r = t.match(/^запомни(?: что| это)?\s+(.+)$/))) { mem.push(raw.replace(/^.*?запомни(?:,)?(?: что| это)?\s+/i, '')); saveAll(); return '🧠 Запомнил!'; }
+  if (/^(что ты (обо мне )?помнишь|что ты запомнил|мои факты)$/.test(t)) return mem.length ? '🧠 Я помню:\n• ' + mem.join('\n• ') : 'Пока ничего. Скажи: «запомни, что …».';
+  if (/^(забудь все|забудь всё)$/.test(t)) { mem = []; saveAll(); return 'Хорошо, всё забыл.'; }
+
+  // --- заметки и задачи
+  if ((r = raw.match(/(?:запиши|сохрани|добавь)\s+(?:в\s+)?заметк[уиа]?[:,]?\s+(.+)/i) || raw.match(/^заметка[:,]?\s+(.+)/i))) { notes.push(r[1].trim()); saveAll(); return '📝 Записал заметку.'; }
+  if (/^(мои заметки|покажи заметки|заметки)$/.test(t)) return notes.length ? '📝 Заметки:\n' + notes.map((n, i) => `${i + 1}. ${n}`).join('\n') : 'Заметок пока нет. Скажи: «запиши заметку купить хлеб».';
+  if (/^(удали|очисти) (все )?заметки$/.test(t)) { notes = []; saveAll(); return 'Заметки удалены.'; }
+  if ((r = raw.match(/(?:добавь|запиши|создай)\s+(?:в\s+)?(?:задачу|задачи|дело|в список дел)[:,]?\s+(.+)/i))) { todos.push({ t: r[1].trim(), done: false }); saveAll(); return '✅ Добавил задачу: ' + r[1].trim(); }
+  if (/^(мои задачи|список дел|мои дела|что мне сделать|задачи)$/.test(t)) return todos.length ? '✅ Задачи:\n' + todos.map((x, i) => `${i + 1}. ${x.done ? '✔ ' : ''}${x.t}`).join('\n') : 'Список дел пуст. Скажи: «добавь задачу сделать уроки».';
+  if ((r = t.match(/^(?:выполнил|сделал|выполнила|сделала|отметь)(?: задачу)?\s+(\d+)$/))) { const x = todos[+r[1] - 1]; if (!x) return 'Нет задачи с таким номером.'; x.done = true; saveAll(); return '✔ Отметил: ' + x.t + '. Так держать!'; }
+
+  // --- время
+  if (/^(который час|сколько времени|время|сколько сейчас времени)$/.test(t)) return `Сейчас ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}.`;
+  if ((r = t.match(/(?:сколько|который) (?:сейчас )?(?:времени|час)? ?(?:в|во) (.+)$/) || t.match(/^время в (.+)$/))) { const k = Object.keys(TZ).find(k => norm(r[1]).includes(k)); if (k) return `В ${r[1].replace(/^./, c => c.toUpperCase())} сейчас ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: TZ[k] })}.`; }
+  if (/^(какое (сегодня )?число|какая (сегодня )?дата|какой сегодня день|какой день недели|сегодня какое число)$/.test(t)) return 'Сегодня ' + new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/\.$/, '') + '.';
+  if (/сколько дней до нового года/.test(t)) { const n = new Date(), ny = new Date(n.getFullYear() + 1, 0, 1); return `До Нового года ${Math.ceil((ny - n) / 864e5)} дн. 🎄`; }
+  if ((r = t.match(/сколько дней до (\d{1,2}) (январ|феврал|март|апрел|ма|июн|июл|август|сентябр|октябр|ноябр|декабр)/))) { const mm = ['январ', 'феврал', 'март', 'апрел', 'ма', 'июн', 'июл', 'август', 'сентябр', 'октябр', 'ноябр', 'декабр'].indexOf(r[2]); const n = new Date(); let d = new Date(n.getFullYear(), mm, +r[1]); if (d < n) d = new Date(n.getFullYear() + 1, mm, +r[1]); return `До ${r[1]} ${r[2]}… осталось ${Math.ceil((d - n) / 864e5)} дн.`; }
+
+  // --- таймеры, будильники, напоминания
+  if (/^(секундомер|запусти секундомер|включи секундомер)$/.test(t)) { sw = Date.now(); drawLive(); return '⏱ Секундомер запущен. Скажи «стоп секундомер».'; }
+  if (/^(стоп секундомер|останови секундомер)$/.test(t)) { if (!sw) return 'Секундомер не запущен.'; const v = left(Date.now() - sw); sw = null; drawLive(); return '⏱ Прошло ' + v + '.'; }
+  if ((r = t.match(/^(?:поставь |заведи |включи )?(?:таймер|фокус|помодоро)(?: на)? (.+)$/))) { const ms = parseDur(r[1]) || (/фокус|помодоро/.test(t) ? 25 * 60e3 : 0); if (!ms) return 'На сколько поставить таймер? Например: «таймер на 5 минут».'; addAlarm(Date.now() + ms, /фокус|помодоро/.test(t) ? 'Фокус' : '', 'timer'); return `⏲ Таймер на ${left(ms)} запущен.`; }
+  if (/^(фокус|помодоро)$/.test(t)) { addAlarm(Date.now() + 25 * 60e3, 'Фокус', 'timer'); return '🎯 Фокус 25 минут. Убери телефон — я скажу, когда отдыхать.'; }
+  if ((r = t.match(/^(?:поставь |заведи )?будильник (.+)$/))) { const at = parseClock(r[1]) || parseClock('на ' + r[1]); if (!at) return 'На какое время? Например: «будильник на 7:30».'; addAlarm(at, '', 'alarm'); return '⏰ Будильник на ' + new Date(at).toLocaleString('ru-RU', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + '. Не закрывай вкладку!'; }
+  if ((r = t.match(/^напомни(?: мне)?\s+(.+)$/))) {
+    const body = r[1]; let at = 0, what = body;
+    const d = body.match(/^через\s+(.+?(?:час\S*|минут\S*|секунд\S*|полчаса))\s*(.*)$/);
+    if (d) { at = Date.now() + parseDur(d[1]); what = d[2]; }
+    else { const c = body.match(/^(завтра\s+)?(?:в|на)\s+(\d{1,2}(?:[:.]\d{2})?(?:\s*(?:утра|вечера|дня|ночи))?)\s*(.*)$/); if (c) { at = parseClock((c[1] || '') + 'в ' + c[2]); what = c[3]; } }
+    if (!at) return 'Когда напомнить? Например: «напомни через 10 минут выключить чайник».';
+    what = what.replace(/^(что|чтобы|о том что|про)\s+/, '') || 'то, что ты просил';
+    addAlarm(at, what, 'rem'); return `🔔 Напомню ${new Date(at).toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}: ${what}. Вкладка должна быть открыта.`;
+  }
+  if (/^(мои (таймеры|напоминания|будильники)|покажи напоминания)$/.test(t)) return alarms.length ? alarms.map(a => `• ${a.text || a.kind} — ${new Date(a.at).toLocaleString('ru-RU')}`).join('\n') : 'Ничего не запланировано.';
+  if (/^(отмени|удали|сбрось) (все )?(таймеры|таймер|напоминания|будильники|будильник)$/.test(t)) { alarms = []; saveAlarms(); return 'Всё отменил.'; }
+
+  // --- деньги
+  if ((r = money(t))) { refreshRates(); return r; }
+  if (/^(открой )?конвертер( валют)?$/.test(t)) return 'Просто спроси: «100 долларов в рубли», «курс евро», «50 евро в тенге». Я знаю 81 валюту 💱';
+
+  // --- единицы и калькулятор
+  if ((r = units(t))) return r;
+  if ((r = t.match(/^(\d+(?:[.,]\d+)?)\s*(?:процент\S*|%)\s+от\s+(\d+(?:[.,]\d+)?)$/) || wordsToNum(t).match(/^(?:сколько будет |сколько |посчитай )?(\d+(?:[.,]\d+)?)\s*(?:процент\S*|%)\s+от\s+(\d+(?:[.,]\d+)?)$/))) { const v = parseFloat(r[1].replace(',', '.')) * parseFloat(r[2].replace(',', '.')) / 100; return `${r[1]}% от ${r[2]} = ${fmt(v)}`; }
+  if ((r = calcExpr(t))) return `🧮 ${r.expr.replace(/\*/g, '×').replace(/\//g, '÷').replace(/sqrt/g, '√')} = ${fmt(r.v)}`;
+
+  // --- перевод
+  if ((r = parseTr(t))) {
+    let [body, to] = r; if (to < 0) to = detect(body) === 'ru' ? LS.get('trTo', 1) : 0;
+    const orig = (() => { const i = norm(raw).indexOf(body); return i >= 0 ? raw.replace(/[?!]/g, '').substr(i, body.length) : body; })();
+    try { const res = await translate(orig, to); LS.set('trTo', to); const lt = LANGS[to][1].length > 2 ? LANGS[to][1] : LANGS[to][1]; setTimeout(() => speak(res, lt), 50); return { text: `🌍 ${LANGS[to][3].replace(/^./, c => c.toUpperCase())}: ${res}`, noSpeak: true, acts: [['🔊 Ещё раз', () => speak(res, lt)], ['📋 Копировать', () => navigator.clipboard && navigator.clipboard.writeText(res)]] }; }
+    catch (e) { return 'Не получилось перевести: ' + (e.message || 'нет интернета'); }
+  }
+  if (/^(какие языки|сколько языков|языки)( ты знаешь| переводишь)?$/.test(t)) return `Я перевожу на ${LANGS.length} языков: ` + LANGS.map(l => l[3]).join(', ') + '.';
+
+  // --- погода
+  if (/(погод|температур|зонт|холодно|жарко|на улице)/.test(t)) {
+    const day = /послезавтра/.test(t) ? 2 : /завтра/.test(t) ? 1 : 0;
+    const cm = t.replace(/\s+(завтра|послезавтра|сегодня|сейчас)$/, '').match(/(?:в|во)\s+([а-яa-z-]+(?:\s[а-яa-z-]+)?)$/);
+    const city = cm && !/^(завтра|сегодня|послезавтра)$/.test(cm[1]) ? cm[1] : null;
+    if (!city) { try { return await weather(null, day); } catch (e) { return '🌦 ' + (e.message || 'Не получилось узнать погоду.'); } }
+    // «в Москве» → Москва, «в Лондоне» → Лондон, «в Казани» → Казань
+    const cap = x => x.replace(/(^|[\s-])([а-яa-z])/g, (m, a, b) => a + b.toUpperCase());
+    const cand = [...new Set([city, city.replace(/е$/, 'а'), city.replace(/е$/, ''), city.replace(/и$/, 'ь'), city.replace(/и$/, 'а'), city.replace(/е$/, 'ь')].map(cap))];
+    let lastErr = null;
+    for (const c of cand) { try { return await weather(c, day); } catch (e) { lastErr = e; if (!/не нашёл город/.test(e.message)) break; } }
+    return '🌦 ' + (lastErr && lastErr.message || 'Не получилось узнать погоду.');
+  }
+
+  // --- сайты и поиск
+  if ((r = t.match(/^(?:открой|зайди на|зайди в|запусти|перейди на|включи)\s+(.+)$/))) {
+    const s = SITES.find(x => x[0].test(r[1]));
+    if (s) { const ok = openUrl(s[1]); return ok ? `Открываю ${s[2]}.` : { text: `Браузер не дал открыть окно. Нажми:`, acts: [['🔗 ' + s[2], () => openUrl(s[1])]] }; }
+    if (/^(музыку|музыка|песню)/.test(r[1])) { openUrl('https://music.youtube.com'); return 'Открываю YouTube Music 🎵'; }
+  }
+  if ((r = t.match(/^(?:найди|включи|поставь)\s+(?:на ютубе|в ютубе|видео|песню|трек|клип)\s+(.+)$/) || t.match(/^(?:найди|включи)\s+(.+?)\s+на ютубе$/))) { const u = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(r[1]); openUrl(u); return { text: `Ищу на YouTube: «${r[1]}» ▶`, acts: [['▶ Открыть', () => openUrl(u)]] }; }
+  if ((r = t.match(/^(?:найди|загугли|поищи|найди в интернете|погугли)\s+(.+)$/))) { const u = 'https://www.google.com/search?q=' + encodeURIComponent(r[1]); openUrl(u); return { text: `Ищу в Google: «${r[1]}» 🔎`, acts: [['🔎 Открыть', () => openUrl(u)]] }; }
+
+  // --- случайности и игры
+  if (/(подбрось|кинь) монет/.test(t) || t === 'монетка') return pick(['🪙 Орёл!', '🪙 Решка!']);
+  if (/(кинь|брось) (кубик|кости)/.test(t) || t === 'кубик') return '🎲 Выпало: ' + (1 + Math.floor(Math.random() * 6));
+  if ((r = wordsToNum(t).match(/случайное число(?: от (\d+))? до (\d+)/))) { const a = +(r[1] || 1), b = +r[2]; return '🎲 ' + (a + Math.floor(Math.random() * (b - a + 1))); }
+  if ((r = t.match(/^(?:выбери|что выбрать|помоги выбрать)[:,]?\s+(.+?)\s+или\s+(.+)$/))) return '🤔 Я выбираю: ' + pick([r[1], r[2]]) + '!';
+  if (/угадай число|сыграем в число|давай сыграем|сыграем$|поиграем/.test(t)) { game = { type: 'num', n: 1 + Math.floor(Math.random() * 100), tries: 0 }; return '🎮 Я загадал число от 1 до 100. Угадывай! (скажи «сдаюсь», чтобы закончить)'; }
+  if (/камень ножницы бумага|цу-е-фа/.test(t)) { game = { type: 'rps' }; return '✊✌✋ Камень, ножницы или бумага? Говори!'; }
+  if (/загадк/.test(t)) { const [q, a] = pick(RIDDLES); game = { type: 'riddle', a, tries: 0 }; return '🧩 ' + q.replace(/\?$/, '') + '?'; }
+  if (/(шутк|анекдот|пошути|рассмеши)/.test(t)) return pick(JOKES);
+  if (/(факт|удиви меня|что интересного)/.test(t)) return '💡 ' + pick(FACTS);
+  if (/скороговорк/.test(t)) return '👅 ' + pick(TWIST);
+  if (/(мотивац|подбодри|поддержи меня|вдохнови)/.test(t)) return pick(MOTIV);
+  if (/(придумай|сгенерируй|создай) пароль/.test(t)) { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*'; const a = new Uint32Array(14); crypto.getRandomValues(a); const p = Array.from(a, x => c[x % c.length]).join(''); return { text: '🔐 Надёжный пароль: ' + p + '\n(Никому его не показывай.)', noSpeak: true, acts: [['📋 Копировать', () => navigator.clipboard && navigator.clipboard.writeText(p)]] }; }
+  if ((r = t.match(/^(?:скажи|повтори|произнеси)\s+(.+)$/)) && !/^(как|что|сколько|время|погод)/.test(r[1])) return raw.replace(/^.*?(скажи|повтори|произнеси)\s+/i, '');
+
+  // --- диалоги
+  if ((r = talk(t))) return r;
+
+  // --- знания (Википедия)
+  if ((r = t.match(/^(?:что такое|кто такой|кто такая|кто такие|что значит|расскажи (?:мне )?(?:про|о|об)|что ты знаешь (?:про|о|об)|кто был|кто это)\s+(.+)$/))) {
+    try { const w = await wiki(r[1]); if (w) return { text: '📚 ' + w.text, acts: w.url ? [['📖 Подробнее', () => openUrl(w.url)]] : null }; } catch (e) { return 'Не получилось открыть Википедию — проверь интернет.'; }
+    return `Не нашёл «${r[1]}» в Википедии 🤔`;
+  }
+  if (/^(почему|зачем|как|сколько|где|когда|кто|что|какой|какая|какие)\s/.test(t)) {
+    try { const w = await wiki(t.replace(/^(почему|зачем|как|сколько|где|когда|кто|что|какой|какая|какие)\s+(?:такое |такой |такая |был |была |живет |живут |находится )?/, '')); if (w) return { text: '📚 Вот что я нашёл: ' + w.text, acts: w.url ? [['📖 Подробнее', () => openUrl(w.url)]] : null }; } catch (e) { }
+    const u = 'https://www.google.com/search?q=' + encodeURIComponent(raw);
+    return { text: 'Точного ответа у меня нет 🤔 Могу поискать в Google.', acts: [['🔎 Найти в Google', () => openUrl(u)]] };
+  }
+  const u = 'https://www.google.com/search?q=' + encodeURIComponent(raw);
+  return { text: pick([`Хм, не понял команду 🤔 Скажи по-другому или открой «❓ Команды».`, 'Не совсем понял 😅 Попробуй иначе — например «погода», «таймер на 5 минут», «переведи привет на английский».']), acts: [['🔎 Найти в Google', () => openUrl(u)], ['❓ Команды', () => openModal('mHelp')]] };
+}
+
+// ======================= ОБРАБОТКА =======================
+let busy = false;
+async function run(text, fromVoice) {
+  text = (text || '').trim(); if (!text) return;
+  addMsg(text, 'me'); hideSug();
+  setState('think');
+  let r; try { r = await brain(text); } catch (e) { r = 'Что-то пошло не так: ' + e.message; }
+  if (typeof r === 'string') r = { text: r };
+  if (!r || !r.text) { setState('idle'); return; }
+  addMsg(r.text, 'j', r.acts);
+  setState('idle');
+  if (!r.noSpeak) speak(r.text.length > 400 ? r.text.slice(0, 400) : r.text);
+}
+
+// ======================= СЛУХ =======================
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recOn = false, wantAlways = false, push = false, awakeUntil = 0, paused = false;
+const WAKE = /(^|\s)(джарвис|джервис|жарвис|дарвис|джарвиз|чарвис|джаврис|jarvis|jervis|travis|джа рвис)(\s|,|$)/i;
+const earsOn = () => wantAlways || push;
+function pauseEars() { paused = true; if (rec && recOn) { try { rec.abort(); } catch (e) { } } if (W.on) W.mute = true; }
+function resumeEars() { paused = false; if (W.on) { W.mute = false; } if (wantAlways && cfg.engine === 'web') setTimeout(startWeb, 250); }
+
+function heard(text, final) {
+  const h = $('heard');
+  h.innerHTML = final ? '<b>' + esc(text) + '</b>' : esc(text) + ' …';
+  if (!final) return;
+  let t = text.trim();
+  if (wantAlways && cfg.wake && !push) {
+    const woke = WAKE.test(t);
+    if (!woke && Date.now() > awakeUntil) return;   // без слова «Джарвис» — не моё
+    t = t.replace(WAKE, ' ').trim();
+    if (!t) { awakeUntil = Date.now() + 8000; beepShort(); h.innerHTML = '<b>Да, ' + esc(sir()) + '?</b> Говори…'; setState('listen'); return; }
+  }
+  awakeUntil = 0; push = false; updMic();
+  run(t, true);
+}
+function beepShort() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 1200; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .15); o.start(); o.stop(a.currentTime + .15); } catch (e) { } }
+
+function startWeb() {
+  if (!SR) { addMsg('Этот браузер не умеет распознавать речь сам. Открой сайт в Chrome или Edge — или включи «Whisper» в ⚙ Настройках.', 'j'); push = false; wantAlways = false; updMic(); return; }
+  if (recOn || paused || speaking) return;
+  rec = new SR(); rec.lang = cfg.lang; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = wantAlways;
+  rec.onstart = () => { recOn = true; setState(push ? 'listen' : 'idle'); };
+  rec.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i]; let best = res[0].transcript;
+      // выбираем вариант со словом «Джарвис», если такой есть
+      if (wantAlways && cfg.wake) for (let k = 0; k < res.length; k++) if (WAKE.test(res[k].transcript)) { best = res[k].transcript; break; }
+      heard(best, res.isFinal);
+    }
+  };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { addMsg('🎙 Нет доступа к микрофону. Нажми на значок 🔒 слева от адреса сайта → Микрофон → Разрешить, и обнови страницу.', 'j'); wantAlways = false; $('always').checked = false; }
+    else if (e.error === 'network') addMsg('🌐 Распознавание речи в браузере требует интернет. Без сети включи «Whisper» в ⚙ Настройках.', 'j');
+    else if (e.error === 'audio-capture') addMsg('🎙 Микрофон не найден. Проверь, что он подключён.', 'j');
+  };
+  rec.onend = () => { recOn = false; if (push) { push = false; updMic(); } setState('idle'); if (wantAlways && !paused && !speaking) setTimeout(startWeb, 300); };
+  try { rec.start(); } catch (e) { }
+}
+function stopWeb() { try { rec && rec.stop(); } catch (e) { } }
+
+// ---------- Whisper (нейросеть в браузере) ----------
+const W = { on: false, asr: null, loading: false, ctx: null, stream: null, node: null, buf: [], talking: false, silence: 0, noise: 0.01, mute: false, busy: false, len: 0 };
+async function whisperLoad() {
+  if (W.asr || W.loading) return !!W.asr;
+  W.loading = true; $('eng').textContent = '⏳ Загружаю нейросеть Whisper… (первый раз долго, потом быстро)';
+  try {
+    const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+    const device = navigator.gpu ? 'webgpu' : 'wasm';
+    W.asr = await T.pipeline('automatic-speech-recognition', cfg.model, {
+      device, dtype: device === 'webgpu' ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8',
+      progress_callback: p => { if (p.status === 'progress' && p.total) $('eng').textContent = `⏳ Скачиваю Whisper: ${Math.round(p.loaded / p.total * 100)}% (${p.file || ''})`; }
+    });
+    $('eng').textContent = `🧠 Whisper готов (${device === 'webgpu' ? 'видеокарта' : 'процессор'}). Работает без интернета.`;
+    return true;
+  } catch (e) { $('eng').textContent = '😕 Whisper не загрузился: ' + (e.message || e) + '. Переключаю на распознавание браузера.'; cfg.engine = 'web'; saveCfg(); $('sEngine').value = 'web'; return false; }
+  finally { W.loading = false; }
+}
+async function whisperStart() {
+  if (!(await whisperLoad())) { startWeb(); return; }
+  if (W.on) return;
+  try {
+    W.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  } catch (e) { addMsg('🎙 Нет доступа к микрофону. Разреши его в настройках сайта (значок 🔒 у адреса).', 'j'); push = false; wantAlways = false; updMic(); return; }
+  W.ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+  const src = W.ctx.createMediaStreamSource(W.stream);
+  W.node = W.ctx.createScriptProcessor(4096, 1, 1);
+  W.on = true; W.buf = []; W.len = 0; W.talking = false; W.silence = 0;
+  const sr = W.ctx.sampleRate;
+  W.node.onaudioprocess = ev => {
+    if (!W.on || W.mute || W.busy) return;
+    const d = ev.inputBuffer.getChannelData(0); let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; const rms = Math.sqrt(s / d.length);
+    const k = 1.4 + (10 - cfg.sens) * 0.35;   // чувствительность
+    if (!W.talking) W.noise = W.noise * 0.95 + rms * 0.05;
+    const loud = rms > Math.max(0.006, W.noise * k);
+    if (loud) { if (!W.talking) { W.talking = true; W.buf = W.pre || []; W.len = W.buf.reduce((a, b) => a + b.length, 0); setState('listen'); } W.silence = 0; }
+    if (W.talking) { W.buf.push(new Float32Array(d)); W.len += d.length; if (!loud) W.silence += d.length / sr; if (W.silence > 0.9 || W.len / sr > 14) { const chunks = W.buf; W.buf = []; W.talking = false; W.silence = 0; if (W.len / sr > 0.45) whisperRun(chunks, sr); W.len = 0; } }
+    else { W.pre = (W.pre || []).concat([new Float32Array(d)]).slice(-3); }
+  };
+  src.connect(W.node); W.node.connect(W.ctx.destination);
+  setState(push ? 'listen' : 'idle');
+}
+async function whisperRun(chunks, sr) {
+  const n = chunks.reduce((a, b) => a + b.length, 0); let audio = new Float32Array(n), o = 0; for (const c of chunks) { audio.set(c, o); o += c.length; }
+  if (sr !== 16000) { const oc = new OfflineAudioContext(1, Math.ceil(n * 16000 / sr), 16000); const b = oc.createBuffer(1, n, sr); b.copyToChannel(audio, 0); const s = oc.createBufferSource(); s.buffer = b; s.connect(oc.destination); s.start(); audio = (await oc.startRendering()).getChannelData(0); }
+  W.busy = true; setState('think'); $('heard').textContent = '🧠 Распознаю…';
+  try {
+    const lang = { ru: 'russian', en: 'english', uk: 'ukrainian', kk: 'kazakh' }[cfg.lang.slice(0, 2)] || 'russian';
+    const out = await W.asr(audio, { language: lang, task: 'transcribe' });
+    const text = (out && out.text || '').trim();
+    if (text && !/^[\s.,!?…-]*$/.test(text) && !/субтитр|продолжение следует|редактор субтитров/i.test(text)) heard(text, true); else { $('heard').textContent = 'Не расслышал 🤔'; setState('idle'); }
+  } catch (e) { $('heard').textContent = 'Ошибка Whisper: ' + e.message; setState('idle'); }
+  finally { W.busy = false; if (push && !wantAlways) whisperStop(); }
+}
+function whisperStop() { W.on = false; try { W.node && W.node.disconnect(); } catch (e) { } try { W.stream && W.stream.getTracks().forEach(t => t.stop()); } catch (e) { } try { W.ctx && W.ctx.close(); } catch (e) { } W.node = W.stream = W.ctx = null; push = false; updMic(); setState('idle'); }
+
+// ---------- кнопки слуха ----------
+function listenOnce() {
+  if (speaking) { speechSynthesis.cancel(); }
+  push = true; updMic();
+  if (cfg.engine === 'whisper') whisperStart(); else { if (recOn) { try { rec.abort(); } catch (e) { } } setTimeout(startWeb, 120); }
+}
+function setAlways(on) {
+  wantAlways = on; LS.set('always', on); $('always').checked = on;
+  if (on) { if (cfg.engine === 'whisper') whisperStart(); else startWeb(); addMsg(cfg.wake ? 'Режим «всегда слушать» включён. Скажи «Джарвис» и команду 🎙' : 'Слушаю всё подряд 🎙', 'j'); }
+  else { if (cfg.engine === 'whisper') whisperStop(); else stopWeb(); }
+  updMic(); setState('idle');
+}
+function updMic() { const b = $('bMic'); b.classList.toggle('on', push); b.textContent = push ? '⏹ Слушаю… (нажми, чтобы остановить)' : '🎙 Говорить'; }
+$('bMic').onclick = () => { if (push) { push = false; if (cfg.engine === 'whisper') { if (!wantAlways) whisperStop(); } else stopWeb(); updMic(); } else listenOnce(); };
+$('bMic2').onclick = listenOnce; $('reactor').onclick = listenOnce;
+$('always').onchange = e => setAlways(e.target.checked);
+let spaceDown = false;
+addEventListener('keydown', e => { if (e.code === 'Space' && document.activeElement !== $('in') && !e.repeat && !document.querySelector('.modal.show')) { e.preventDefault(); spaceDown = true; listenOnce(); } if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); $('in').focus(); } });
+addEventListener('keyup', e => { if (e.code === 'Space' && spaceDown) { spaceDown = false; if (cfg.engine === 'web') setTimeout(stopWeb, 300); } });
+
+// ---------- уровень микрофона + визуализация ----------
+let an = null, anData = null;
+async function initMeter() { try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); const ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(st).connect(an); anData = new Uint8Array(an.frequencyBinCount); } catch (e) { } }
+const cv = $('viz'), cx = cv.getContext('2d');
+let kick = 0;   // толчок от каждого слова Джарвиса
+const ORB = { amp: 0.1, energy: 0.45, spin: 0, t: 0, last: 0, waves: [] };
+const PARTS = (() => { let sd = 7; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; const a = []; for (let i = 0; i < 140; i++) a.push({ a: r() * 6.283, r: 1.2 + r() * 0.85, sp: (0.25 + r() * 0.6) * (r() < 0.5 ? -1 : 1), tilt: (r() - 0.5) * 1.3, s: 0.6 + r() * 1.6, ph: r() * 6.283 }); return a; })();
+let accRGB = [95, 212, 255], accAt = 0;
+function hexRGB(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return isNaN(n) ? [95, 212, 255] : [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
+function orbState() { const b = document.body.classList; return b.contains('think') ? 'T' : b.contains('speak') ? 'S' : b.contains('listen') ? 'L' : 'I'; }
+function viz(now) {
+  requestAnimationFrame(viz);
+  if (document.hidden) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  const size = Math.round(Math.min(r.width, r.height) * dpr); if (!size) return;
+  if (cv.width !== size) { cv.width = size; cv.height = size; }
+  if (now - accAt > 1000) { accAt = now; accRGB = hexRGB(getComputedStyle(document.body).getPropertyValue('--c').trim() || '#5fd4ff'); }
+  const dt = ORB.last ? Math.min(0.05, (now - ORB.last) / 1000) : 0.016; ORB.last = now; ORB.t += dt; const t = ORB.t;
+  // громкость: настоящий микрофон или голос Джарвиса
+  let lv = 0; if (an && earsOn()) { an.getByteFrequencyData(anData); for (let i = 0; i < anData.length; i++) lv += anData[i]; lv /= anData.length * 255; }
+  const st = orbState();
+  kick *= Math.pow(0.02, dt);
+  let target;
+  if (st === 'S') target = 0.3 + 0.45 * Math.abs(Math.sin(t * 9.3) * Math.sin(t * 2.7 + 1.3)) + kick * 0.4;
+  else if (st === 'L') target = 0.18 + Math.min(1, lv * 3.2);
+  else if (st === 'T') target = 0.3 + 0.1 * Math.sin(t * 6);
+  else target = 0.08 + 0.05 * Math.sin(t * 1.6) + Math.min(0.5, lv * 2);
+  ORB.amp += (target - ORB.amp) * Math.min(1, dt * (target > ORB.amp ? 18 : 7));
+  ORB.energy += ((st === 'I' ? 0.5 : 1) - ORB.energy) * Math.min(1, dt * 4);
+  ORB.spin += dt * (st === 'T' ? 2.2 : st === 'I' ? 0.25 : 0.7);
+  $('lvl').style.width = Math.min(100, (st === 'S' ? ORB.amp * 0.6 : lv * 3) * 100) + '%';
+  const amp = ORB.amp, e = ORB.energy, spin = ORB.spin, ACC = accRGB, W = size, c = cx;
+  c.clearRect(0, 0, W, W);
+  const X = W / 2, Y = W / 2, R = W * 0.205 * (1 + amp * 0.08);
+  // свечение
+  let g = c.createRadialGradient(X, Y, R * 0.5, X, Y, W * 0.5); g.addColorStop(0, rgba(ACC, .5 * e)); g.addColorStop(.4, rgba(ACC, .16 * e)); g.addColorStop(1, rgba(ACC, 0));
+  c.fillStyle = g; c.beginPath(); c.arc(X, Y, W * 0.5, 0, 7); c.fill();
+  // искры от голоса
+  if (st !== 'I' || amp > 0.25) { c.lineCap = 'round'; c.lineWidth = W * 0.004; const rate = 0.55 + amp * 0.9;
+    for (let i = 0; i < 32; i++) { const ph = (i * 0.618) % 1, x0 = t * rate + ph, life = x0 - Math.floor(x0), a = i * 2.39996 + Math.floor(x0) * 1.7, rr = R * (1.02 + life * (0.9 + amp * 0.6));
+      const ca = Math.cos(a), sa = Math.sin(a), x = X + ca * rr, y = Y + sa * rr, tl = R * 0.12 * (1 - life);
+      c.strokeStyle = rgba([220, 250, 255], (1 - life) * (0.35 + amp * 0.65) * e); c.beginPath(); c.moveTo(x, y); c.lineTo(x - ca * tl, y - sa * tl); c.stroke(); } }
+  // HUD-шкала
+  c.save(); c.translate(X, Y); c.rotate(spin * 0.5); c.strokeStyle = rgba(ACC, .45 * e); c.lineWidth = W * 0.005; const rr = W * 0.47;
+  c.beginPath(); for (let i = 0; i < 72; i++) { const a = i * 6.283 / 72, l = i % 6 === 0 ? W * 0.025 : W * 0.01; c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); c.lineTo(Math.cos(a) * (rr - l), Math.sin(a) * (rr - l)); } c.stroke(); c.restore();
+  // дуги
+  c.lineCap = 'round'; c.strokeStyle = rgba(ACC, .85 * e); c.lineWidth = W * 0.011;
+  for (const s0 of [0, Math.PI]) { c.beginPath(); c.arc(X, Y, W * 0.41, spin * 1.3 + s0, spin * 1.3 + s0 + 1.1); c.stroke(); }
+  c.strokeStyle = rgba(ACC, .5 * e); c.lineWidth = W * 0.005;
+  c.beginPath(); c.arc(X, Y, W * 0.375, -spin + 0.5, -spin + 2.6); c.stroke(); c.beginPath(); c.arc(X, Y, W * 0.375, -spin + 3.6, -spin + 4.4); c.stroke();
+  // частицы
+  const front = [], sp = st === 'T' ? 2 : 1;
+  const dot = (p) => { const depth = 0.55 + 0.45 * (p.z / (R * 2.2)), s = W * 0.0032 * p.s * (0.7 + depth * 0.6), a = (0.25 + 0.75 * depth) * p.tw * e;
+    c.fillStyle = rgba(ACC, a * .35); c.beginPath(); c.arc(p.x, p.y, s * 2.4, 0, 7); c.fill(); c.fillStyle = rgba([235, 252, 255], a); c.beginPath(); c.arc(p.x, p.y, s, 0, 7); c.fill(); };
+  for (const p of PARTS) { const a = p.a + t * p.sp * (1 + amp * 1.5) * sp, rad = R * (p.r + amp * 0.175 * Math.sin(t * 3 + p.ph) + amp * 0.25);
+    const x = Math.cos(a) * rad, z = Math.sin(a) * rad; const it = { x: X + x, y: Y + z * Math.sin(p.tilt) * 0.9 + Math.sin(t + p.ph) * R * 0.05, z: z * Math.cos(p.tilt), s: p.s, tw: 0.55 + 0.45 * Math.sin(t * 4 + p.ph) };
+    if (it.z < 0) dot(it); else front.push(it); }
+  // шар
+  c.beginPath(); for (let i = 0; i <= 96; i++) { const th = i * 6.283 / 96, wob = Math.sin(3 * th + t * 2.3) + .6 * Math.sin(5 * th - t * 3.1) + .4 * Math.sin(7 * th + t * 4.6), r2 = R * (1 + amp * 0.04 * wob); const x = X + Math.cos(th) * r2, y = Y + Math.sin(th) * r2; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath();
+  g = c.createRadialGradient(X - R * .3, Y - R * .35, R * .05, X, Y, R * 1.05); g.addColorStop(0, rgba(mix(ACC, [255, 255, 255], .5), 1)); g.addColorStop(.35, rgba(mix(ACC, [0, 40, 90], .25), 1)); g.addColorStop(.8, rgba(mix(ACC, [0, 10, 30], .75), 1)); g.addColorStop(1, rgba(mix(ACC, [0, 4, 12], .85), 1));
+  c.fillStyle = g; c.fill(); c.save(); c.clip();
+  const cr = R * (0.38 + amp * 0.22); g = c.createRadialGradient(X, Y, 0, X, Y, cr * 1.9); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, rgba(mix(ACC, [255, 255, 255], .4), .95)); g.addColorStop(.6, rgba(ACC, .45)); g.addColorStop(1, rgba(ACC, 0));
+  c.fillStyle = g; c.beginPath(); c.arc(X, Y, cr * 1.9, 0, 7); c.fill();
+  c.lineWidth = W * 0.007; c.strokeStyle = rgba([220, 250, 255], .55 * e);
+  for (let k = 0; k < 3; k++) { c.beginPath(); for (let i = 0; i <= 40; i++) { const u = i / 40, a = spin * 2.2 + k * 2.094 + u * 2.4, r2 = R * (0.18 + u * 0.62); const x = X + Math.cos(a) * r2, y = Y + Math.sin(a) * r2 * 0.92; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+  const tilt = 0.42, rot = spin * 0.9, ct = Math.cos(tilt), stl = Math.sin(tilt), gr = R * 0.985, line = mix(ACC, [255, 255, 255], .3);
+  const pf = new Path2D(), pb = new Path2D();
+  const proj = (lat, lon) => { const x0 = Math.cos(lat) * Math.sin(lon + rot), y0 = Math.sin(lat), z0 = Math.cos(lat) * Math.cos(lon + rot); return [X + x0 * gr, Y - (y0 * ct - z0 * stl) * gr, y0 * stl + z0 * ct]; };
+  const poly = (fn, n) => { let pv = null; for (let i = 0; i <= n; i++) { const q = fn(i / n); if (pv) { const P = pv[2] + q[2] > 0 ? pf : pb; P.moveTo(pv[0], pv[1]); P.lineTo(q[0], q[1]); } pv = q; } };
+  for (let L = -2; L <= 2; L++) poly(u => proj(L * 0.5, u * 6.283), 48);
+  for (let M = 0; M < 8; M++) poly(u => proj(-1.5708 + u * 3.1416, M * 0.785), 36);
+  c.lineWidth = W * 0.004; c.strokeStyle = rgba(line, .12 * e); c.stroke(pb); c.strokeStyle = rgba(line, .55 * e); c.stroke(pf);
+  g = c.createRadialGradient(X - R * .35, Y - R * .45, 0, X - R * .35, Y - R * .45, R * .55); g.addColorStop(0, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(X - R, Y - R, 2 * R, 2 * R);
+  c.restore();
+  c.strokeStyle = rgba(mix(ACC, [255, 255, 255], .4), .75 * e); c.lineWidth = W * 0.006; c.beginPath(); c.arc(X, Y, R, 0, 7); c.stroke();
+  for (const p of front) dot(p);
+}
+requestAnimationFrame(viz);
+
+// ======================= ИНТЕРФЕЙС =======================
+const QUICK = ['🌦 Погода', '⏲ Таймер на 5 минут', '💱 100 долларов в рубли', '🌍 Переведи привет как дела на английский', '😂 Шутка', '🧩 Загадка', '🎮 Угадай число', '📚 Что такое чёрная дыра', '🕐 Время в Токио', '🧮 25 умножить на 48', '📝 Мои задачи', '🔎 Найди рецепт блинов'];
+$('quick').innerHTML = QUICK.map(q => `<button>${esc(q)}</button>`).join('');
+$('quick').onclick = e => { if (e.target.tagName === 'BUTTON') run(e.target.textContent.replace(/^\S+\s/, '')); };
+
+const HELP = [['💬 Поболтать', ['привет', 'как дела', 'мне скучно', 'давай поговорим', 'кто ты', 'меня зовут Алекс']],
+  ['🌦 Погода', ['какая погода', 'погода в Москве', 'погода завтра', 'нужен ли зонт']],
+  ['💱 Деньги', ['100 долларов в рубли', 'курс евро', '50 евро в тенге', '1 миллиард долларов в рубли']],
+  ['🌍 Перевод (66 языков)', ['переведи привет как дела на английский', 'как будет спасибо на японском', 'как по-испански кошка', 'какие языки ты знаешь']],
+  ['⏲ Время и дела', ['который час', 'время в Нью-Йорке', 'таймер на 10 минут', 'напомни через 5 минут попить воды', 'будильник на 7:30', 'секундомер', 'фокус', 'сколько дней до нового года']],
+  ['📝 Заметки и задачи', ['запиши заметку купить хлеб', 'мои заметки', 'добавь задачу сделать уроки', 'мои задачи', 'выполнил задачу 1', 'запомни что я люблю пиццу', 'что ты помнишь']],
+  ['🧮 Считать', ['25 умножить на 48', 'корень из 144', '15 процентов от 240', '2 в степени 10', '5 км в мили', '100 градусов фаренгейта в цельсия', '70 кг в фунты']],
+  ['📚 Знания', ['что такое фотосинтез', 'кто такой Илон Маск', 'расскажи про Марс', 'интересный факт']],
+  ['🌐 Интернет', ['открой ютуб', 'найди на ютубе майнкрафт', 'найди рецепт пиццы', 'открой мою игру']],
+  ['🎮 Весело', ['шутка', 'загадка', 'угадай число', 'камень ножницы бумага', 'подбрось монетку', 'случайное число до 100', 'выбери пицца или бургер', 'скороговорка', 'придумай пароль']],
+  ['⚙ Управление', ['сделай красный цвет', 'говори быстрее', 'полный экран', 'очисти чат', 'стоп', 'сколько заряда']]];
+$('helpList').innerHTML = HELP.map(([h, ex]) => `<h3>${h}</h3><ul>${ex.map(x => `<li><code>${esc(x)}</code></li>`).join('')}</ul>`).join('');
+$('helpList').onclick = e => { if (e.target.tagName === 'CODE') { closeModals(); run(e.target.textContent); } };
+const ALLCMD = HELP.flatMap(x => x[1]);
+
+// подсказки при вводе
+let sugI = -1, sugItems = [];
+function showSug() {
+  const q = norm($('in').value); const box = $('sug');
+  if (!q) { hideSug(); return; }
+  sugItems = ALLCMD.filter(c => norm(c).startsWith(q)).concat(ALLCMD.filter(c => !norm(c).startsWith(q) && q.split(' ').every(w => norm(c).includes(w.length > 5 ? w.slice(0, -1) : w)))).slice(0, 6);
+  if (!sugItems.length || (sugItems.length === 1 && norm(sugItems[0]) === q)) { hideSug(); return; }
+  sugI = -1; box.innerHTML = sugItems.map((c, i) => `<div data-i="${i}">💡 ${esc(c)}</div>`).join(''); box.style.display = 'block';
+}
+function hideSug() { $('sug').style.display = 'none'; sugItems = []; sugI = -1; }
+$('in').addEventListener('input', showSug);
+$('in').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!sugItems.length) return; e.preventDefault(); sugI = (sugI + (e.key === 'ArrowDown' ? 1 : -1) + sugItems.length) % sugItems.length; [...$('sug').children].forEach((d, i) => d.classList.toggle('on', i === sugI)); return; }
+  if (e.key === 'Tab' && sugItems.length) { e.preventDefault(); $('in').value = sugItems[Math.max(0, sugI)]; hideSug(); return; }
+  if (e.key === 'Enter') { e.preventDefault(); const v = sugI >= 0 ? sugItems[sugI] : $('in').value; $('in').value = ''; run(v); }
+  if (e.key === 'Escape') hideSug();
+});
+$('sug').onclick = e => { const d = e.target.closest('div[data-i]'); if (d) { $('in').value = ''; run(sugItems[+d.dataset.i]); } };
+$('bSend').onclick = () => { const v = $('in').value; $('in').value = ''; run(v); };
+
+// окна
+function openModal(id) { closeModals(); $(id).classList.add('show'); if (id === 'mTools') drawTools(); }
+function closeModals() { document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show')); }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) closeModals(); }));
+addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+$('bHelp').onclick = () => openModal('mHelp'); $('bSet').onclick = () => openModal('mSet'); $('bTools').onclick = () => openModal('mTools');
+
+function drawTools() {
+  $('tList').innerHTML = todos.map((x, i) => `<div><input type="checkbox" data-td="${i}" ${x.done ? 'checked' : ''}><span style="${x.done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(x.t)}</span><button data-tx="${i}">🗑</button></div>`).join('') || '<div><span style="opacity:.6">Пусто</span></div>';
+  $('nList').innerHTML = notes.map((n, i) => `<div><span>${esc(n)}</span><button data-nx="${i}">🗑</button></div>`).join('') || '<div><span style="opacity:.6">Пусто</span></div>';
+  $('rList').innerHTML = alarms.map(a => `<div><span>${a.kind === 'timer' ? '⏲' : a.kind === 'alarm' ? '⏰' : '🔔'} ${esc(a.text || '')} — ${new Date(a.at).toLocaleString('ru-RU')}</span><button data-ax="${a.id}">🗑</button></div>`).join('') || '<div><span style="opacity:.6">Пусто</span></div>';
+  $('memList').innerHTML = mem.map((n, i) => `<div><span>${esc(n)}</span><button data-mx="${i}">🗑</button></div>`).join('') || '<div><span style="opacity:.6">Пусто</span></div>';
+}
+$('mTools').addEventListener('click', e => { const d = e.target.dataset; if (d.tx) todos.splice(+d.tx, 1); else if (d.nx) notes.splice(+d.nx, 1); else if (d.mx) mem.splice(+d.mx, 1); else if (d.ax) { alarms = alarms.filter(a => String(a.id) !== d.ax); saveAlarms(); } else return; saveAll(); drawTools(); });
+$('mTools').addEventListener('change', e => { if (e.target.dataset.td) { todos[+e.target.dataset.td].done = e.target.checked; saveAll(); drawTools(); } });
+$('tAdd').onclick = () => { const v = $('tNew').value.trim(); if (!v) return; todos.push({ t: v, done: false }); $('tNew').value = ''; saveAll(); drawTools(); };
+$('tNew').addEventListener('keydown', e => { if (e.key === 'Enter') $('tAdd').onclick(); });
+
+// настройки
+function setTheme(t) { document.body.className = document.body.className.replace(/\bt-\w+/g, '').trim(); if (t) document.body.classList.add(t); cfg.theme = t; saveCfg(); }
+function engNote() {
+  $('sEngNote').textContent = cfg.engine === 'web'
+    ? (SR ? '✅ Твой браузер умеет. Распознаёт серверами Google (Chrome) или Microsoft (Edge) — это самый точный вариант. Нужен интернет.' : '⚠ Этот браузер не умеет распознавать речь. Открой в Chrome/Edge или выбери Whisper.')
+    : '🧠 Whisper от OpenAI работает прямо в браузере. Первый раз скачает модель, потом слушает даже без интернета. На компьютере с видеокартой — быстро.';
+  $('eng').textContent = cfg.engine === 'web' ? (SR ? '👂 Слух: браузер (Google/Microsoft)' : '⚠ Слух: браузер не поддерживает — включи Whisper в ⚙') : (W.asr ? '🧠 Слух: Whisper готов' : '🧠 Слух: Whisper (загрузится при первом «Говорить»)');
+}
+function initSettings() {
+  $('sEngine').value = cfg.engine; $('sModel').value = cfg.model; $('sLang').value = cfg.lang; $('sSens').value = cfg.sens; $('sSensV').textContent = cfg.sens;
+  $('sWake').checked = cfg.wake; $('sRate').value = cfg.rate; $('sRateV').textContent = cfg.rate; $('sMute').checked = cfg.mute; $('sName').value = cfg.name;
+  $('sEngine').onchange = e => { const was = wantAlways; if (was) setAlways(false); cfg.engine = e.target.value; saveCfg(); engNote(); if (cfg.engine === 'whisper') whisperLoad(); if (was) setAlways(true); };
+  $('sModel').onchange = e => { cfg.model = e.target.value; saveCfg(); W.asr = null; engNote(); };
+  $('sLang').onchange = e => { cfg.lang = e.target.value; saveCfg(); };
+  $('sSens').oninput = e => { cfg.sens = +e.target.value; $('sSensV').textContent = cfg.sens; saveCfg(); };
+  $('sWake').onchange = e => { cfg.wake = e.target.checked; saveCfg(); };
+  $('sVoice').onchange = e => { cfg.voice = e.target.value; saveCfg(); };
+  $('sRate').oninput = e => { cfg.rate = +e.target.value; $('sRateV').textContent = cfg.rate; saveCfg(); };
+  $('sMute').onchange = e => { cfg.mute = e.target.checked; saveCfg(); };
+  $('sName').onchange = e => { cfg.name = e.target.value.trim(); saveCfg(); };
+  $('sTest').onclick = () => speak(`Здравствуйте, ${sir()}. Все системы работают нормально.`);
+  $('themes').onclick = e => { if (e.target.dataset.t !== undefined) setTheme(e.target.dataset.t); };
+  $('sClear').onclick = () => { log.innerHTML = ''; LS.set('hist', []); closeModals(); };
+  $('sForget').onclick = () => { if (!confirm('Удалить заметки, задачи, память и имя?')) return; mem = []; notes = []; todos = []; saveAll(); cfg.name = ''; saveCfg(); $('sName').value = ''; alert('Готово.'); };
+  setTheme(cfg.theme); engNote();
+}
+initSettings();
+
+// старт
+(function start() {
+  const hist = LS.get('hist', []);
+  if (hist.length) { for (const [w, t] of hist.slice(-20)) { const d = document.createElement('div'); d.className = 'm ' + (w === 'me' ? 'me' : 'j'); d.innerHTML = (w === 'me' ? '' : '<div class="who">J.A.R.V.I.S.</div>') + linkify(esc(t)); log.appendChild(d); } log.scrollTop = log.scrollHeight; }
+  const h = new Date().getHours(); const hi = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  addMsg(`${hi}, ${sir()}. J.A.R.V.I.S. онлайн 🤖\nНажми на шар (или держи Пробел) и говори. Или включи «Всегда слушать» и скажи «Джарвис, …».\nЧто я умею — кнопка «❓ Команды».`, 'j');
+  refreshRates();
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { const once = () => { initMeter(); removeEventListener('pointerdown', once); }; addEventListener('pointerdown', once); }
+  if (LS.get('always', false) && cfg.engine === 'web' && SR) { wantAlways = true; $('always').checked = true; setTimeout(startWeb, 600); }
+  drawLive(); setState('idle');
+})();
+window.__jw = { brain, calcExpr, money, parseTr, units, wordsToNum, talk, parseDur, parseClock, findCur, amountOf };
+</script>
+</body></html>
