@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050912">
 <title>J.A.R.V.I.S. — для компьютера</title>
+<link rel="manifest" href="jarvis.webmanifest">
+<link rel="icon" type="image/png" href="jarvis-192.png">
+<link rel="apple-touch-icon" href="jarvis-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Джарвис">
 <style>
   :root{--c:#5fd4ff;--c2:#2b7bff;--glow:rgba(95,212,255,.55);--bg:#050912;--panel:rgba(12,22,40,.72);--line:rgba(95,212,255,.22);--txt:#e8f4ff;--dim:#8aa4c2}
   body.t-red{--c:#ff6a5f;--c2:#ff2b3a;--glow:rgba(255,106,95,.55);--line:rgba(255,106,95,.25)}
@@ -100,7 +105,49 @@
   .list div span{flex:1}
   .list div button{border:0;background:none;font-size:16px}
 
+
+  /* ---- установка ---- */
+  .hb.inst{background:linear-gradient(90deg,var(--c),var(--c2));color:#021018;border:0;box-shadow:0 0 18px var(--glow);animation:instGlow 2.4s ease-in-out infinite}
+  @keyframes instGlow{50%{box-shadow:0 0 30px var(--glow)}}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+  .steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;margin:8px 0;line-height:1.45}
+  .steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--c);color:#021018;font-weight:900;display:grid;place-items:center;font-size:13px}
+  .kbd{display:inline-block;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:700}
+
+  /* ---- HUD вокруг шара ---- */
+  .hud{position:absolute;font:600 11px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:1.5px;color:var(--c);opacity:.85;pointer-events:none;text-transform:uppercase;z-index:1}
+  .hud b{color:var(--txt);font-weight:700}
+  .hud.tl{left:22px;top:16px}.hud.tr{right:22px;top:16px;text-align:right}.hud.bl{left:22px;bottom:14px}.hud.br{right:22px;bottom:14px;text-align:right}
+  .hud .clock{font-size:30px;letter-spacing:3px;color:var(--txt);text-shadow:0 0 14px var(--glow);font-weight:800}
+  .hud .bar{display:inline-block;width:70px;height:5px;border-radius:3px;background:rgba(255,255,255,.1);vertical-align:middle;margin-left:6px;overflow:hidden}
+  .hud .bar i{display:block;height:100%;background:var(--c);width:0;transition:width .3s}
+  .eq{display:flex;gap:3px;align-items:flex-end;height:22px;margin-top:4px}
+  .eq i{width:4px;background:var(--c);border-radius:2px;opacity:.85;height:2px;transition:height .08s}
+  .core .cn{position:absolute;width:22px;height:22px;border:2px solid var(--c);opacity:.7;pointer-events:none}
+  .cn.a{left:8px;top:8px;border-right:0;border-bottom:0;border-top-left-radius:10px}.cn.b{right:8px;top:8px;border-left:0;border-bottom:0;border-top-right-radius:10px}
+  .cn.c{left:8px;bottom:8px;border-right:0;border-top:0;border-bottom-left-radius:10px}.cn.d{right:8px;bottom:8px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+  .core::after{content:"";position:absolute;left:0;right:0;height:90px;top:-90px;background:linear-gradient(transparent,rgba(95,212,255,.06),transparent);animation:scan 7s linear infinite;pointer-events:none}
+  @keyframes scan{to{top:100%}}
+
+  /* ---- заставка запуска ---- */
+  #boot{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at center,#07172a,#02050a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .7s,visibility .7s;cursor:pointer}
+  #boot.done{opacity:0;visibility:hidden}
+  #boot .bo{position:relative;width:180px;height:180px}
+  #boot .bo i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--c);opacity:.0;animation:bootRing 1.6s ease-out forwards}
+  #boot .bo i:nth-child(1){border-color:var(--c) transparent;animation-delay:.1s}
+  #boot .bo i:nth-child(2){inset:16%;border-style:dashed;animation-delay:.35s}
+  #boot .bo i:nth-child(3){inset:32%;border-color:transparent var(--c);animation-delay:.6s}
+  #boot .bo b{position:absolute;inset:40%;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 45%,transparent 72%);box-shadow:0 0 60px 16px var(--glow);transform:scale(0);animation:bootCore .9s .9s cubic-bezier(.2,1.6,.4,1) forwards}
+  @keyframes bootRing{0%{opacity:0;transform:scale(.4) rotate(-120deg)}60%{opacity:.9}100%{opacity:.75;transform:scale(1) rotate(0)}}
+  @keyframes bootCore{to{transform:scale(1)}}
+  #boot h2{margin:0;font-size:34px;letter-spacing:14px;font-weight:900;color:var(--c);text-shadow:0 0 22px var(--glow);opacity:0;animation:fadeUp .6s 1.1s forwards}
+  #boot pre{margin:0;min-height:120px;width:min(420px,86vw);font:13px/1.7 ui-monospace,Consolas,monospace;color:#8fd8ff;white-space:pre-wrap}
+  #boot .pb{width:min(420px,86vw);height:4px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+  #boot .pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c2),var(--c));box-shadow:0 0 12px var(--glow);transition:width .25s}
+  #boot small{color:var(--dim);font-size:12px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   @media(max-width:820px){
+    .hud.tr,.hud.bl,.hud.br{display:none}.hud.tl{left:16px;top:12px}.hud .clock{font-size:20px}
     body{overflow:auto}
     .app{height:auto;min-height:100%;padding:10px;gap:10px}
     .row2{display:flex;flex-direction:column}
@@ -114,11 +161,13 @@
 </style>
 </head>
 <body>
+<div id="boot"><div class="bo"><i></i><i></i><i></i><b></b></div><h2>J.A.R.V.I.S.</h2><pre id="bootLog"></pre><div class="pb"><i id="bootPb"></i></div><small>Нажми, чтобы пропустить</small></div>
 <div id="grid"></div>
 <div class="app">
   <header>
     <h1>J.A.R.V.I.S.</h1><span class="st" id="st">Система готова</span>
     <span class="sp"></span>
+    <button class="hb inst" id="bInstall" title="Установить Джарвиса на компьютер" hidden>⬇<span class="tx"> Установить</span></button>
     <button class="hb" id="bTools" title="Заметки, задачи, таймеры">🗂<span class="tx"> Мои дела</span></button>
     <button class="hb" id="bHelp" title="Что я умею">❓<span class="tx"> Команды</span></button>
     <button class="hb" id="bSet" title="Настройки">⚙</button>
@@ -126,6 +175,11 @@
   </header>
 
   <section class="core">
+    <i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>
+    <div class="hud tl"><div class="clock" id="hClock">--:--</div><div id="hDate"></div></div>
+    <div class="hud tr"><div>СЕТЬ: <b id="hNet">—</b></div><div>ЗАРЯД: <b id="hBat">—</b></div><div>ЗАДАЧ: <b id="hTodo">0</b> · ТАЙМЕРОВ: <b id="hAl">0</b></div></div>
+    <div class="hud bl"><div>АУДИО <span class="bar"><i id="hMic"></i></span></div><div class="eq" id="hEq"></div></div>
+    <div class="hud br"><div>ЯДРО <b>v2.0</b></div><div>ЯЗЫКОВ <b>66</b> · ВАЛЮТ <b>81</b></div><div id="hUp">РАБОТАЮ 0:00</div></div>
     <div class="stage" id="reactor" title="Нажми, чтобы говорить"><canvas id="viz"></canvas></div>
     <div class="lbl" id="lbl">ОЖИДАНИЕ</div>
     <div class="heard" id="heard">Нажми на шар или скажи <b>«Джарвис»</b></div>
@@ -189,6 +243,17 @@
   <input type="text" id="sName" placeholder="например: Дима, или оставь пустым — буду говорить «сэр»">
   <div class="row"><button id="sClear">🧹 Очистить чат</button><button id="sForget">🗑 Забыть всё обо мне</button></div>
   <div class="note">Всё хранится только в этом браузере. Ключей и паролей Джарвис не просит.</div>
+</div></div>
+
+<div class="modal" id="mInst"><div class="box">
+  <button class="x" data-close>✕</button>
+  <h2>⬇ Установить Джарвиса</h2>
+  <div class="note">После установки на рабочем столе появится иконка J.A.R.V.I.S. Он откроется в своём окне, как обычная программа, и будет обновляться сам.</div>
+  <h3>💻 Chrome или Edge на компьютере</h3>
+  <ol class="steps"><li><span>Справа в адресной строке нажми значок установки <span class="kbd">⊕</span> (или <span class="kbd">⋮</span> → «Сохранить и поделиться» → «Установить страницу как приложение»).</span></li><li><span>Нажми <b>«Установить»</b>.</span></li><li><span>Готово — ищи J.A.R.V.I.S. на рабочем столе и в меню «Пуск».</span></li></ol>
+  <h3>📱 Телефон</h3>
+  <ol class="steps"><li><span>Android, Chrome: <span class="kbd">⋮</span> → <b>«Добавить на главный экран»</b> → «Установить».</span></li><li><span>iPhone, Safari: кнопка «Поделиться» <span class="kbd">⬆</span> → <b>«На экран Домой»</b>.</span></li></ol>
+  <div class="note">Firefox пока не умеет устанавливать такие программы — открой страницу в Chrome или Edge.</div>
 </div></div>
 
 <div class="modal" id="mHelp"><div class="box help">
@@ -717,7 +782,7 @@ function heard(text, final) {
   awakeUntil = 0; push = false; updMic();
   run(t, true);
 }
-function beepShort() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 1200; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .15); o.start(); o.stop(a.currentTime + .15); } catch (e) { } }
+function beepShort() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), t = a.currentTime; [[660, 0], [990, 0.07], [1320, 0.14]].forEach(([f, d]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t + d); o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.11, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.16); o.start(t + d); o.stop(t + d + 0.18); }); } catch (e) { } }
 
 function startWeb() {
   if (!SR) { addMsg('Этот браузер не умеет распознавать речь сам. Открой сайт в Chrome или Edge — или включи «Whisper» в ⚙ Настройках.', 'j'); push = false; wantAlways = false; updMic(); return; }
@@ -821,6 +886,7 @@ addEventListener('keyup', e => { if (e.code === 'Space' && spaceDown) { spaceDow
 let an = null, anData = null;
 async function initMeter() { try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); const ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(st).connect(an); anData = new Uint8Array(an.frequencyBinCount); } catch (e) { } }
 const cv = $('viz'), cx = cv.getContext('2d');
+const EQ = []; for (let i = 0; i < 16; i++) { const b = document.createElement('i'); $('hEq').appendChild(b); EQ.push(b); }
 let kick = 0;   // толчок от каждого слова Джарвиса
 const ORB = { amp: 0.1, energy: 0.45, spin: 0, t: 0, last: 0, waves: [] };
 const PARTS = (() => { let sd = 7; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; const a = []; for (let i = 0; i < 140; i++) a.push({ a: r() * 6.283, r: 1.2 + r() * 0.85, sp: (0.25 + r() * 0.6) * (r() < 0.5 ? -1 : 1), tilt: (r() - 0.5) * 1.3, s: 0.6 + r() * 1.6, ph: r() * 6.283 }); return a; })();
@@ -850,6 +916,8 @@ function viz(now) {
   ORB.energy += ((st === 'I' ? 0.5 : 1) - ORB.energy) * Math.min(1, dt * 4);
   ORB.spin += dt * (st === 'T' ? 2.2 : st === 'I' ? 0.25 : 0.7);
   $('lvl').style.width = Math.min(100, (st === 'S' ? ORB.amp * 0.6 : lv * 3) * 100) + '%';
+  $('hMic').style.width = Math.min(100, (st === 'S' ? ORB.amp * 0.6 : lv * 3) * 100) + '%';
+  if (EQ.length) for (let i = 0; i < EQ.length; i++) { let v; if (an && earsOn() && anData) v = anData[2 + i * 3] / 255; else if (st === 'S') v = ORB.amp * (0.4 + 0.6 * Math.abs(Math.sin(t * 7 + i * 1.3))); else v = 0.05 + 0.04 * Math.sin(t * 2 + i); EQ[i].style.height = Math.max(2, Math.min(22, v * 24)) + 'px'; }
   const amp = ORB.amp, e = ORB.energy, spin = ORB.spin, ACC = accRGB, W = size, c = cx;
   c.clearRect(0, 0, W, W);
   const X = W / 2, Y = W / 2, R = W * 0.205 * (1 + amp * 0.08);
@@ -994,6 +1062,60 @@ initSettings();
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { const once = () => { initMeter(); removeEventListener('pointerdown', once); }; addEventListener('pointerdown', once); }
   if (LS.get('always', false) && cfg.engine === 'web' && SR) { wantAlways = true; $('always').checked = true; setTimeout(startWeb, 600); }
   drawLive(); setState('idle');
+})();
+
+// ======================= УСТАНОВКА КАК ПРОГРАММА =======================
+const standalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
+let instEvt = null;
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('jarvis-sw.js', { scope: './jarvis-web.html' }).catch(() => { });
+if (!standalone()) $('bInstall').hidden = false;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; $('bInstall').hidden = false; });
+addEventListener('appinstalled', () => { instEvt = null; $('bInstall').hidden = true; addMsg('✅ J.A.R.V.I.S. установлен! Ищи иконку на рабочем столе и в меню «Пуск».', 'j'); });
+$('bInstall').onclick = async () => {
+  if (instEvt) { instEvt.prompt(); const r = await instEvt.userChoice.catch(() => null); if (r && r.outcome === 'accepted') $('bInstall').hidden = true; instEvt = null; }
+  else openModal('mInst');
+};
+
+// ======================= HUD =======================
+const T0 = Date.now();
+let batTxt = '—';
+if (navigator.getBattery) navigator.getBattery().then(b => { const u = () => { batTxt = Math.round(b.level * 100) + '%' + (b.charging ? ' ⚡' : ''); }; u(); b.onlevelchange = u; b.onchargingchange = u; }).catch(() => { });
+function hud() {
+  const d = new Date();
+  $('hClock').textContent = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  $('hDate').textContent = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('hNet').textContent = navigator.onLine ? 'ОНЛАЙН' : 'НЕТ СЕТИ'; $('hNet').style.color = navigator.onLine ? '' : '#ff7a7a';
+  $('hBat').textContent = batTxt;
+  $('hTodo').textContent = todos.filter(x => !x.done).length;
+  $('hAl').textContent = alarms.length;
+  const up = Math.floor((Date.now() - T0) / 1000); $('hUp').textContent = 'РАБОТАЮ ' + Math.floor(up / 60) + ':' + String(up % 60).padStart(2, '0');
+}
+hud(); setInterval(hud, 1000);
+
+// ======================= ЗАСТАВКА ЗАПУСКА =======================
+(function boot() {
+  const el = $('boot'), out = $('bootLog'), pb = $('bootPb');
+  const fast = sessionStorage.getItem('jw_booted') || matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]noboot/.test(location.search);
+  const finish = () => { if (el.classList.contains('done')) return; el.classList.add('done'); sessionStorage.setItem('jw_booted', '1'); setTimeout(() => el.remove(), 800); };
+  if (fast) { el.remove(); return; }
+  el.onclick = finish;
+  const lines = ['Инициализация ядра…', 'Голосовой модуль ' + (SR ? '— распознавание речи готово' : '— только текст (нужен Chrome/Edge)'), 'Синтез речи — ' + ('speechSynthesis' in window ? 'готов' : 'нет'), 'Сеть — ' + (navigator.onLine ? 'онлайн' : 'офлайн'), 'Переводчик — 66 языков', 'Конвертер — 81 валюта', 'Все системы в норме. Добро пожаловать, ' + sir() + '.'];
+  let i = 0, txt = '';
+  const step = () => {
+    if (el.classList.contains('done')) return;
+    if (i >= lines.length) { pb.style.width = '100%'; setTimeout(finish, 650); return; }
+    const line = lines[i++]; let k = 0; const mark = i < lines.length ? '  ✓' : '';
+    const type = () => { if (el.classList.contains('done')) return; if (k <= line.length) { out.textContent = txt + '› ' + line.slice(0, k); k += 2; setTimeout(type, 14); } else { txt += '› ' + line + mark + '\n'; out.textContent = txt; pb.style.width = Math.round(i / lines.length * 100) + '%'; setTimeout(step, 120); } };
+    type();
+  };
+  setTimeout(step, 1300);
+})();
+
+// ======================= ССЫЛКИ С ИКОНКИ =======================
+(function params() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('tools')) setTimeout(() => openModal('mTools'), 300);
+  if (q.get('listen')) { $('heard').innerHTML = '<b>Нажми на шар или Пробел</b> — и говори 🎙'; }
 })();
 window.__jw = { brain, calcExpr, money, parseTr, units, wordsToNum, talk, parseDur, parseClock, findCur, amountOf };
 </script>
