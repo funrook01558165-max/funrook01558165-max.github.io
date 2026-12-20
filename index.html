@@ -10,12 +10,12 @@
   html{scroll-behavior:smooth}
   body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef2ff;background:#06070f;overflow-x:hidden}
   .bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 15% -10%,rgba(90,120,255,.32),transparent 55%),radial-gradient(ellipse at 95% 25%,rgba(255,110,60,.22),transparent 50%),radial-gradient(ellipse at 40% 110%,rgba(50,230,170,.18),transparent 55%),#06070f}
-  #s{position:fixed;inset:0;z-index:-1;pointer-events:none}
-  .blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(80px);opacity:.22;z-index:-1;pointer-events:none;animation:drift 22s ease-in-out infinite alternate}
-  .blob.a{background:#5b5bff;left:-18vmax;top:-12vmax}.blob.b{background:#ff7a3c;right:-20vmax;top:30vh;animation-delay:-8s}.blob.c{background:#2ee6a6;left:10vw;bottom:-28vmax;animation-delay:-15s}
-  @keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.15)}}
+  #s{position:fixed;top:0;left:0;width:100%;z-index:-1;pointer-events:none}
+  .blob{position:fixed;width:130vw;height:130vw;max-width:900px;max-height:900px;border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 0,rgba(0,0,0,.45) 38%,transparent 70%);mask-image:radial-gradient(circle,#000 0,rgba(0,0,0,.45) 38%,transparent 70%);opacity:.3;will-change:transform;z-index:-1;pointer-events:none;animation:drift 22s ease-in-out infinite alternate}
+  .blob.a{background:#5b5bff;left:-55vw;top:-40vw}.blob.b{background:#ff7a3c;right:-60vw;top:240px;animation-delay:-8s}.blob.c{background:#2ee6a6;left:-15vw;top:60vh;top:60lvh;animation-delay:-15s}
+  @keyframes drift{to{transform:translate3d(8vw,6vw,0) scale(1.12)}}
 
-  nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;background:rgba(6,7,15,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+  nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;background:rgba(6,7,15,.93);border-bottom:1px solid rgba(255,255,255,.07)}
   .logo{font-weight:900;font-size:18px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
   .logo i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;background:conic-gradient(from 0deg,#7fb2ff,#c08aff,#ffb07a,#7dffc4,#7fb2ff);animation:spin 6s linear infinite}
   .logo i span{display:block;animation:spin 6s linear infinite reverse}
@@ -43,7 +43,7 @@
   .pt.dn{border-color:rgba(255,170,90,.4);background:linear-gradient(160deg,rgba(255,130,50,.16),rgba(255,255,255,.03))}.pt.dn .pn b{color:#ffc58f}
   .pt.ss{border-color:rgba(190,140,255,.4);background:linear-gradient(160deg,rgba(150,90,255,.16),rgba(255,255,255,.03))}.pt.ss .pn b{color:#d6b8ff}
   @media(max-width:760px){.proj{grid-template-columns:1fr 1fr}}
-  @media(max-width:480px){nav{gap:6px;padding-left:12px;padding-right:10px}.logo .lt{display:none}nav .links{gap:2px}nav a{font-size:13px;padding:8px 8px}}
+  @media(max-width:480px){nav{gap:6px;padding-left:12px;padding-right:10px}.logo .lt{display:none}nav .links{gap:2px}nav a{font-size:13px;padding:8px 8px}nav a.nai{display:none}}
   /* языки мира */
   .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
   .lg{cursor:pointer;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:background .2s,transform .2s;user-select:none}
@@ -64,7 +64,7 @@
   .hero{position:relative;border-radius:28px;overflow:hidden;min-height:clamp(460px,62vw,560px);display:flex;align-items:flex-end;border:1px solid rgba(255,180,110,.3);box-shadow:0 20px 60px rgba(255,120,40,.15)}
   .scene{position:absolute;inset:0;background:linear-gradient(180deg,#0a1030 0%,#1a1640 45%,#2a1a2a 75%,#120c10 100%)}
   .moon{position:absolute;right:12%;top:12%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#e8dcb0 60%,#bfae80);box-shadow:0 0 60px 10px rgba(255,240,200,.35)}
-  .aur{position:absolute;left:-10%;right:-10%;top:6%;height:40%;background:linear-gradient(90deg,transparent,rgba(60,255,160,.25),rgba(160,90,255,.22),transparent);filter:blur(18px);transform:skewY(-6deg);animation:aur 9s ease-in-out infinite alternate}
+  .aur{position:absolute;left:-10%;right:-10%;top:6%;height:40%;background:linear-gradient(90deg,transparent,rgba(60,255,160,.25),rgba(160,90,255,.22),transparent);-webkit-mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);transform:skewY(-6deg);animation:aur 9s ease-in-out infinite alternate}
   @keyframes aur{to{transform:skewY(4deg) translateX(6%);opacity:.6}}
   .trees{position:absolute;left:0;right:0;bottom:0;height:62%}
   .trees svg{position:absolute;bottom:0;width:100%;height:100%}
@@ -89,7 +89,7 @@
   .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
   .card{position:relative;border-radius:24px;padding:2px;background:linear-gradient(var(--a,0deg),rgba(255,255,255,.22),rgba(255,255,255,.04) 40%,rgba(255,255,255,.04) 60%,rgba(255,255,255,.22));transition:transform .25s;transform-style:preserve-3d}
   .card .in{position:relative;height:100%;border-radius:22px;padding:22px;background:linear-gradient(160deg,#12142a,#0b0c1a);overflow:hidden;display:flex;flex-direction:column;gap:12px}
-  .card .glow{position:absolute;width:240px;height:240px;border-radius:50%;filter:blur(60px);opacity:.5;top:-90px;right:-70px;pointer-events:none;transition:opacity .3s}
+  .card .glow{position:absolute;width:240px;height:240px;border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 0,rgba(0,0,0,.45) 38%,transparent 70%);mask-image:radial-gradient(circle,#000 0,rgba(0,0,0,.45) 38%,transparent 70%);opacity:.55;top:-90px;right:-70px;pointer-events:none;transition:opacity .3s}
   .card:hover .glow{opacity:.85}
   .ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:36px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
   .tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.09);margin-right:6px}
@@ -145,7 +145,9 @@
   .pt.jv .ph::first-letter{display:inline-block}
   .pt:hover{transform:translateY(-3px)}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+  .paused,.paused *{animation-play-state:paused!important}
+  body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
   .reveal.on{opacity:1;transform:none}
   footer{max-width:1020px;margin:40px auto 0;padding:24px 16px calc(env(safe-area-inset-bottom) + 34px);text-align:center;font-size:13px;line-height:1.7;color:rgba(238,242,255,.6)}
   footer .ok{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
@@ -174,7 +176,7 @@
 
 <nav>
   <div class="logo"><i><span>✦</span></i> <span class="lt">Мои проекты</span></div>
-  <div class="links"><a href="#pc">💻 ПК</a><a href="#apps">📱 Приложения</a><a href="#games">🎮 Игры</a><a href="#langs">🌍 Языки</a></div>
+  <div class="links"><a href="#pc">💻 ПК</a><a href="#ai" class="nai">🧠 ИИ</a><a href="#apps">📱 Приложения</a><a href="#games">🎮 Игры</a><a href="#langs">🌍 Языки</a></div>
 </nav>
 
 <header class="reveal">
@@ -203,6 +205,18 @@
       <p>Работает <b>прямо здесь, на сайте</b> — ничего скачивать не нужно. Говори голосом или пиши: Джарвис ответит, посчитает, переведёт и напомнит. А если хочешь — установи его как программу с иконкой на рабочем столе.</p>
       <div class="chips"><span>🎙 Голос</span><span>🌍 66 языков</span><span>💱 81 валюта</span><span>🌦 Погода</span><span>⏲ Таймеры</span><span>📝 Заметки</span><span>🎮 Игры</span></div>
       <div class="btns"><a class="btn go" href="jarvis-web.html">▶ Открыть Джарвиса</a><a class="btn ghost" href="jarvis-web.html#install">⬇ Установить на ПК</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="ai">
+  <div class="pcb reveal" style="grid-template-columns:1fr">
+    <div>
+      <span class="nw">НОВОЕ</span>
+      <h2>🧠 Джарвис Мини — ИИ без интернета</h2>
+      <p>Настоящая нейросеть, которая думает <b>прямо на твоём телефоне или компьютере</b>. Скачай «мозг» один раз — и болтай даже в самолёте. Твои сообщения никуда не отправляются.</p>
+      <div class="chips"><span>✈ Без интернета</span><span>🔒 Всё остаётся у тебя</span><span>🧠 0.5B · 1.5B · 3B · 8B</span><span>👨‍💻 Пишет код</span><span>📘 Учебник</span></div>
+      <div class="btns"><a class="btn go" href="ai.html">▶ Попробовать ИИ</a></div>
     </div>
   </div>
 </section>
@@ -278,8 +292,10 @@
 <script>
 // звёзды
 const c = document.getElementById('s'), x = c.getContext('2d'); let st = [], W = 0, H = 0;
-function rs() { W = c.width = innerWidth; H = c.height = innerHeight; st = Array.from({ length: Math.min(160, W * H / 6000 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .2, p: Math.random() * 6, s: Math.random() * .15 + .02 })); }
+function rs() { if (W === innerWidth && H >= innerHeight) return; W = c.width = innerWidth; H = c.height = Math.max(innerHeight, screen.height || 0); c.style.height = H + 'px'; st = Array.from({ length: Math.min(160, W * H / 6000 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .2, p: Math.random() * 6, s: Math.random() * .15 + .02 })); }
 rs(); addEventListener('resize', rs);
+// анимации за экраном ставим на паузу — сайт не тормозит и не мигает
+if ('IntersectionObserver' in window) { const po = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting)), { rootMargin: '200px' }); document.querySelectorAll('section,header').forEach(e => po.observe(e)); }
 let shoot = null;
 (function loop(t) {
   x.clearRect(0, 0, W, H);

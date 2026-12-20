@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Джарвис Мини — ИИ без интернета</title>
+<meta name="theme-color" content="#05101c">
+<style>
+  :root{--c:#3ad8ff;--c2:#7af0ff;--bg:#040b14;--card:rgba(10,26,44,.84);--line:rgba(80,200,255,.2);--txt:#dcf4ff;--mut:#86aec4}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:#030912;color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif}
+  #bg{position:fixed;top:0;left:0;width:100%;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:14px 14px 130px}
+  a{color:var(--c2)}
+  /* шапка */
+  header{display:flex;align-items:center;gap:12px;margin:4px 0 16px;flex-wrap:wrap}
+  #orb{width:72px;height:72px;flex:none;filter:drop-shadow(0 0 18px rgba(58,216,255,.45))}
+  .ttl{flex:1;min-width:180px}
+  h1{margin:0;font-size:24px;letter-spacing:1px;background:linear-gradient(90deg,#fff,#7af0ff 40%,#3a9dff 60%,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+  @keyframes shine{to{background-position:-200% 0}}
+  .sub{color:var(--mut);font-size:13px}
+  .net{font-size:12px;padding:1px 8px;border-radius:8px;border:1px solid var(--line);margin-left:4px;white-space:nowrap}
+  .tools{display:flex;gap:8px;align-items:center}
+  select,.back{font:600 13px system-ui;color:var(--txt);background:rgba(8,26,42,.85);border:1px solid var(--line);border-radius:10px;padding:7px 9px;text-decoration:none}
+  /* карточки */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;animation:rise .7s both}
+  .card:nth-child(2){animation-delay:.12s}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}}
+  .card h2{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:linear-gradient(135deg,#7af0ff,#2b7fe6);color:#021018}
+  .models{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+  .m{position:relative;border-radius:16px;padding:1.5px;cursor:pointer;transition:transform .25s;animation:pop .6s both;animation-delay:calc(var(--i)*.09s + .2s)}
+  @keyframes pop{from{opacity:0;transform:scale(.9) translateY(10px)}}
+  .m::before{content:"";position:absolute;inset:0;border-radius:16px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,var(--mc) 80%,#fff 85%,var(--mc) 90%,transparent);opacity:.0;transition:.3s;animation:spin 3.2s linear infinite}
+  .m:hover::before,.m.sel::before{opacity:1}
+  @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+  @keyframes spin{to{--a:360deg}}
+  .m .in{position:relative;border-radius:15px;padding:14px 12px 12px;background:linear-gradient(160deg,rgba(14,36,58,.96),rgba(5,16,28,.97));height:100%;overflow:hidden}
+  .m .in::after{content:"";position:absolute;inset:-40% -10% auto auto;width:140px;height:140px;border-radius:50%;background:radial-gradient(var(--mc),transparent 70%);opacity:.18;animation:float 6s ease-in-out infinite}
+  @keyframes float{50%{transform:translate(-20px,18px)}}
+  .m:hover{transform:translateY(-3px)}
+  .m.off{cursor:not-allowed;filter:grayscale(.7) brightness(.75)}
+  .m .brain{width:58px;height:58px;position:relative;margin-bottom:6px}
+  .m .brain i{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--mc);opacity:.0;animation:ring 2.4s ease-out infinite}
+  .m .brain i:nth-child(2){animation-delay:.8s}.m .brain i:nth-child(3){animation-delay:1.6s}
+  @keyframes ring{0%{transform:scale(.35);opacity:.9}100%{transform:scale(1.15);opacity:0}}
+  .m .brain b{position:absolute;inset:calc(50% - var(--s)/2);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--mc) 45%,rgba(0,0,0,.4));box-shadow:0 0 18px var(--mc);animation:beat 1.6s ease-in-out infinite}
+  @keyframes beat{50%{transform:scale(1.12)}}
+  .m .t{font-weight:800;font-size:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .m .b{background:color-mix(in srgb,var(--mc) 22%,transparent);color:#fff;border:1px solid color-mix(in srgb,var(--mc) 60%,transparent);border-radius:8px;padding:0 7px;font-size:12px}
+  .m .d{color:var(--mut);font-size:13px;margin:5px 0 8px;min-height:36px}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+  .tags span{font-size:11.5px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+  .tags .hot{background:linear-gradient(90deg,#ffcf5a,#ff8a3a);color:#281200;border:0;font-weight:700;animation:glow 2s ease-in-out infinite}
+  @keyframes glow{50%{box-shadow:0 0 12px rgba(255,190,80,.7)}}
+  .meter{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;font-size:11.5px;color:var(--mut)}
+  .meter .bars{display:flex;gap:3px}
+  .meter .bars u{height:6px;flex:1;border-radius:3px;background:rgba(255,255,255,.08);text-decoration:none;position:relative;overflow:hidden}
+  .meter .bars u.on{background:var(--mc);box-shadow:0 0 6px var(--mc)}
+  .m .sz{font-size:12px;color:var(--mut);margin-top:8px;display:flex;justify-content:space-between}
+  .m .ok{color:#7dffb0;display:none}.m.have .ok{display:inline}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  button{font:800 14px system-ui;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;color:#03131f;background:linear-gradient(180deg,#8af3ff,#2bb6e6);box-shadow:0 6px 20px rgba(43,182,230,.3);transition:.15s;position:relative;overflow:hidden}
+  button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 8px 26px rgba(43,182,230,.5)}
+  button::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sweep 3.5s ease-in-out infinite}
+  @keyframes sweep{60%,100%{left:130%}}
+  button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none}
+  button.ghost::after,button:disabled::after{display:none}
+  button:disabled{opacity:.5;cursor:default}
+  .prog{display:none;align-items:center;gap:12px;margin-top:14px}
+  .prog svg{width:54px;height:54px;flex:none}
+  .prog circle{fill:none;stroke-width:5}
+  .prog .bg2{stroke:rgba(255,255,255,.08)}
+  .prog .fg{stroke:url(#pg);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .25s}
+  .prog .pc{font:800 13px system-ui;fill:#fff}
+  #status{font-size:13px;color:var(--mut);margin-top:10px;min-height:18px}
+  .prog #status{margin:0}
+  .warn{color:#ffd38a}
+  details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px} summary{cursor:pointer;color:var(--c2);font-weight:600}
+  details p{margin:6px 0;color:#bfe2f2;font-size:14px}
+  /* чат */
+  #chat{display:flex;flex-direction:column;gap:9px;min-height:170px}
+  .msg{max-width:86%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;animation:msg .35s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes msg{from{opacity:0;transform:translateY(10px) scale(.96)}}
+  .me{align-self:flex-end;background:linear-gradient(135deg,#2390c4,#1a5f9a);border-bottom-right-radius:4px}
+  .ai{align-self:flex-start;background:rgba(10,40,62,.9);border:1px solid var(--line);border-bottom-left-radius:4px}
+  [dir=rtl] .me{align-self:flex-start}[dir=rtl] .ai{align-self:flex-end}
+  .ai .sp{display:block;color:var(--mut);font-size:11px;margin-top:4px}
+  .dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--c2);animation:dot 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{40%{transform:translateY(-5px);opacity:1}0%,80%,100%{opacity:.35}}
+  .hint{color:var(--mut);font-size:14px;text-align:center;padding:18px 6px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  .chips span{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;background:rgba(10,30,48,.7);transition:.15s;animation:pop .5s both;animation-delay:calc(var(--i)*.08s)}
+  .chips span:hover{border-color:var(--c);transform:translateY(-2px)}
+  .inp{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#030912 70%,rgba(3,9,18,0))}
+  .inp .in{max-width:960px;margin:0 auto;display:flex;gap:8px}
+  textarea{flex:1;resize:none;height:48px;max-height:130px;border-radius:14px;border:1px solid var(--line);background:rgba(8,26,42,.96);color:var(--txt);font:15px system-ui;padding:13px;transition:border-color .2s,box-shadow .2s}
+  textarea:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 3px rgba(58,216,255,.18)}
+  #bSend{width:54px;padding:0;font-size:18px}
+  .tg{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--mut)}
+  .tg input{display:none}.tg i{width:38px;height:22px;border-radius:12px;background:rgba(255,255,255,.12);position:relative;transition:.25s;flex:none}
+  .tg i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cfefff;transition:.25s}
+  .tg input:checked+i{background:linear-gradient(90deg,#ffcf5a,#ff8a3a)}.tg input:checked+i::after{left:19px}.tg input:checked~span{color:#ffd38a}
+  #kb{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+  .kg b{display:block;font-size:13px;margin-bottom:6px;color:var(--c2)}
+  .kg div{display:flex;flex-wrap:wrap;gap:6px}
+  .kg span{font-size:13px;padding:6px 10px;border-radius:10px;background:rgba(10,30,48,.75);border:1px solid var(--line);cursor:pointer;transition:.15s;animation:pop .45s both;animation-delay:calc(var(--i)*.03s)}
+  .kg span:hover{border-color:#ffcf5a;transform:translateY(-2px)}
+  .kbm{align-self:stretch;max-width:100%;background:linear-gradient(160deg,rgba(60,48,10,.55),rgba(20,30,40,.9));border:1px solid rgba(255,207,90,.35);border-radius:14px;padding:10px 13px;white-space:pre-wrap;animation:msg .35s both;font-size:14px}
+  .kbm h4{margin:0 0 6px;color:#ffd38a;font-size:15px}
+  .kbm button{margin-top:8px;padding:7px 12px;font-size:13px}
+  .seg{display:flex;gap:6px;margin:0 0 12px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:4px}
+  .seg button{flex:1;background:transparent;border:0;box-shadow:none;color:var(--mut);padding:9px 6px;font-size:14px;border-radius:10px;animation:none}
+  .seg button.on{background:linear-gradient(135deg,var(--c),#8a7bff);color:#041018}
+  .codeNote{font-size:12.5px;color:#ffd38a;margin:-4px 0 10px;display:none}.coder .codeNote{display:block}
+  .ai pre{white-space:pre;overflow-x:auto;background:#050d16;border:1px solid rgba(58,216,255,.25);border-radius:10px;padding:9px 10px;margin:6px 0 2px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#cfefff;max-width:100%}
+  .ai pre .lg{display:block;font-size:10.5px;color:var(--c);opacity:.8;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em}
+  .ai code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:5px}
+  .ai pre code{background:none;padding:0}
+  .cb{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+  .cb button{padding:5px 10px;font-size:12px;border-radius:9px;animation:none}
+  .ai .tip{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}
+  #pv{position:fixed;inset:0;z-index:50;background:rgba(2,8,14,.85);display:none;flex-direction:column;padding:12px;gap:8px}
+  #pv.on{display:flex}#pv .bar{display:flex;gap:8px;align-items:center;color:#cfefff;font-weight:700}#pv .bar button{margin-left:auto}
+  #pv iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .ai .src{display:inline-block;margin-top:5px;font-size:11px;color:#ffd38a;opacity:.85}
+  @media(max-width:520px){h1{font-size:20px}#orb{width:58px;height:58px}.m .d{min-height:0}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#2bb6e6"/><stop offset="1" stop-color="#b6fbff"/></linearGradient></defs></svg>
+<div class="wrap">
+  <header>
+    <canvas id="orb" width="144" height="144"></canvas>
+    <div class="ttl"><h1 data-t="title"></h1><div class="sub"><span data-t="sub"></span> <span class="net" id="net"></span></div></div>
+    <div class="tools"><select id="lang" aria-label="Language"></select><a class="back" href="index.html" data-t="back"></a></div>
+  </header>
+
+  <div class="card">
+    <h2><span class="n">1</span><span data-t="step1"></span></h2>
+    <div class="seg" id="seg"><button data-mode="chat" data-t="mChat"></button><button data-mode="code" data-t="mCode"></button></div>
+    <div class="codeNote" data-t="codeNote"></div>
+    <div class="models" id="models"></div>
+    <div class="row">
+      <button id="bLoad"></button>
+      <button class="ghost" id="bDel" data-t="del"></button>
+    </div>
+    <div class="prog" id="prog"><svg viewBox="0 0 54 54"><circle class="bg2" cx="27" cy="27" r="22"/><circle class="fg" id="ring" cx="27" cy="27" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2"/><text class="pc" id="pct" x="27" y="31" text-anchor="middle">0%</text></svg><div id="status2"></div></div>
+    <div id="status"></div>
+    <details><summary data-t="what"></summary><p data-t="i1"></p><p data-t="i2"></p><p class="warn" data-t="i3"></p></details>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span><span data-t="step2"></span><label class="tg" title=""><input type="checkbox" id="teach"><i></i><span data-t="teach"></span></label></h2>
+    <div id="chat"><div class="hint" id="hint"><span id="hintT" data-t="hintStart"></span><div class="chips" id="chips"></div></div></div>
+  </div>
+  <div class="card" id="kbCard">
+    <h2><span class="n">3</span><span data-t="kbT"></span></h2>
+    <div class="sub" data-t="kbNote"></div>
+    <div id="kb"></div>
+  </div>
+</div>
+<div id="pv"><div class="bar"><span data-t="pvT"></span><button id="pvX" data-t="close"></button></div><iframe id="pvF" sandbox="allow-scripts allow-modals"></iframe></div>
+<div class="inp"><div class="in">
+  <textarea id="q" disabled></textarea>
+  <button id="bSend" disabled>➤</button>
+</div></div>
+
+<script type="module">
+import { Wllama } from 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
+const WASM = { default: 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm/wllama.wasm' };
+const $ = id => document.getElementById(id);
+
+// ================= ЯЗЫКИ =================
+const L = {
+ru: { kbT: 'Учебник информатики', teach: '🎓 Учитель информатики', explain: 'Объясни тему «{t}» простыми словами, с примером', fromKB: '📘 из учебника', quiz: '🧪 Проверь меня по информатике', kbNote: 'От битов до нейросетей. Нажми на тему — прочитаешь, а ИИ объяснит подробнее.', teachOn: 'Режим учителя: объясняю по шагам и проверяю тебя', ask: '🤖 Объяснить подробнее', _n: '🇷🇺 Русский', _ai: 'русском', title: 'Джарвис Мини', sub: 'ИИ прямо в браузере — работает без интернета', back: '← Сайт', on: '🌐 онлайн', off: '✈ офлайн', step1: 'Выбери мозг', step2: 'Болтай', dl: 'Скачать {b} · {s}', run: '▶ Запустить {b}', working: '✓ Работает', del: '🗑 Удалить модели', delQ: 'Удалить все скачанные модели с этого устройства?', deleted: '🗑 Модели удалены, место освобождено.', what: 'Что такое «B» и как это работает?', i1: 'B — это миллиард «весов» (чисел) внутри нейросети. Чем больше B, тем ИИ умнее, но тяжелее и медленнее.', i2: 'Модель скачивается один раз и хранится в браузере. Потом всё работает без интернета: сообщения никуда не отправляются, ИИ думает прямо на твоём устройстве.', i3: '⚠ Скачивай по Wi-Fi — модели большие. Маленький ИИ иногда ошибается и выдумывает, проверяй важное.', speed: 'Скорость', smart: 'Ум', have: '✓ скачана', gb: 'ГБ', mb: 'МБ', s_n: 'Малыш', s_d: 'Быстрый и лёгкий. Для любого телефона.', m_n: 'Средний', m_d: 'Умнее и всё ещё шустрый.', l_n: 'Большой', l_d: 'Самый умный для ноутбука.', x_n: 'Гигант', x_d: 'Самый умный: новый Qwen3. Для ПК с видеокартой — там он быстрый.', tPhone: '📱 Телефон', tFast: '⚡ Быстрый', tRec: '⭐ Советуем', tPC: '💻 ПК', tGPU: '🎮 Видеокарта', tTop: '🏆 Самый умный', noGpu: 'Нужен компьютер с видеокартой (WebGPU)', unload: 'Выгружаю прошлую модель…', fromMem: 'Загружаю из памяти устройства…', dling: 'Скачиваю {n} {b}… не закрывай страницу', prog: '{n} {b}: {a} / {t} МБ', ready: '✅ {n} {b} готов за {s} с · {dev}. Можно писать!', gpu: '⚡ видеокарта', cpu: '🧮 процессор', fail: '❌ Не получилось:', tNet: 'Проверь интернет (для скачивания он нужен один раз).', tMem: 'Не хватило памяти — выбери модель поменьше.', tOther: 'Попробуй модель поменьше или обнови страницу.', ph: 'Напиши сообщение…', hintStart: 'Сначала скачай мозг сверху ☝️', hintReady: 'Привет! Спроси меня о чём-нибудь 👇', silent: '(молчит 🤐)', tps: '{v} токенов/сек · без интернета', err: '⚠ Ошибка:', c: ['Расскажи интересный факт', 'Придумай загадку', 'Что такое нейросеть?', 'Придумай имя для кота'], sys: 'Ты — Джарвис Мини, дружелюбный помощник. Ты работаешь без интернета прямо на устройстве пользователя. Отвечай коротко и понятно. Если не уверен — честно скажи.' },
+en: { kbT: 'Computer science textbook', teach: '🎓 CS teacher', explain: 'Explain the topic "{t}" simply, with an example', fromKB: '📘 from the textbook', quiz: '🧪 Quiz me on computer science', kbNote: 'From bits to neural networks. Tap a topic to read it, the AI will explain more. (Textbook is in Russian, answers come in your language.)', teachOn: 'Teacher mode: step-by-step explanations and quizzes', ask: '🤖 Explain more', _n: '🇬🇧 English', _ai: 'English', title: 'Jarvis Mini', sub: 'AI right in your browser — works offline', back: '← Site', on: '🌐 online', off: '✈ offline', step1: 'Pick a brain', step2: 'Chat', dl: 'Download {b} · {s}', run: '▶ Start {b}', working: '✓ Running', del: '🗑 Delete models', delQ: 'Delete all downloaded models from this device?', deleted: '🗑 Models deleted, space freed.', what: 'What does "B" mean and how does it work?', i1: 'B means a billion "weights" (numbers) inside the neural network. More B = smarter, but heavier and slower.', i2: 'The model downloads once and stays in your browser. After that everything works offline: your messages never leave your device.', i3: '⚠ Download on Wi-Fi — models are big. A small AI can make mistakes, double-check important things.', speed: 'Speed', smart: 'Brains', have: '✓ downloaded', gb: 'GB', mb: 'MB', s_n: 'Tiny', s_d: 'Fast and light. For any phone.', m_n: 'Medium', m_d: 'Smarter and still quick.', l_n: 'Large', l_d: 'Smartest for a laptop.', x_n: 'Giant', x_d: 'The smartest: new Qwen3. For PCs with a GPU — fast there.', tPhone: '📱 Phone', tFast: '⚡ Fast', tRec: '⭐ Recommended', tPC: '💻 PC', tGPU: '🎮 GPU', tTop: '🏆 Smartest', noGpu: 'Needs a computer with a GPU (WebGPU)', unload: 'Unloading the previous model…', fromMem: 'Loading from device memory…', dling: 'Downloading {n} {b}… keep this page open', prog: '{n} {b}: {a} / {t} MB', ready: '✅ {n} {b} ready in {s} s · {dev}. Start chatting!', gpu: '⚡ GPU', cpu: '🧮 CPU', fail: '❌ Failed:', tNet: 'Check your internet (needed once to download).', tMem: 'Not enough memory — pick a smaller model.', tOther: 'Try a smaller model or reload the page.', ph: 'Type a message…', hintStart: 'First download a brain above ☝️', hintReady: 'Hi! Ask me anything 👇', silent: '(silent 🤐)', tps: '{v} tokens/s · offline', err: '⚠ Error:', c: ['Tell me a fun fact', 'Make up a riddle', 'What is a neural network?', 'Name ideas for a cat'], sys: 'You are Jarvis Mini, a friendly assistant running offline on the user\'s device. Answer briefly and clearly. If unsure, say so honestly.' },
+uk: { kbT: 'Підручник інформатики', teach: '🎓 Вчитель інформатики', explain: 'Поясни тему «{t}» простими словами, з прикладом', fromKB: '📘 з підручника', quiz: '🧪 Перевір мене з інформатики', kbNote: 'Від бітів до нейромереж. Натисни тему — ШІ пояснить детальніше.', teachOn: 'Режим вчителя: пояснюю по кроках і перевіряю', ask: '🤖 Пояснити детальніше', _n: '🇺🇦 Українська', _ai: 'українській', title: 'Джарвіс Міні', sub: 'ШІ просто в браузері — працює без інтернету', back: '← Сайт', on: '🌐 онлайн', off: '✈ офлайн', step1: 'Обери мозок', step2: 'Спілкуйся', dl: 'Завантажити {b} · {s}', run: '▶ Запустити {b}', working: '✓ Працює', del: '🗑 Видалити моделі', delQ: 'Видалити всі завантажені моделі з пристрою?', deleted: '🗑 Моделі видалено.', what: 'Що таке «B» і як це працює?', i1: 'B — це мільярд «ваг» (чисел) у нейромережі. Більше B — розумніший, але важчий і повільніший.', i2: 'Модель завантажується один раз і зберігається в браузері. Далі все працює без інтернету.', i3: '⚠ Завантажуй через Wi-Fi — моделі великі. Малий ШІ може помилятися.', speed: 'Швидкість', smart: 'Розум', have: '✓ завантажено', gb: 'ГБ', mb: 'МБ', s_n: 'Малюк', s_d: 'Швидкий і легкий. Для будь-якого телефону.', m_n: 'Середній', m_d: 'Розумніший і досі швидкий.', l_n: 'Великий', l_d: 'Найрозумніший для ноутбука.', x_n: 'Гігант', x_d: 'Потужний мозок для ПК з відеокартою.', tPhone: '📱 Телефон', tFast: '⚡ Швидкий', tRec: '⭐ Радимо', tPC: '💻 ПК', tGPU: '🎮 Відеокарта', tTop: '🏆 Найрозумніший', noGpu: 'Потрібен ПК з відеокартою (WebGPU)', unload: 'Вивантажую попередню модель…', fromMem: 'Завантажую з пам\'яті пристрою…', dling: 'Завантажую {n} {b}… не закривай сторінку', prog: '{n} {b}: {a} / {t} МБ', ready: '✅ {n} {b} готовий за {s} с · {dev}. Пиши!', gpu: '⚡ відеокарта', cpu: '🧮 процесор', fail: '❌ Не вдалося:', tNet: 'Перевір інтернет.', tMem: 'Не вистачило пам\'яті — обери меншу модель.', tOther: 'Спробуй меншу модель або онови сторінку.', ph: 'Напиши повідомлення…', hintStart: 'Спочатку завантаж мозок ☝️', hintReady: 'Привіт! Запитай мене про щось 👇', silent: '(мовчить 🤐)', tps: '{v} токенів/с · без інтернету', err: '⚠ Помилка:', c: ['Розкажи цікавий факт', 'Придумай загадку', 'Що таке нейромережа?', 'Ім\'я для кота'], sys: 'Ти — Джарвіс Міні, привітний помічник, що працює без інтернету на пристрої користувача. Відповідай коротко й зрозуміло.' },
+es: { kbT: 'Libro de informática', teach: '🎓 Profe de informática', explain: 'Explica el tema «{t}» de forma sencilla, con un ejemplo', fromKB: '📘 del libro', quiz: '🧪 Hazme un examen de informática', kbNote: 'De los bits a las redes neuronales. Toca un tema y la IA lo explica.', teachOn: 'Modo profe: explicaciones paso a paso y preguntas', ask: '🤖 Explicar más', _n: '🇪🇸 Español', _ai: 'español', title: 'Jarvis Mini', sub: 'IA en tu navegador — funciona sin internet', back: '← Sitio', on: '🌐 en línea', off: '✈ sin conexión', step1: 'Elige un cerebro', step2: 'Chatea', dl: 'Descargar {b} · {s}', run: '▶ Iniciar {b}', working: '✓ Funcionando', del: '🗑 Borrar modelos', delQ: '¿Borrar todos los modelos descargados?', deleted: '🗑 Modelos borrados.', what: '¿Qué significa «B»?', i1: 'B es mil millones de «pesos» (números) dentro de la red neuronal. Más B = más lista, pero más pesada y lenta.', i2: 'El modelo se descarga una vez y queda en tu navegador. Después funciona sin internet.', i3: '⚠ Descarga con Wi-Fi: los modelos son grandes. Una IA pequeña puede equivocarse.', speed: 'Velocidad', smart: 'Inteligencia', have: '✓ descargado', gb: 'GB', mb: 'MB', s_n: 'Mini', s_d: 'Rápido y ligero. Para cualquier móvil.', m_n: 'Mediano', m_d: 'Más listo y aún rápido.', l_n: 'Grande', l_d: 'El más listo para portátil.', x_n: 'Gigante', x_d: 'Cerebro potente para PC con GPU.', tPhone: '📱 Móvil', tFast: '⚡ Rápido', tRec: '⭐ Recomendado', tPC: '💻 PC', tGPU: '🎮 GPU', tTop: '🏆 El más listo', noGpu: 'Necesita un PC con GPU (WebGPU)', unload: 'Descargando el modelo anterior…', fromMem: 'Cargando desde el dispositivo…', dling: 'Descargando {n} {b}… no cierres la página', prog: '{n} {b}: {a} / {t} MB', ready: '✅ {n} {b} listo en {s} s · {dev}. ¡Escribe!', gpu: '⚡ GPU', cpu: '🧮 CPU', fail: '❌ Error:', tNet: 'Revisa tu internet.', tMem: 'Falta memoria: elige un modelo más pequeño.', tOther: 'Prueba un modelo más pequeño o recarga.', ph: 'Escribe un mensaje…', hintStart: 'Primero descarga un cerebro ☝️', hintReady: '¡Hola! Pregúntame algo 👇', silent: '(en silencio 🤐)', tps: '{v} tokens/s · sin internet', err: '⚠ Error:', c: ['Cuéntame un dato curioso', 'Inventa una adivinanza', '¿Qué es una red neuronal?', 'Nombres para un gato'], sys: 'Eres Jarvis Mini, un asistente amable que funciona sin internet en el dispositivo del usuario. Responde breve y claro.' },
+de: { kbT: 'Informatik-Lehrbuch', teach: '🎓 Informatik-Lehrer', explain: 'Erkläre das Thema „{t}“ einfach, mit Beispiel', fromKB: '📘 aus dem Lehrbuch', quiz: '🧪 Teste mich in Informatik', kbNote: 'Von Bits bis zu neuronalen Netzen. Tippe auf ein Thema.', teachOn: 'Lehrer-Modus: Schritt für Schritt mit Fragen', ask: '🤖 Mehr erklären', _n: '🇩🇪 Deutsch', _ai: 'Deutsch', title: 'Jarvis Mini', sub: 'KI direkt im Browser — funktioniert offline', back: '← Seite', on: '🌐 online', off: '✈ offline', step1: 'Wähle ein Gehirn', step2: 'Chatten', dl: '{b} laden · {s}', run: '▶ {b} starten', working: '✓ Läuft', del: '🗑 Modelle löschen', delQ: 'Alle geladenen Modelle löschen?', deleted: '🗑 Modelle gelöscht.', what: 'Was bedeutet „B“?', i1: 'B = eine Milliarde „Gewichte“ (Zahlen) im neuronalen Netz. Mehr B = klüger, aber schwerer und langsamer.', i2: 'Das Modell wird einmal geladen und bleibt im Browser. Danach läuft alles offline.', i3: '⚠ Lade im WLAN — Modelle sind groß. Kleine KI kann Fehler machen.', speed: 'Tempo', smart: 'Klugheit', have: '✓ geladen', gb: 'GB', mb: 'MB', s_n: 'Mini', s_d: 'Schnell und leicht. Für jedes Handy.', m_n: 'Mittel', m_d: 'Klüger und noch flott.', l_n: 'Groß', l_d: 'Am klügsten für Laptops.', x_n: 'Riese', x_d: 'Starkes Gehirn für PCs mit Grafikkarte.', tPhone: '📱 Handy', tFast: '⚡ Schnell', tRec: '⭐ Empfohlen', tPC: '💻 PC', tGPU: '🎮 Grafikkarte', tTop: '🏆 Am klügsten', noGpu: 'Braucht PC mit Grafikkarte (WebGPU)', unload: 'Entlade altes Modell…', fromMem: 'Lade aus dem Gerätespeicher…', dling: 'Lade {n} {b}… Seite offen lassen', prog: '{n} {b}: {a} / {t} MB', ready: '✅ {n} {b} bereit in {s} s · {dev}. Los geht\'s!', gpu: '⚡ Grafikkarte', cpu: '🧮 Prozessor', fail: '❌ Fehler:', tNet: 'Prüfe das Internet.', tMem: 'Zu wenig Speicher — kleineres Modell wählen.', tOther: 'Kleineres Modell probieren oder neu laden.', ph: 'Nachricht schreiben…', hintStart: 'Lade zuerst ein Gehirn ☝️', hintReady: 'Hallo! Frag mich etwas 👇', silent: '(schweigt 🤐)', tps: '{v} Token/s · offline', err: '⚠ Fehler:', c: ['Erzähl einen Fun Fact', 'Denk dir ein Rätsel aus', 'Was ist ein neuronales Netz?', 'Namen für eine Katze'], sys: 'Du bist Jarvis Mini, ein freundlicher Assistent, der offline auf dem Gerät läuft. Antworte kurz und klar.' },
+fr: { kbT: 'Manuel d\'informatique', teach: '🎓 Prof d\'informatique', explain: 'Explique le sujet « {t} » simplement, avec un exemple', fromKB: '📘 du manuel', quiz: '🧪 Interroge-moi en informatique', kbNote: 'Des bits aux réseaux de neurones. Touche un sujet.', teachOn: 'Mode prof : pas à pas avec questions', ask: '🤖 Expliquer plus', _n: '🇫🇷 Français', _ai: 'français', title: 'Jarvis Mini', sub: 'IA dans ton navigateur — marche sans internet', back: '← Site', on: '🌐 en ligne', off: '✈ hors ligne', step1: 'Choisis un cerveau', step2: 'Discute', dl: 'Télécharger {b} · {s}', run: '▶ Lancer {b}', working: '✓ Actif', del: '🗑 Supprimer les modèles', delQ: 'Supprimer tous les modèles téléchargés ?', deleted: '🗑 Modèles supprimés.', what: 'Que veut dire « B » ?', i1: 'B = un milliard de « poids » (nombres) dans le réseau. Plus de B = plus intelligent, mais plus lourd et lent.', i2: 'Le modèle se télécharge une fois et reste dans le navigateur. Ensuite tout marche hors ligne.', i3: '⚠ Télécharge en Wi-Fi — les modèles sont gros. Une petite IA peut se tromper.', speed: 'Vitesse', smart: 'Intelligence', have: '✓ téléchargé', gb: 'Go', mb: 'Mo', s_n: 'Mini', s_d: 'Rapide et léger. Pour tout téléphone.', m_n: 'Moyen', m_d: 'Plus malin et encore rapide.', l_n: 'Grand', l_d: 'Le plus malin pour portable.', x_n: 'Géant', x_d: 'Cerveau puissant pour PC avec GPU.', tPhone: '📱 Téléphone', tFast: '⚡ Rapide', tRec: '⭐ Conseillé', tPC: '💻 PC', tGPU: '🎮 GPU', tTop: '🏆 Le plus malin', noGpu: 'Il faut un PC avec GPU (WebGPU)', unload: 'Déchargement du modèle…', fromMem: 'Chargement depuis l\'appareil…', dling: 'Téléchargement {n} {b}… garde la page ouverte', prog: '{n} {b} : {a} / {t} Mo', ready: '✅ {n} {b} prêt en {s} s · {dev}. Écris !', gpu: '⚡ GPU', cpu: '🧮 CPU', fail: '❌ Échec :', tNet: 'Vérifie internet.', tMem: 'Mémoire insuffisante — choisis plus petit.', tOther: 'Essaie plus petit ou recharge.', ph: 'Écris un message…', hintStart: 'Télécharge d\'abord un cerveau ☝️', hintReady: 'Salut ! Demande-moi quelque chose 👇', silent: '(silence 🤐)', tps: '{v} tokens/s · hors ligne', err: '⚠ Erreur :', c: ['Dis-moi un fait amusant', 'Invente une devinette', 'C\'est quoi un réseau de neurones ?', 'Noms pour un chat'], sys: 'Tu es Jarvis Mini, un assistant sympa qui fonctionne hors ligne sur l\'appareil. Réponds court et clair.' },
+it: { kbT: 'Manuale di informatica', teach: '🎓 Prof di informatica', explain: 'Spiega l\'argomento «{t}» in modo semplice, con un esempio', fromKB: '📘 dal manuale', quiz: '🧪 Interrogami di informatica', kbNote: 'Dai bit alle reti neurali. Tocca un argomento.', teachOn: 'Modalità prof: passo passo con domande', ask: '🤖 Spiega di più', _n: '🇮🇹 Italiano', _ai: 'italiano', title: 'Jarvis Mini', sub: 'IA nel browser — funziona offline', back: '← Sito', on: '🌐 online', off: '✈ offline', step1: 'Scegli un cervello', step2: 'Chatta', dl: 'Scarica {b} · {s}', run: '▶ Avvia {b}', working: '✓ Attivo', del: '🗑 Elimina modelli', delQ: 'Eliminare tutti i modelli scaricati?', deleted: '🗑 Modelli eliminati.', what: 'Cosa significa «B»?', i1: 'B = un miliardo di «pesi» (numeri) nella rete neurale. Più B = più intelligente, ma più pesante e lento.', i2: 'Il modello si scarica una volta e resta nel browser. Poi funziona offline.', i3: '⚠ Scarica con Wi-Fi — i modelli sono grandi. Una piccola IA può sbagliare.', speed: 'Velocità', smart: 'Intelligenza', have: '✓ scaricato', gb: 'GB', mb: 'MB', s_n: 'Mini', s_d: 'Veloce e leggero. Per ogni telefono.', m_n: 'Medio', m_d: 'Più sveglio e ancora rapido.', l_n: 'Grande', l_d: 'Il più sveglio per portatile.', x_n: 'Gigante', x_d: 'Cervello potente per PC con GPU.', tPhone: '📱 Telefono', tFast: '⚡ Veloce', tRec: '⭐ Consigliato', tPC: '💻 PC', tGPU: '🎮 GPU', tTop: '🏆 Il più sveglio', noGpu: 'Serve un PC con GPU (WebGPU)', unload: 'Scarico il modello precedente…', fromMem: 'Carico dalla memoria…', dling: 'Scarico {n} {b}… non chiudere la pagina', prog: '{n} {b}: {a} / {t} MB', ready: '✅ {n} {b} pronto in {s} s · {dev}. Scrivi!', gpu: '⚡ GPU', cpu: '🧮 CPU', fail: '❌ Errore:', tNet: 'Controlla internet.', tMem: 'Memoria insufficiente — scegli più piccolo.', tOther: 'Prova più piccolo o ricarica.', ph: 'Scrivi un messaggio…', hintStart: 'Prima scarica un cervello ☝️', hintReady: 'Ciao! Chiedimi qualcosa 👇', silent: '(silenzio 🤐)', tps: '{v} token/s · offline', err: '⚠ Errore:', c: ['Dimmi una curiosità', 'Inventa un indovinello', 'Cos\'è una rete neurale?', 'Nomi per un gatto'], sys: 'Sei Jarvis Mini, un assistente gentile che funziona offline sul dispositivo. Rispondi breve e chiaro.' },
+pt: { kbT: 'Livro de informática', teach: '🎓 Professor de informática', explain: 'Explique o tema «{t}» de forma simples, com um exemplo', fromKB: '📘 do livro', quiz: '🧪 Me teste em informática', kbNote: 'Dos bits às redes neurais. Toque num tema.', teachOn: 'Modo professor: passo a passo com perguntas', ask: '🤖 Explicar mais', _n: '🇧🇷 Português', _ai: 'português', title: 'Jarvis Mini', sub: 'IA no navegador — funciona sem internet', back: '← Site', on: '🌐 online', off: '✈ offline', step1: 'Escolha um cérebro', step2: 'Converse', dl: 'Baixar {b} · {s}', run: '▶ Iniciar {b}', working: '✓ Funcionando', del: '🗑 Apagar modelos', delQ: 'Apagar todos os modelos baixados?', deleted: '🗑 Modelos apagados.', what: 'O que significa «B»?', i1: 'B = um bilhão de «pesos» (números) na rede neural. Mais B = mais inteligente, mas mais pesado e lento.', i2: 'O modelo é baixado uma vez e fica no navegador. Depois funciona sem internet.', i3: '⚠ Baixe no Wi-Fi — os modelos são grandes. Uma IA pequena pode errar.', speed: 'Velocidade', smart: 'Inteligência', have: '✓ baixado', gb: 'GB', mb: 'MB', s_n: 'Mini', s_d: 'Rápido e leve. Para qualquer celular.', m_n: 'Médio', m_d: 'Mais esperto e ainda rápido.', l_n: 'Grande', l_d: 'O mais esperto para notebook.', x_n: 'Gigante', x_d: 'Cérebro potente para PC com GPU.', tPhone: '📱 Celular', tFast: '⚡ Rápido', tRec: '⭐ Recomendado', tPC: '💻 PC', tGPU: '🎮 GPU', tTop: '🏆 O mais esperto', noGpu: 'Precisa de PC com GPU (WebGPU)', unload: 'Descarregando modelo anterior…', fromMem: 'Carregando da memória…', dling: 'Baixando {n} {b}… não feche a página', prog: '{n} {b}: {a} / {t} MB', ready: '✅ {n} {b} pronto em {s} s · {dev}. Escreva!', gpu: '⚡ GPU', cpu: '🧮 CPU', fail: '❌ Falhou:', tNet: 'Verifique a internet.', tMem: 'Memória insuficiente — escolha menor.', tOther: 'Tente menor ou recarregue.', ph: 'Escreva uma mensagem…', hintStart: 'Primeiro baixe um cérebro ☝️', hintReady: 'Oi! Pergunte algo 👇', silent: '(silêncio 🤐)', tps: '{v} tokens/s · offline', err: '⚠ Erro:', c: ['Conte uma curiosidade', 'Invente uma charada', 'O que é uma rede neural?', 'Nomes para um gato'], sys: 'Você é Jarvis Mini, um assistente amigável que funciona offline no dispositivo. Responda curto e claro.' },
+pl: { kbT: 'Podręcznik informatyki', teach: '🎓 Nauczyciel informatyki', explain: 'Wyjaśnij temat „{t}” prosto, z przykładem', fromKB: '📘 z podręcznika', quiz: '🧪 Sprawdź mnie z informatyki', kbNote: 'Od bitów do sieci neuronowych. Kliknij temat.', teachOn: 'Tryb nauczyciela: krok po kroku z pytaniami', ask: '🤖 Wyjaśnij więcej', _n: '🇵🇱 Polski', _ai: 'polsku', title: 'Jarvis Mini', sub: 'AI w przeglądarce — działa bez internetu', back: '← Strona', on: '🌐 online', off: '✈ offline', step1: 'Wybierz mózg', step2: 'Rozmawiaj', dl: 'Pobierz {b} · {s}', run: '▶ Uruchom {b}', working: '✓ Działa', del: '🗑 Usuń modele', delQ: 'Usunąć wszystkie pobrane modele?', deleted: '🗑 Modele usunięte.', what: 'Co znaczy „B”?', i1: 'B = miliard „wag” (liczb) w sieci neuronowej. Więcej B = mądrzejszy, ale cięższy i wolniejszy.', i2: 'Model pobiera się raz i zostaje w przeglądarce. Potem działa bez internetu.', i3: '⚠ Pobieraj przez Wi-Fi — modele są duże. Mały AI może się mylić.', speed: 'Szybkość', smart: 'Rozum', have: '✓ pobrany', gb: 'GB', mb: 'MB', s_n: 'Maluch', s_d: 'Szybki i lekki. Na każdy telefon.', m_n: 'Średni', m_d: 'Mądrzejszy i wciąż szybki.', l_n: 'Duży', l_d: 'Najmądrzejszy na laptopa.', x_n: 'Gigant', x_d: 'Potężny mózg dla PC z kartą graficzną.', tPhone: '📱 Telefon', tFast: '⚡ Szybki', tRec: '⭐ Polecany', tPC: '💻 PC', tGPU: '🎮 Karta graf.', tTop: '🏆 Najmądrzejszy', noGpu: 'Wymaga PC z kartą graficzną (WebGPU)', unload: 'Zwalniam poprzedni model…', fromMem: 'Wczytuję z pamięci…', dling: 'Pobieram {n} {b}… nie zamykaj strony', prog: '{n} {b}: {a} / {t} MB', ready: '✅ {n} {b} gotowy w {s} s · {dev}. Pisz!', gpu: '⚡ karta graficzna', cpu: '🧮 procesor', fail: '❌ Błąd:', tNet: 'Sprawdź internet.', tMem: 'Za mało pamięci — wybierz mniejszy.', tOther: 'Spróbuj mniejszy lub odśwież.', ph: 'Napisz wiadomość…', hintStart: 'Najpierw pobierz mózg ☝️', hintReady: 'Cześć! Zapytaj o coś 👇', silent: '(milczy 🤐)', tps: '{v} tokenów/s · offline', err: '⚠ Błąd:', c: ['Powiedz ciekawostkę', 'Wymyśl zagadkę', 'Co to sieć neuronowa?', 'Imiona dla kota'], sys: 'Jesteś Jarvis Mini, miłym asystentem działającym offline na urządzeniu. Odpowiadaj krótko i jasno.' },
+tr: { kbT: 'Bilişim ders kitabı', teach: '🎓 Bilişim öğretmeni', explain: '«{t}» konusunu basitçe, örnekle anlat', fromKB: '📘 ders kitabından', quiz: '🧪 Beni bilişimden sına', kbNote: 'Bitlerden sinir ağlarına. Bir konuya dokun.', teachOn: 'Öğretmen modu: adım adım ve sorularla', ask: '🤖 Daha çok anlat', _n: '🇹🇷 Türkçe', _ai: 'Türkçe', title: 'Jarvis Mini', sub: 'Tarayıcıda yapay zekâ — internetsiz çalışır', back: '← Site', on: '🌐 çevrimiçi', off: '✈ çevrimdışı', step1: 'Bir beyin seç', step2: 'Sohbet et', dl: '{b} indir · {s}', run: '▶ {b} başlat', working: '✓ Çalışıyor', del: '🗑 Modelleri sil', delQ: 'İndirilen tüm modeller silinsin mi?', deleted: '🗑 Modeller silindi.', what: '«B» ne demek?', i1: 'B, sinir ağındaki bir milyar «ağırlık» (sayı) demek. Daha çok B = daha akıllı ama daha ağır ve yavaş.', i2: 'Model bir kez iner ve tarayıcıda kalır. Sonra internetsiz çalışır.', i3: '⚠ Wi-Fi ile indir — modeller büyük. Küçük yapay zekâ hata yapabilir.', speed: 'Hız', smart: 'Akıl', have: '✓ indirildi', gb: 'GB', mb: 'MB', s_n: 'Minik', s_d: 'Hızlı ve hafif. Her telefona.', m_n: 'Orta', m_d: 'Daha akıllı, hâlâ hızlı.', l_n: 'Büyük', l_d: 'Dizüstü için en akıllısı.', x_n: 'Dev', x_d: 'Ekran kartlı PC için güçlü beyin.', tPhone: '📱 Telefon', tFast: '⚡ Hızlı', tRec: '⭐ Önerilen', tPC: '💻 PC', tGPU: '🎮 Ekran kartı', tTop: '🏆 En akıllı', noGpu: 'Ekran kartlı PC gerekir (WebGPU)', unload: 'Önceki model kaldırılıyor…', fromMem: 'Cihaz belleğinden yükleniyor…', dling: '{n} {b} iniyor… sayfayı kapatma', prog: '{n} {b}: {a} / {t} MB', ready: '✅ {n} {b} {s} sn\'de hazır · {dev}. Yaz!', gpu: '⚡ ekran kartı', cpu: '🧮 işlemci', fail: '❌ Olmadı:', tNet: 'İnterneti kontrol et.', tMem: 'Bellek yetmedi — daha küçük seç.', tOther: 'Daha küçüğünü dene ya da yenile.', ph: 'Mesaj yaz…', hintStart: 'Önce bir beyin indir ☝️', hintReady: 'Merhaba! Bana bir şey sor 👇', silent: '(sessiz 🤐)', tps: '{v} token/sn · internetsiz', err: '⚠ Hata:', c: ['İlginç bir bilgi söyle', 'Bir bilmece uydur', 'Sinir ağı nedir?', 'Kedi için isimler'], sys: 'Sen Jarvis Mini\'sin, cihazda internetsiz çalışan dost canlısı bir asistansın. Kısa ve net cevap ver.' },
+zh: { kbT: '信息技术课本', teach: '🎓 信息技术老师', explain: '请用简单的话并举例讲解“{t}”', fromKB: '📘 来自课本', quiz: '🧪 考考我信息技术', kbNote: '从比特到神经网络。点一个主题。', teachOn: '老师模式：一步步讲解并提问', ask: '🤖 详细讲解', _n: '🇨🇳 中文', _ai: '中文', title: '迷你贾维斯', sub: '浏览器里的 AI —— 无需联网', back: '← 网站', on: '🌐 在线', off: '✈ 离线', step1: '选择大脑', step2: '聊天', dl: '下载 {b} · {s}', run: '▶ 启动 {b}', working: '✓ 运行中', del: '🗑 删除模型', delQ: '删除此设备上所有已下载的模型？', deleted: '🗑 模型已删除。', what: '“B” 是什么意思？', i1: 'B 表示神经网络里的十亿个“权重”（数字）。B 越大越聪明，但也越大越慢。', i2: '模型只需下载一次，保存在浏览器里。之后完全离线运行。', i3: '⚠ 请用 Wi-Fi 下载——模型很大。小模型可能会出错。', speed: '速度', smart: '智力', have: '✓ 已下载', gb: 'GB', mb: 'MB', s_n: '小不点', s_d: '又快又轻，适合任何手机。', m_n: '中号', m_d: '更聪明，依然很快。', l_n: '大号', l_d: '笔记本上最聪明。', x_n: '巨人', x_d: '为带显卡的电脑准备的强大大脑。', tPhone: '📱 手机', tFast: '⚡ 快速', tRec: '⭐ 推荐', tPC: '💻 电脑', tGPU: '🎮 显卡', tTop: '🏆 最聪明', noGpu: '需要带显卡的电脑 (WebGPU)', unload: '正在卸载上一个模型…', fromMem: '正在从设备读取…', dling: '正在下载 {n} {b}… 请勿关闭页面', prog: '{n} {b}：{a} / {t} MB', ready: '✅ {n} {b} 已就绪（{s} 秒）· {dev}。开始聊天吧！', gpu: '⚡ 显卡', cpu: '🧮 处理器', fail: '❌ 失败：', tNet: '请检查网络。', tMem: '内存不足——请选更小的模型。', tOther: '试试更小的模型或刷新页面。', ph: '输入消息…', hintStart: '先在上面下载一个大脑 ☝️', hintReady: '你好！问我点什么吧 👇', silent: '（沉默 🤐）', tps: '{v} 词元/秒 · 离线', err: '⚠ 错误：', c: ['讲个有趣的事实', '编一个谜语', '什么是神经网络？', '给猫起名字'], sys: '你是迷你贾维斯，一个在用户设备上离线运行的友好助手。回答简短清楚。' },
+ja: { kbT: '情報の教科書', teach: '🎓 情報の先生', explain: '「{t}」をかんたんに、例を使って説明して', fromKB: '📘 教科書より', quiz: '🧪 情報のクイズを出して', kbNote: 'ビットからニューラルネットまで。テーマをタップ。', teachOn: '先生モード：ステップごとに説明してクイズも', ask: '🤖 くわしく説明', _n: '🇯🇵 日本語', _ai: '日本語', title: 'ジャーヴィス・ミニ', sub: 'ブラウザで動くAI — オフラインOK', back: '← サイト', on: '🌐 オンライン', off: '✈ オフライン', step1: '脳をえらぶ', step2: 'おしゃべり', dl: '{b} をダウンロード · {s}', run: '▶ {b} を起動', working: '✓ 動作中', del: '🗑 モデルを削除', delQ: 'ダウンロードしたモデルをすべて削除しますか？', deleted: '🗑 削除しました。', what: '「B」ってなに？', i1: 'B はニューラルネットの中の10億個の「重み」（数）。Bが多いほど賢いけど、重くて遅い。', i2: 'モデルは一度だけダウンロードされ、ブラウザに保存。その後はオフラインで動きます。', i3: '⚠ Wi-Fiでダウンロードしてね。小さいAIはまちがえることも。', speed: '速さ', smart: '賢さ', have: '✓ 保存済み', gb: 'GB', mb: 'MB', s_n: 'ちびっこ', s_d: '速くて軽い。どのスマホでも。', m_n: 'ミドル', m_d: 'もっと賢くて、まだ速い。', l_n: 'ラージ', l_d: 'ノートPCで一番賢い。', x_n: 'ジャイアント', x_d: 'GPU付きPC向けの強力な脳。', tPhone: '📱 スマホ', tFast: '⚡ 速い', tRec: '⭐ おすすめ', tPC: '💻 PC', tGPU: '🎮 GPU', tTop: '🏆 最も賢い', noGpu: 'GPU付きPCが必要 (WebGPU)', unload: '前のモデルを解放中…', fromMem: '端末から読み込み中…', dling: '{n} {b} をダウンロード中… ページを閉じないで', prog: '{n} {b}：{a} / {t} MB', ready: '✅ {n} {b} 準備完了（{s}秒）· {dev}。話しかけてね！', gpu: '⚡ GPU', cpu: '🧮 CPU', fail: '❌ 失敗：', tNet: 'ネット接続を確認してね。', tMem: 'メモリ不足 — 小さいモデルを選んで。', tOther: '小さいモデルを試すか再読み込みして。', ph: 'メッセージを入力…', hintStart: 'まず上で脳をダウンロード ☝️', hintReady: 'こんにちは！なんでも聞いてね 👇', silent: '（だんまり 🤐）', tps: '{v} トークン/秒 · オフライン', err: '⚠ エラー：', c: ['おもしろい豆知識', 'なぞなぞを作って', 'ニューラルネットとは？', '猫の名前を考えて'], sys: 'あなたはジャーヴィス・ミニ、ユーザーの端末でオフライン動作するやさしいアシスタントです。短くわかりやすく答えてください。' },
+};
+// ===== УЧЕБНИК ИНФОРМАТИКИ (встроенный, работает без интернета) =====
+const L2 = {
+ru: { mChat: '💬 Обычный', mCode: '👨‍💻 Программист', codeNote: '👨‍💻 Мозги-программисты (Qwen Coder): пишут код на C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL и других языках. Приложения на HTML можно сразу запустить ▶.', pvT: '▶ Твоё приложение', close: '✕ Закрыть', copy: '📋 Копировать', copied: '✓ Скопировано', save: '💾 Скачать', runC: '▶ Запустить', runTip: 'Этот язык нельзя запустить в браузере — скопируй код в компилятор (C++ и Python — онлайн-компилятор, Java/Kotlin — CodeOnTheGo).', codeReady: '👨‍💻 Режим программиста. Напиши, какое приложение сделать!', cc: ['Сделай калькулятор на HTML', 'Игра «Змейка» на HTML', 'Hello world на C++', 'Объясни указатели в C++', 'Список дел на Python'] },
+en: { mChat: '💬 Normal', mCode: '👨‍💻 Programmer', codeNote: '👨‍💻 Programmer brains (Qwen Coder): write code in C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL and more. HTML apps can be run right away ▶.', pvT: '▶ Your app', close: '✕ Close', copy: '📋 Copy', copied: '✓ Copied', save: '💾 Download', runC: '▶ Run', runTip: 'This language can\'t run in the browser — paste the code into a compiler.', codeReady: '👨‍💻 Programmer mode. Tell me what app to build!', cc: ['Make a calculator in HTML', 'Snake game in HTML', 'Hello world in C++', 'Explain pointers in C++', 'To-do list in Python'] },
+uk: { mChat: '💬 Звичайний', mCode: '👨‍💻 Програміст', codeNote: '👨‍💻 Мізки-програмісти (Qwen Coder): пишуть код на C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL та інших мовах. HTML-застосунки можна одразу запустити ▶.', pvT: '▶ Твій застосунок', close: '✕ Закрити', copy: '📋 Копіювати', copied: '✓ Скопійовано', save: '💾 Завантажити', runC: '▶ Запустити', runTip: 'Цю мову не запустити в браузері — скопіюй код у компілятор.', codeReady: '👨‍💻 Режим програміста. Напиши, який застосунок зробити!', cc: ['Зроби калькулятор на HTML', 'Гра «Змійка» на HTML', 'Hello world на C++', 'Поясни вказівники в C++', 'Список справ на Python'] },
+es: { mChat: '💬 Normal', mCode: '👨‍💻 Programador', codeNote: '👨‍💻 Cerebros programadores (Qwen Coder): escriben código en C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL y más. Las apps HTML se pueden ejecutar ▶.', pvT: '▶ Tu app', close: '✕ Cerrar', copy: '📋 Copiar', copied: '✓ Copiado', save: '💾 Descargar', runC: '▶ Ejecutar', runTip: 'Este lenguaje no se ejecuta en el navegador — pega el código en un compilador.', codeReady: '👨‍💻 Modo programador. ¡Dime qué app crear!', cc: ['Haz una calculadora en HTML', 'Juego de la serpiente en HTML', 'Hello world en C++', 'Explica los punteros en C++', 'Lista de tareas en Python'] },
+de: { mChat: '💬 Normal', mCode: '👨‍💻 Programmierer', codeNote: '👨‍💻 Programmierer-Gehirne (Qwen Coder): schreiben Code in C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL und mehr. HTML-Apps kann man sofort starten ▶.', pvT: '▶ Deine App', close: '✕ Schließen', copy: '📋 Kopieren', copied: '✓ Kopiert', save: '💾 Herunterladen', runC: '▶ Starten', runTip: 'Diese Sprache läuft nicht im Browser — kopiere den Code in einen Compiler.', codeReady: '👨‍💻 Programmierer-Modus. Sag mir, welche App ich bauen soll!', cc: ['Taschenrechner in HTML', 'Snake-Spiel in HTML', 'Hello world in C++', 'Erkläre Zeiger in C++', 'To-do-Liste in Python'] },
+fr: { mChat: '💬 Normal', mCode: '👨‍💻 Programmeur', codeNote: '👨‍💻 Cerveaux programmeurs (Qwen Coder) : écrivent du code en C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL et plus. Les apps HTML se lancent tout de suite ▶.', pvT: '▶ Ton app', close: '✕ Fermer', copy: '📋 Copier', copied: '✓ Copié', save: '💾 Télécharger', runC: '▶ Lancer', runTip: 'Ce langage ne tourne pas dans le navigateur — colle le code dans un compilateur.', codeReady: '👨‍💻 Mode programmeur. Dis-moi quelle app créer !', cc: ['Fais une calculatrice en HTML', 'Jeu du serpent en HTML', 'Hello world en C++', 'Explique les pointeurs en C++', 'Liste de tâches en Python'] },
+it: { mChat: '💬 Normale', mCode: '👨‍💻 Programmatore', codeNote: '👨‍💻 Cervelli programmatori (Qwen Coder): scrivono codice in C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL e altro. Le app HTML si avviano subito ▶.', pvT: '▶ La tua app', close: '✕ Chiudi', copy: '📋 Copia', copied: '✓ Copiato', save: '💾 Scarica', runC: '▶ Avvia', runTip: 'Questo linguaggio non gira nel browser — incolla il codice in un compilatore.', codeReady: '👨‍💻 Modalità programmatore. Dimmi che app creare!', cc: ['Fai una calcolatrice in HTML', 'Gioco del serpente in HTML', 'Hello world in C++', 'Spiega i puntatori in C++', 'Lista di cose da fare in Python'] },
+pt: { mChat: '💬 Normal', mCode: '👨‍💻 Programador', codeNote: '👨‍💻 Cérebros programadores (Qwen Coder): escrevem código em C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL e mais. Apps HTML rodam na hora ▶.', pvT: '▶ Seu app', close: '✕ Fechar', copy: '📋 Copiar', copied: '✓ Copiado', save: '💾 Baixar', runC: '▶ Executar', runTip: 'Esta linguagem não roda no navegador — cole o código num compilador.', codeReady: '👨‍💻 Modo programador. Diga que app criar!', cc: ['Faça uma calculadora em HTML', 'Jogo da cobrinha em HTML', 'Hello world em C++', 'Explique ponteiros em C++', 'Lista de tarefas em Python'] },
+pl: { mChat: '💬 Zwykły', mCode: '👨‍💻 Programista', codeNote: '👨‍💻 Mózgi-programiści (Qwen Coder): piszą kod w C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL i innych. Aplikacje HTML można od razu uruchomić ▶.', pvT: '▶ Twoja aplikacja', close: '✕ Zamknij', copy: '📋 Kopiuj', copied: '✓ Skopiowano', save: '💾 Pobierz', runC: '▶ Uruchom', runTip: 'Tego języka nie uruchomisz w przeglądarce — wklej kod do kompilatora.', codeReady: '👨‍💻 Tryb programisty. Napisz, jaką aplikację zrobić!', cc: ['Zrób kalkulator w HTML', 'Gra „Wąż” w HTML', 'Hello world w C++', 'Wyjaśnij wskaźniki w C++', 'Lista zadań w Pythonie'] },
+tr: { mChat: '💬 Normal', mCode: '👨‍💻 Programcı', codeNote: '👨‍💻 Programcı beyinler (Qwen Coder): C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL ve daha fazlasında kod yazar. HTML uygulamaları hemen çalışır ▶.', pvT: '▶ Uygulaman', close: '✕ Kapat', copy: '📋 Kopyala', copied: '✓ Kopyalandı', save: '💾 İndir', runC: '▶ Çalıştır', runTip: 'Bu dil tarayıcıda çalışmaz — kodu bir derleyiciye yapıştır.', codeReady: '👨‍💻 Programcı modu. Hangi uygulamayı yapayım?', cc: ['HTML ile hesap makinesi yap', 'HTML ile yılan oyunu', 'C++ ile Hello world', 'C++ işaretçilerini anlat', 'Python ile yapılacaklar listesi'] },
+zh: { mChat: '💬 普通', mCode: '👨‍💻 程序员', codeNote: '👨‍💻 程序员大脑（Qwen Coder）：会写 C++、Python、Java、Kotlin、JavaScript、C#、Go、Rust、Swift、PHP、SQL 等代码。HTML 应用可直接运行 ▶。', pvT: '▶ 你的应用', close: '✕ 关闭', copy: '📋 复制', copied: '✓ 已复制', save: '💾 下载', runC: '▶ 运行', runTip: '这种语言不能在浏览器里运行——请把代码复制到编译器。', codeReady: '👨‍💻 程序员模式。告诉我要做什么应用！', cc: ['用 HTML 做一个计算器', '用 HTML 做贪吃蛇', 'C++ 的 Hello world', '讲解 C++ 指针', '用 Python 做待办清单'] },
+ja: { mChat: '💬 ふつう', mCode: '👨‍💻 プログラマー', codeNote: '👨‍💻 プログラマー脳（Qwen Coder）：C++、Python、Java、Kotlin、JavaScript、C#、Go、Rust、Swift、PHP、SQL などでコードを書きます。HTML アプリはすぐ実行できます ▶。', pvT: '▶ きみのアプリ', close: '✕ 閉じる', copy: '📋 コピー', copied: '✓ コピーしました', save: '💾 ダウンロード', runC: '▶ 実行', runTip: 'この言語はブラウザで動かせません — コンパイラにコードを貼ってね。', codeReady: '👨‍💻 プログラマーモード。作りたいアプリを教えて！', cc: ['HTML で電卓を作って', 'HTML でヘビゲーム', 'C++ で Hello world', 'C++ のポインタを説明して', 'Python で ToDo リスト'] },
+};
+Object.assign(L2.ru, { thr: 'потоков: {n}', cpuRetry: '⚙️ Не вышло — пробую другой способ запуска…', ru_net: 'не получилось скачать модель. Проверь интернет и попробуй ещё раз (скачивание продолжится).', ru_mem: 'телефону не хватило памяти. Закрой другие вкладки и приложения или выбери мозг поменьше.', ru_disk: 'в браузере не хватает места или он не даёт сохранить файл. Освободи память телефона и не используй режим инкогнито.', ru_old: 'браузер устарел. Обнови Chrome в Play Маркете.', ru_other: 'что-то пошло не так. Нажми «🗑 Удалить модели» и скачай мозг заново.', errHelp: '📸 Сделай скриншот этого сообщения и пришли мне — я пойму, что исправить.' });
+Object.assign(L2.en, { thr: 'threads: {n}', cpuRetry: '⚙️ Didn\'t work — trying another way to start…', ru_net: 'could not download the model. Check the internet and try again (the download resumes).', ru_mem: 'not enough memory. Close other tabs/apps or pick a smaller brain.', ru_disk: 'the browser has no space or blocks saving. Free up storage and don\'t use incognito.', ru_old: 'the browser is too old. Update Chrome.', ru_other: 'something went wrong. Tap «🗑 Delete models» and download again.', errHelp: '📸 Take a screenshot of this message and send it to the developer.' });
+for (const k in L2) Object.assign(L[k], L2[k]);
+const SYS_CODE = 'You are Jarvis Mini Coder, an expert programmer who knows C++, C, Python, Java, Kotlin, JavaScript, TypeScript, HTML, CSS, C#, Go, Rust, Swift, PHP, Ruby, Lua, SQL, Bash and other languages. When the user asks to make an app or a game without naming a language, write ONE complete self-contained HTML file (HTML + CSS + JavaScript in one file, no external libraries) that works on a phone. Always give the FULL code in one fenced code block with the language name (```html, ```cpp, ```python ...), then 2-4 short sentences explaining how it works. Write correct, simple, well-commented code.';
+
+const KB = [
+['📗 Основы', 'Что такое информатика', 'информатик наука компьютер', 'Информатика — наука о том, как хранить, передавать и обрабатывать информацию с помощью компьютеров. Главные разделы: устройство компьютера, кодирование информации, алгоритмы и программирование, сети и интернет, базы данных, безопасность и искусственный интеллект.'],
+['📗 Основы', 'Информация и её единицы', 'информаци бит байт килобайт мегабайт гигабайт терабайт единиц объём размер bit byte kilobyte megabyte', 'Самая маленькая единица информации — бит (0 или 1). 1 байт = 8 бит. 1 КБ = 1024 байта, 1 МБ = 1024 КБ, 1 ГБ = 1024 МБ, 1 ТБ = 1024 ГБ. Одним байтом можно закодировать 2^8 = 256 разных значений. Формула: N = 2^i, где N — сколько вариантов, i — сколько бит нужно.'],
+['📗 Основы', 'Системы счисления', 'систем счислен двоичн восьмерич шестнадцатерич перевод основан hex binary hexadecimal decimal', 'Десятичная система — цифры 0–9. Двоичная — только 0 и 1, на ней работает компьютер. Перевод из десятичной в двоичную: делим число на 2 и записываем остатки снизу вверх (13 → 1101). Из двоичной в десятичную: 1101 = 1·8 + 1·4 + 0·2 + 1·1 = 13. Шестнадцатеричная: 0–9 и A–F (A=10 … F=15), одна её цифра = 4 бита, например FF = 255.'],
+['📗 Основы', 'Кодирование текста', 'кодирован текст ascii unicode utf символ кодиров encoding', 'Каждой букве компьютер ставит в соответствие число — код. ASCII — старая таблица на 128 символов (латиница, цифры, знаки), например «A» = 65. Unicode — общая таблица для всех языков мира и эмодзи. UTF-8 — способ хранить Unicode: латиница занимает 1 байт, русская буква 2 байта, эмодзи 4 байта.'],
+['📗 Основы', 'Кодирование картинок и звука', 'изображен картинк пиксел rgb цвет растр вектор звук частот дискретиз разрешен image pixel sound', 'Растровая картинка — сетка пикселей. Цвет пикселя задаётся тремя числами RGB (красный, зелёный, синий) от 0 до 255, это 24 бита = 16,7 млн цветов. Размер картинки = ширина × высота × бит на пиксель. Векторная картинка хранит фигуры формулами и не теряет качество при увеличении. Звук записывают, много раз в секунду измеряя громкость: частота дискретизации 44 100 Гц.'],
+['🖥 Компьютер', 'Устройство компьютера', 'устройств компьютер процессор памят озу оперативн ssd диск видеокарт материнск cpu ram gpu hardware', 'Процессор (CPU) выполняет команды программ, его скорость измеряют в гигагерцах и числе ядер. Оперативная память (ОЗУ) хранит то, с чем работаешь сейчас; она быстрая, но очищается при выключении. Накопитель (SSD или HDD) хранит файлы постоянно. Видеокарта (GPU) рисует картинку и хорошо умеет считать много простых задач сразу, поэтому на ней обучают нейросети. Всё соединяет материнская плата.'],
+['🖥 Компьютер', 'Операционная система и файлы', 'операционн систем windows linux android файл папк расширен путь', 'Операционная система (Windows, macOS, Linux, Android, iOS) управляет устройством и запускает программы. Файл — именованная порция данных; расширение показывает тип: .txt текст, .jpg картинка, .mp3 звук, .exe или .apk программа. Файлы лежат в папках, путь к файлу например C:\\Игры\\save.txt или /storage/emulated/0/Download/file.txt.'],
+['🧩 Логика', 'Логика: И, ИЛИ, НЕ', 'логик истин ложь and or not и или не таблиц высказыван logic boolean', 'Логическое выражение бывает истинным (1) или ложным (0). НЕ (not) меняет значение на противоположное. И (and) истинно, только если обе части истинны. ИЛИ (or) истинно, если хотя бы одна часть истинна. Таблица для И: 0 и 0 = 0, 0 и 1 = 0, 1 и 0 = 0, 1 и 1 = 1. Для ИЛИ: 0 или 0 = 0, остальные варианты = 1. Порядок действий: сначала НЕ, потом И, потом ИЛИ.'],
+['🧩 Алгоритмы', 'Алгоритмы', 'алгоритм блок схем исполнител свойств algorithm flowchart', 'Алгоритм — точная последовательность шагов для решения задачи. Свойства: понятность, точность, конечность (когда-то заканчивается), результативность. Виды: линейный (шаги по порядку), ветвление (если… то… иначе), цикл (повторение). Алгоритмы рисуют блок-схемами: овал — начало и конец, прямоугольник — действие, ромб — условие.'],
+['💻 Программирование', 'Переменные и типы данных', 'переменн тип данных int float str bool строк числ присваиван variable', 'Переменная — «коробка» с именем, где хранится значение. В Python: x = 5. Основные типы: int — целое число (5), float — дробное (3.14), str — строка ("привет"), bool — True или False. Тип можно менять: int("42") даёт 42, str(7) даёт "7". Ввод и вывод: name = input(); print("Привет,", name).'],
+['💻 Программирование', 'Условия if / else', 'услови if else elif ветвлен сравнен condition', 'Условие выбирает, что делать. Python:\nif age >= 13:\n    print("Можно")\nelif age >= 10:\n    print("С родителями")\nelse:\n    print("Рано")\nСравнения: == равно, != не равно, <, >, <=, >=. Объединение условий: and, or, not.'],
+['💻 Программирование', 'Циклы for и while', 'цикл for while range повтор итерац break continue loop', 'Цикл повторяет действия. for i in range(5): print(i) выведет 0, 1, 2, 3, 4. while повторяет, пока условие истинно: while hp > 0: hp -= 10. break сразу выходит из цикла, continue переходит к следующему шагу. Осторожно: если условие while никогда не станет ложным, получится бесконечный цикл.'],
+['💻 Программирование', 'Функции', 'функци def return аргумент параметр процедур function', 'Функция — кусок кода с именем, который можно вызывать много раз.\ndef square(x):\n    return x * x\nprint(square(4))  # 16\nx — параметр, return возвращает результат. Функции делают программу короче и понятнее: один раз написал, много раз используешь.'],
+['💻 Программирование', 'Списки и массивы', 'список массив list индекс append len элемент array', 'Список хранит много значений: a = [3, 1, 4]. Нумерация (индексы) начинается с 0: a[0] = 3. len(a) — длина, a.append(5) добавляет элемент в конец, sum(a) — сумма, max(a) — максимум. Перебор: for x in a: print(x). Срез a[1:3] берёт элементы с индексами 1 и 2.'],
+['💻 Программирование', 'Строки', 'строк str символ срез upper lower split replace string', 'Строка — последовательность символов: s = "Привет". s[0] = "П", len(s) = 6. Полезные методы: s.upper() делает все буквы большими, s.lower() маленькими, s.replace("а", "о") заменяет буквы, s.split() разбивает строку на слова. Строки можно склеивать: "Ко" + "т" = "Кот".'],
+['📈 Алгоритмы', 'Сортировка и сложность', 'сортировк пузыр быстр сложност o(n большое о эффективн sort complexity', 'Сортировка упорядочивает данные. Пузырьковая сортировка много раз сравнивает соседей и меняет их местами, это медленно: O(n²). Быстрая сортировка и сортировка слиянием работают за O(n log n). O-большое показывает, как растёт время работы с ростом данных: O(1) — мгновенно, O(n) — пропорционально размеру, O(n²) — очень медленно на больших данных. В Python есть готовая sorted(a).'],
+['📈 Алгоритмы', 'Поиск: линейный и бинарный', 'поиск бинарн линейн двоичн половин search', 'Линейный поиск проверяет элементы по очереди: O(n). Бинарный (двоичный) поиск работает только в отсортированном списке: смотрим на середину, отбрасываем половину, где искомого быть не может, и повторяем. Это O(log n): среди 1 000 000 чисел нужно всего около 20 шагов.'],
+['📈 Алгоритмы', 'Рекурсия', 'рекурс факториал фибоначчи сам себя recursion factorial', 'Рекурсия — когда функция вызывает сама себя. Нужен базовый случай, на котором она останавливается.\ndef fact(n):\n    if n <= 1: return 1\n    return n * fact(n - 1)\nfact(5) = 120. Без базового случая программа упадёт с ошибкой «слишком глубокая рекурсия».'],
+['📈 Алгоритмы', 'Структуры данных', 'структур данных стек очеред словар dict дерев граф хеш stack queue dictionary tree graph', 'Стек — «стопка тарелок»: последним положил, первым взял (LIFO). Очередь — первым пришёл, первым ушёл (FIFO). Словарь (dict) хранит пары ключ → значение: d = {"кот": "cat"}, d["кот"] даёт "cat"; поиск по ключу очень быстрый. Дерево — иерархия (папки на диске). Граф — точки и связи между ними (карта дорог, друзья в соцсети).'],
+['💻 Программирование', 'ООП: классы и объекты', 'ооп класс объект наследован инкапсуляц метод self class object inheritance', 'Объектно-ориентированное программирование: класс — чертёж, объект — вещь, сделанная по чертежу.\nclass Dog:\n    def __init__(self, name): self.name = name\n    def bark(self): print(self.name, "гав!")\nd = Dog("Рекс"); d.bark()\nТри идеи ООП: инкапсуляция (данные внутри объекта), наследование (класс берёт свойства другого класса), полиморфизм (одна команда по-разному работает у разных объектов).'],
+['💻 Программирование', 'Языки программирования', 'язык программирован python java javascript c++ kotlin компилятор интерпретатор', 'Python — простой, хорош для учёбы, ИИ и скриптов. JavaScript — для сайтов. Java и Kotlin — для Android-приложений. C++ — для быстрых игр и программ. Компилятор переводит всю программу в машинный код заранее, интерпретатор выполняет её строчка за строчкой. Ошибки бывают синтаксические (неправильно написал) и логические (программа работает, но неправильно).'],
+['🌐 Сети', 'Сети и интернет', 'сет интернет ip dns http https роутер сервер браузер wifi протокол network internet router', 'Интернет — сеть из миллионов компьютеров. У каждого устройства есть IP-адрес (например 192.168.1.5). DNS превращает имя сайта (example.com) в IP-адрес. Браузер просит страницу у сервера по протоколу HTTP; HTTPS — то же самое, но с шифрованием (замочек в адресной строке). Роутер раздаёт интернет дома по Wi-Fi.'],
+['🌐 Сети', 'Как делают сайты: HTML, CSS, JS', 'html css javascript сайт веб страниц тег', 'HTML — каркас страницы из тегов: <h1>Заголовок</h1>, <p>текст</p>, <a href="...">ссылка</a>. CSS отвечает за красоту: цвета, шрифты, анимации. JavaScript добавляет поведение: кнопки, игры, анимацию. Сайт можно бесплатно разместить, например, на GitHub Pages.'],
+['🗄 Данные', 'Базы данных и SQL', 'баз данных sql таблиц запрос select запис поле database', 'База данных хранит информацию в таблицах: строки — записи, столбцы — поля. SQL — язык запросов: SELECT name FROM users WHERE age > 12; выбирает имена всех, кому больше 12. Другие команды: INSERT (добавить запись), UPDATE (изменить), DELETE (удалить).'],
+['🗄 Данные', 'Электронные таблицы', 'таблиц excel ячейк формул сумм диаграмм', 'В Excel и Google Таблицах данные лежат в ячейках с адресами вроде A1 или B2. Формула начинается со знака =, например =A1+B1 или =СУММ(A1:A10). Относительная ссылка A1 меняется при копировании формулы, абсолютная $A$1 — нет. По данным можно строить диаграммы.'],
+['🔒 Безопасность', 'Кибербезопасность', 'безопасн парол фишинг вирус взлом двухфактор шифрован антивирус password security phishing virus', 'Надёжный пароль длинный (12+ символов) и свой для каждого сайта. Двухфакторная защита (код из SMS или приложения) спасает, даже если пароль украли. Фишинг — поддельные сайты и сообщения, которые выманивают пароль; проверяй адрес сайта. Не запускай файлы от незнакомцев и никому не сообщай коды из SMS. Шифрование превращает данные в «кашу», которую может прочитать только владелец ключа.'],
+['🤖 ИИ', 'Искусственный интеллект и нейросети', 'искусствен интеллект нейросет нейрон обучен машинн модел параметр вес llm neural network', 'Нейросеть состоит из «нейронов» с весами (числами). При обучении ей показывают много примеров, и веса понемногу подкручиваются, чтобы ошибок становилось меньше. Языковые модели (LLM) учатся угадывать следующее слово в огромном количестве текста. «B» в названии модели — миллиарды параметров: 0.5B, 3B, 7B. Чем больше параметров, тем модель умнее, но тяжелее.'],
+['🛠 Практика', 'Git и GitHub', 'git github коммит репозитор ветк версии', 'Git сохраняет историю изменений кода. Коммит — сохранённый «снимок» проекта, репозиторий — папка проекта вместе со всей историей, ветка — отдельная линия разработки. GitHub — сайт, где хранят репозитории и делают сайты через GitHub Pages.'],
+['🛠 Практика', 'Как делают приложения для Android', 'android приложени apk kotlin java activity app', 'Приложения для Android пишут на Kotlin или Java. Экран приложения — это Activity, разметка экрана описывается в XML. Готовое приложение собирают в файл .apk. Права доступа (камера, микрофон) приложение должно спрашивать у пользователя.'],
+['🛠 Практика', 'Моделирование и отладка', 'моделирован модел отладк ошибк debug тест', 'Модель — упрощённое описание реального объекта: карта, формула, игра-симулятор. Отладка — поиск ошибок в программе: читай текст ошибки, выводи значения переменных через print, проверяй программу по маленьким кусочкам. Тесты — небольшие проверки, что код работает правильно.'],
+['💻 Языки программирования', 'C++', 'c++ cpp си плюс плюс указател класс stl vector компилятор pointer', 'C++ — быстрый язык для игр, движков, программ и олимпиад. Программа: #include <iostream>\nint main() { std::cout << "Привет"; return 0; }\nПеременные с типом: int a = 5; double x = 2.5; std::string s = "hi";. Массивы и списки: std::vector<int> v = {1,2,3}; v.push_back(4);. Цикл: for (int i = 0; i < 10; i++) {...}. Функция: int sum(int a, int b) { return a + b; }. Указатель хранит адрес: int* p = &a; *p = 7; меняет a. Класс: class Cat { public: std::string name; void meow(); };. Код компилируют (g++ main.cpp -o main) и запускают.'],
+['💻 Языки программирования', 'Python', 'python питон пайтон список словар def import', 'Python — простой язык для начинающих, ИИ, анализа данных и ботов. print("Привет"); name = input("Имя? "); for i in range(5): print(i). Список: a = [1, 2, 3]; a.append(4). Словарь: d = {"кот": "cat"}. Функция: def sum(a, b):\n    return a + b\nОтступы (4 пробела) — часть синтаксиса. Библиотеки подключают через import (math, random, requests).'],
+['💻 Языки программирования', 'Java и Kotlin', 'java kotlin джава котлин jvm android класс', 'Java и Kotlin работают на JVM и используются для Android. Java: public class Main { public static void main(String[] args) { System.out.println("Привет"); } }. Kotlin короче: fun main() { println("Привет") }; val — нельзя менять, var — можно. Kotlin умеет null-безопасность: String? может быть null. В Android экран — Activity, кнопки — View.'],
+['💻 Языки программирования', 'JavaScript, HTML и CSS', 'javascript html css js джаваскрипт сайт веб страниц dom кнопк web', 'Сайт = HTML (что на странице) + CSS (как выглядит) + JavaScript (что делает). HTML: <button id="b">Жми</button>. CSS: button { color: red; }. JS: document.getElementById("b").onclick = () => alert("Привет!");. Переменные: let x = 5; const name = "Аня";. Массив: [1,2,3].map(n => n * 2). Игры рисуют на <canvas> и обновляют через requestAnimationFrame.'],
+['💻 Языки программирования', 'C# и игры на Unity', 'c# csharp шарп unity юнити net', 'C# — язык от Microsoft для программ под Windows и игр на Unity. Console.WriteLine("Привет");. Класс скрипта Unity: public class Player : MonoBehaviour { void Update() { transform.Translate(0, 0, Time.deltaTime); } }. Похож на Java: типы, классы, методы.'],
+['💻 Языки программирования', 'Go, Rust и Swift', 'go golang rust раст swift свифт ios', 'Go (от Google) — простой язык для серверов: func main() { fmt.Println("Привет") }. Rust — быстрый как C++, но защищает от ошибок с памятью: fn main() { println!("Привет"); }. Swift — язык Apple для приложений iPhone: print("Привет"); let — константа, var — переменная.'],
+['💻 Языки программирования', 'PHP, Ruby, Lua и Bash', 'php ruby lua bash скрипт сервер roblox терминал', 'PHP — для сайтов на сервере: <?php echo "Привет"; ?>. Ruby — красивый язык, на нём Ruby on Rails: puts "Привет". Lua — простой язык в играх (Roblox использует Luau): print("Привет"). Bash — команды терминала Linux: echo "Привет"; ls; cd папка.'],
+['💻 Языки программирования', 'Как выбрать язык', 'выбрат язык какой учит начат программист перв', 'Для старта: Python (проще всего) или JavaScript (сразу видно результат в браузере). Android-приложения — Kotlin/Java. Игры — C# (Unity) или C++ (Unreal). Олимпиады — C++ или Python. iPhone — Swift. Главное — понять основы (переменные, условия, циклы, функции), они одинаковые во всех языках.'],
+];
+
+const KB_STOP = new Set(['что', 'такое', 'как', 'это', 'для', 'про', 'расскажи', 'объясни', 'тему', 'простыми', 'словами', 'примером', 'the', 'what', 'how', 'and', 'with']);
+const kbWords = q => (q.toLowerCase().replace(/ё/g, 'е').match(/[a-zа-я0-9+#²]{3,}/g) || []).filter(w => !KB_STOP.has(w));
+function kbFind(q, max = 2) {
+  const ws = kbWords(q); if (!ws.length) return [];
+  return KB.map((a, i) => { let sc = 0; const ks = a[2].split(' '), tw = kbWords(a[1]);
+    for (const w of ws) { if (ks.some(k => w.startsWith(k) || (k.length >= 4 && k.startsWith(w.slice(0, Math.max(4, w.length - 2)))))) sc += 2; if (tw.some(t => t.slice(0, 5) === w.slice(0, 5))) sc += 1; }
+    return [sc, i]; }).filter(x => x[0] >= 2).sort((a, b) => b[0] - a[0]).filter((x, _, arr) => x[0] >= arr[0][0] * 0.7).slice(0, max).map(x => KB[x[1]]);
+}
+let lang = localStorage.getItem('jm_lang') || ((navigator.language || 'ru').slice(0, 2) in L ? (navigator.language || 'ru').slice(0, 2) : 'ru');
+const T = (k, v = {}) => String((L[lang][k] ?? L.en[k] ?? k)).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+function applyLang() {
+  document.documentElement.lang = lang; document.title = T('title') + ' — ' + T('sub').split('—')[0].trim();
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
+  $('q').placeholder = T('ph'); if (loadedId && !history.length) $('hintT').textContent = T('hintReady');
+  $('chips').innerHTML = (mode === 'code' ? (L[lang].cc || L.en.cc) : [...L[lang].c, T('quiz')]).map((t, i) => `<span style="--i:${i}">${t}</span>`).join(''); for (const c of $('chips').children) c.onclick = () => send(c.textContent);
+  drawKB(); net(); drawModels(); updBtn(); drawSeg();
+}
+function drawSeg() { document.body.classList.toggle('coder', mode === 'code'); for (const b of $('seg').children) b.classList.toggle('on', b.dataset.mode === mode); }
+for (const b of $('seg').children) b.onclick = () => { if (busy || abort || mode === b.dataset.mode) return; mode = b.dataset.mode; localStorage.setItem('jm_mode', mode); if (mode === 'code') status(T('codeReady')); applyLang(); $('chat').appendChild($('hint')); $('hint').style.display = ''; };
+$('lang').innerHTML = Object.entries(L).map(([k, v]) => `<option value="${k}">${v._n}</option>`).join(''); $('lang').value = lang;
+$('lang').onchange = () => { lang = $('lang').value; localStorage.setItem('jm_lang', lang); applyLang(); };
+
+function drawKB() {
+  const groups = {}; KB.forEach((a, i) => (groups[a[0]] = groups[a[0]] || []).push([a, i]));
+  $('kb').innerHTML = Object.entries(groups).map(([g, list]) => `<div class="kg"><b>${g}</b><div>${list.map(([a, i], k) => `<span data-k="${i}" style="--i:${k}">${a[1]}</span>`).join('')}</div></div>`).join('');
+  for (const el of $('kb').querySelectorAll('span[data-k]')) el.onclick = () => openKB(+el.dataset.k);
+}
+function openKB(i) {
+  const a = KB[i]; $('hint').style.display = 'none';
+  const d = document.createElement('div'); d.className = 'kbm'; d.innerHTML = '<h4></h4><div></div>'; d.querySelector('h4').textContent = '📘 ' + a[1]; d.querySelector('div').textContent = a[3];
+  const b = document.createElement('button'); b.textContent = T('ask'); b.onclick = () => { if (!wl) { $('bLoad').scrollIntoView({ behavior: 'smooth', block: 'center' }); status('☝️ ' + T('hintStart')); return; } send(T('explain', { t: a[1] })); }; d.appendChild(b);
+  $('chat').appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('teach').checked = localStorage.getItem('jm_teach') === '1';
+$('teach').onchange = () => { localStorage.setItem('jm_teach', $('teach').checked ? '1' : '0'); if ($('teach').checked) status('🎓 ' + T('teachOn')); };
+// ================= МОДЕЛИ =================
+const MODELS = [
+  { id: 's', b: '0.5B', gb: 0.4, sp: 5, sm: 1, col: '#5ff0c0', tags: ['tPhone', 'tFast'], src: [['Qwen/Qwen2.5-0.5B-Instruct-GGUF', 'qwen2.5-0.5b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-0.5B-Instruct-GGUF', 'Qwen2.5-0.5B-Instruct-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF", "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF", "Qwen2.5-Coder-0.5B-Instruct-Q4_K_M.gguf"]] },
+  { id: 'm', b: '1.5B', gb: 1.1, sp: 4, sm: 2, col: '#3ad8ff', tags: ['tRec', 'tPhone', 'tPC'], src: [['Qwen/Qwen2.5-1.5B-Instruct-GGUF', 'qwen2.5-1.5b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-1.5B-Instruct-GGUF', 'Qwen2.5-1.5B-Instruct-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF", "Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf"]] },
+  { id: 'l', b: '3B', gb: 2.0, sp: 3, sm: 3, col: '#8a7bff', tags: ['tPC'], src: [['Qwen/Qwen2.5-3B-Instruct-GGUF', 'qwen2.5-3b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-3B-Instruct-GGUF', 'Qwen2.5-3B-Instruct-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-3B-Instruct-GGUF", "qwen2.5-coder-3b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-3B-Instruct-GGUF", "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf"]] },
+  { id: 'x', b: '8B', gb: 5.0, sp: 2, sm: 5, col: '#ff8a4a', tags: ['tTop', 'tPC', 'tGPU'], gpu: true, src: [['Qwen/Qwen3-8B-GGUF', 'Qwen3-8B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-8B-GGUF', 'Qwen_Qwen3-8B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-7B-Instruct-GGUF', 'Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf']], cb: '7B' },
+];
+const have = JSON.parse(localStorage.getItem('jm_have') || '{}');
+const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth < 700;
+let gpuOK = false, gpuUsed = false, usedThreads = 0; let sel = localStorage.getItem('jm_sel') || (isPhone ? 's' : 'm');
+let wl = null, loadedId = null, busy = false, abort = null, history = [];
+let mode = localStorage.getItem('jm_mode') === 'code' ? 'code' : 'chat';
+const key = id => id + (mode === 'code' ? 'c' : '');
+const mName = m => T(m.id + '_n') + (mode === 'code' ? ' Coder' : '');
+const mB = m => mode === 'code' && m.cb ? m.cb : m.b;
+const fmtGB = g => `~${String(g).replace('.', lang === 'ru' || lang === 'uk' || lang === 'de' || lang === 'fr' || lang === 'it' || lang === 'es' || lang === 'pt' || lang === 'pl' || lang === 'tr' ? ',' : '.')} ${T('gb')}`;
+function drawModels() {
+  $('models').innerHTML = MODELS.map((m, i) => { const off = m.gpu && !gpuOK, bars = n => Array.from({ length: 5 }, (_, k) => `<u class="${k < n ? 'on' : ''}"></u>`).join('');
+    return `<div class="m${m.id === sel ? ' sel' : ''}${have[key(m.id)] ? ' have' : ''}${off ? ' off' : ''}" data-id="${m.id}" style="--mc:${m.col};--i:${i}"><div class="in">
+    <div class="brain" style="--s:${14 + m.sm * 5}px"><i></i><i></i><i></i><b></b></div>
+    <div class="t">${mName(m)}<span class="b">${mB(m)}</span></div>
+    <div class="d">${off ? '🔒 ' + T('noGpu') : T(m.id + '_d')}</div>
+    <div class="tags">${m.tags.map(t => `<span class="${t === 'tRec' || t === 'tTop' ? 'hot' : ''}">${T(t)}</span>`).join('')}</div>
+    <div class="meter"><span>${T('speed')}</span><div class="bars">${bars(m.sp)}</div><span>${T('smart')}</span><div class="bars">${bars(m.sm)}</div></div>
+    <div class="sz"><span>💾 ${fmtGB(m.gb)}</span><span class="ok">${T('have')}</span></div></div></div>`; }).join('');
+  for (const el of document.querySelectorAll('.m')) el.onclick = () => { if (busy || el.classList.contains('off')) return; sel = el.dataset.id; localStorage.setItem('jm_sel', sel); drawModels(); updBtn(); };
+}
+function updBtn() { const m = MODELS.find(x => x.id === sel) || MODELS[0]; $('bLoad').textContent = loadedId === key(sel) ? T('working') : have[key(sel)] ? T('run', { b: mB(m) }) : '⬇ ' + T('dl', { b: mB(m), s: fmtGB(m.gb) }); $('bLoad').disabled = busy || loadedId === key(sel) || (m.gpu && !gpuOK); }
+const status = t => { $('status').innerHTML = t; };
+function ring(p, text) { $('prog').style.display = p == null ? 'none' : 'flex'; if (p == null) return; $('ring').style.strokeDashoffset = 138.2 * (1 - p / 100); $('pct').textContent = p + '%'; $('status2').textContent = text || ''; }
+const mb = x => (x / 1048576).toFixed(0);
+
+async function load() {
+  const m = MODELS.find(x => x.id === sel); if (!m) return; busy = true; updBtn();
+  try {
+    if (wl) { status(T('unload')); await wl.exit(); wl = null; loadedId = null; }
+    const K = key(m.id), srcs = mode === 'code' ? m.csrc : m.src;
+    status(have[K] ? T('fromMem') : T('dling', { n: mName(m), b: mB(m) })); ring(0, '');
+    const t0 = performance.now(); let lastErr = null, ok = false;
+    for (const [repo, file] of srcs) {
+      // попытки: видеокарта (если есть) → процессор в несколько потоков → процессор в 1 поток
+      const tries = [...(gpuOK ? [{}] : []), { n_gpu_layers: 0 }, ...(crossOriginIsolated ? [{ n_gpu_layers: 0, n_threads: 1 }] : [])];
+      let missing = false;
+      for (let ti = 0; ti < tries.length; ti++) {
+        wl = new Wllama(WASM, { suppressNativeLog: true });
+        try {
+          await wl.loadModelFromHF({ repo, file }, { n_ctx: mode === 'code' ? 4096 : isPhone ? 2048 : 3072, ...tries[ti], progressCallback: ({ loaded, total }) => { if (total) { const p = Math.round(loaded / total * 100); ring(p, T('prog', { n: mName(m), b: mB(m), a: mb(loaded), t: mb(total) })); } } });
+          ok = true; gpuUsed = tries[ti].n_gpu_layers !== 0; usedThreads = tries[ti].n_threads || 0; break;
+        } catch (e) { lastErr = e; console.error(e); try { await wl.exit(); } catch (_) {} wl = null;
+          const es = String(e && e.message || e);
+          if (/404|not found|HF API|No GGUF/i.test(es)) { missing = true; break; }
+          if (/fetch|network|Incomplete|abort|Quota|storage/i.test(es)) break;
+          if (ti + 1 < tries.length) status(T('cpuRetry')); }
+      }
+      if (ok || !missing) break;
+    }
+    if (!ok) throw lastErr;
+    have[K] = 1; localStorage.setItem('jm_have', JSON.stringify(have)); loadedId = K; history = []; ring(null);
+    status(T('ready', { n: mName(m), b: mB(m), s: ((performance.now() - t0) / 1000).toFixed(1), dev: (gpuUsed ? T('gpu') : T('cpu')) + (crossOriginIsolated && usedThreads !== 1 ? ' · 🚀 ' + T('thr', { n: Math.max(1, (navigator.hardwareConcurrency || 2) >> 1) }) : '') }));
+    $('q').disabled = false; $('bSend').disabled = false; $('q').focus(); burst = 1;
+    if (!history.length) $('hintT').textContent = T('hintReady');
+  } catch (e) {
+    console.error(e); ring(null); loadedId = null; try { wl && await wl.exit(); } catch (_) {} wl = null;
+    const s = String(e && e.message || e) || 'unknown';
+    status(`<span class="warn">${T('fail')} ${T('ru_' + errKind(s))}</span><br><small class="er">${s.replace(/</g, '&lt;').slice(0, 300)}</small><br>${T('errHelp')}`);
+  }
+  busy = false; drawModels(); updBtn();
+}
+
+const errKind = s => /fetch|network|NetworkError|Failed to fetch|DownloadHttp|Incomplete|load failed|HF API|ERR_/i.test(s) ? 'net' : /memory|Memory|alloc|OOM|out of/i.test(s) ? 'mem' : /storage|Quota|OPFS|backend/i.test(s) ? 'disk' : /SIMD|exception handling|WebAssembly/i.test(s) ? 'old' : 'other';
+// ================= ЧАТ =================
+function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (text != null) d.textContent = text; $('chat').appendChild(d); d.scrollIntoView({ block: 'end', behavior: 'smooth' }); return d; }
+const unthink = t => t.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g, '').replace(/^\s+/, '');
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function md(el, t) {
+  const parts = t.split(/```/); let h = '';
+  parts.forEach((x, i) => {
+    if (i % 2) { const m = /^([\w+#.-]*)\n?/.exec(x); const lg = (m[1] || '').toLowerCase(); h += `<pre data-lg="${esc(lg)}">${lg ? `<span class="lg">${esc(lg)}</span>` : ''}<code>${esc(x.slice(m[0].length).replace(/\n$/, ''))}</code></pre>`; }
+    else h += esc(x).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+  });
+  el.innerHTML = h;
+}
+const EXT = { html: 'html', htm: 'html', javascript: 'js', js: 'js', css: 'css', python: 'py', py: 'py', cpp: 'cpp', 'c++': 'cpp', c: 'c', java: 'java', kotlin: 'kt', kt: 'kt', csharp: 'cs', 'c#': 'cs', cs: 'cs', go: 'go', rust: 'rs', rs: 'rs', swift: 'swift', php: 'php', ruby: 'rb', rb: 'rb', lua: 'lua', sql: 'sql', bash: 'sh', sh: 'sh', typescript: 'ts', ts: 'ts', json: 'json' };
+function codeBtns(out) {
+  for (const pre of out.querySelectorAll('pre')) {
+    const src = pre.querySelector('code').textContent, lg = pre.dataset.lg, isHtml = lg === 'html' || lg === 'htm' || (!lg && /<(html|body|canvas|div|button)[\s>]/i.test(src)), isJs = lg === 'javascript' || lg === 'js';
+    const bar = document.createElement('div'); bar.className = 'cb';
+    const mk = (t, f) => { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = t; b.onclick = f; bar.appendChild(b); return b; };
+    const cp = mk(T('copy'), async () => { try { await navigator.clipboard.writeText(src); } catch (_) { const ta = document.createElement('textarea'); ta.value = src; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } cp.textContent = T('copied'); setTimeout(() => cp.textContent = T('copy'), 1500); });
+    mk(T('save'), () => { const ext = isHtml ? 'html' : EXT[lg] || 'txt', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([src], { type: 'text/plain' })); a.download = (ext === 'html' ? 'app' : ext === 'java' ? 'Main' : 'main') + '.' + ext; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+    if (isHtml || isJs) mk(T('runC'), () => runCode(isHtml ? src : `<!DOCTYPE html><meta charset="utf-8"><body style="font:14px monospace;padding:10px"><pre id="o"></pre><script>const o=document.getElementById('o');const w=(...a)=>o.textContent+=a.map(x=>typeof x==='object'?JSON.stringify(x):x).join(' ')+'\\n';console.log=w;console.error=w;onerror=m=>w('❌ '+m);<\/script><script>${src.replace(/<\/script/gi, '<\\/script')}<\/script>`));
+    else if (EXT[lg] && !['css', 'json', 'sql'].includes(EXT[lg])) { const tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = 'ℹ ' + T('runTip'); bar.appendChild(tip); }
+    pre.after(bar);
+  }
+}
+function runCode(html) { $('pvF').srcdoc = /<meta[^>]+viewport/i.test(html) ? html : html.replace(/<head>|^/i, m => m + '<meta name="viewport" content="width=device-width,initial-scale=1">'); $('pv').classList.add('on'); }
+window.jmTest = { md, codeBtns };
+$('pvX').onclick = () => { $('pv').classList.remove('on'); $('pvF').srcdoc = ''; };
+async function send(text) {
+  text = (text ?? $('q').value).trim(); if (!text || !wl || busy || abort) return;
+  $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px'; bubble('me', text); history.push({ role: 'user', content: text });
+  const out = bubble('ai'); out.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; let acc = '', n = 0, t0 = 0;
+  abort = new AbortController(); $('bSend').textContent = '■'; $('bSend').disabled = false; talking = 1;
+  let sys = T('sys') + (lang === 'en' ? '' : ` Always answer in ${L[lang]._ai === 'русском' ? 'Russian' : L[lang]._ai === 'українській' ? 'Ukrainian' : L[lang]._ai === 'polsku' ? 'Polish' : L[lang]._ai}.`);
+  const teach = $('teach').checked, hits = kbFind(text + ' ' + (teach && history.length > 2 ? history[history.length - 3].content : ''));
+  const code = loadedId && loadedId.endsWith('c');
+  if (loadedId === 'x') sys += ' /no_think';
+  let sysX = (code ? SYS_CODE + sys.replace(T('sys'), '') : sys) + (teach ? ' You are a computer science teacher for a school student: explain step by step, give a simple example (code in Python if useful), and finish with ONE short question to check understanding.' : '');
+  if (hits.length) sysX += '\n\nReference from the textbook (use it if relevant, it is correct):\n' + hits.map(a => '### ' + a[1] + '\n' + a[3]).join('\n');
+  try {
+    await wl.createChatCompletion({
+      messages: [{ role: 'system', content: sysX }, ...history.slice(-6)],
+      max_tokens: code ? 1600 : 400, temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40,
+      stream: true, abortSignal: abort.signal,
+      onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) t0 = performance.now(); n++; acc += c; md(out, unthink(acc)); kick = 1; out.scrollIntoView({ block: 'end' }); } },
+    });
+  } catch (e) { if (!(e && (e.name === 'AbortError' || /abort/i.test(e.message)))) { acc += (acc ? '\n' : '') + T('err') + ' ' + (e.message || e); out.textContent = acc; } }
+  const sp = n > 1 ? (n - 1) / ((performance.now() - t0) / 1000) : 0;
+  acc = unthink(acc); if (!acc) out.textContent = T('silent'); else { md(out, acc); codeBtns(out); }
+  const s = document.createElement('span'); s.className = 'sp'; s.textContent = sp ? T('tps', { v: sp.toFixed(1) }) : ''; out.appendChild(s);
+  if (hits.length) { const r = document.createElement('span'); r.className = 'src'; r.textContent = T('fromKB') + ': ' + hits.map(a => a[1]).join(', '); out.appendChild(r); }
+  history.push({ role: 'assistant', content: acc });
+  abort = null; talking = 0; $('bSend').textContent = '➤';
+}
+$('bSend').onclick = () => { if (abort) abort.abort(); else send(); };
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+$('q').addEventListener('input', () => { const t = $('q'); t.style.height = '48px'; t.style.height = Math.min(130, t.scrollHeight) + 'px'; });
+$('bLoad').onclick = load;
+$('bDel').onclick = async () => {
+  if (busy || !confirm(T('delQ'))) return;
+  try { if (wl) { await wl.exit(); wl = null; } const w = new Wllama(WASM); await w.cacheManager.clear(); } catch (e) { console.warn(e); }
+  for (const k in have) delete have[k]; localStorage.setItem('jm_have', '{}'); loadedId = null; $('q').disabled = $('bSend').disabled = true; drawModels(); updBtn(); status(T('deleted'));
+};
+function net() { $('net').textContent = navigator.onLine ? T('on') : T('off'); }
+addEventListener('online', net); addEventListener('offline', net);
+let kick = 0, talking = 0, burst = 0;
+applyLang();
+(async () => { try { if (navigator.gpu) { const a = await navigator.gpu.requestAdapter(); gpuOK = !!a && !isPhone; } } catch (e) {} drawModels(); updBtn(); })();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('ai-sw.js').catch(() => {});
+  // СВ добавляет заголовки изоляции → движок может работать в несколько потоков (в 2–4 раза быстрее). Нужна одна перезагрузка.
+  if (!crossOriginIsolated && !sessionStorage.getItem('jm_coi')) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!busy && !wl) { sessionStorage.setItem('jm_coi', '1'); location.reload(); } });
+}
+
+// ================= АНИМАЦИИ =================
+// шар в шапке
+const cv = $('orb'), g = cv.getContext('2d');
+const P = Array.from({ length: 50 }, () => ({ a: Math.random() * 6.28, r: 36 + Math.random() * 26, s: 0.3 + Math.random() * 0.8, z: Math.random(), t: Math.random() * 6 }));
+// фон: нейросеть из точек и связей
+const bg = $('bg'), b2 = bg.getContext('2d'); let W = 0, H = 0, DPR = Math.min(2, devicePixelRatio || 1);
+const N = innerWidth < 600 ? 34 : 64, nodes = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.00025, vy: (Math.random() - 0.5) * 0.00025, p: Math.random() * 6 }));
+const pulses = [];
+function size() { if (W === innerWidth && H >= innerHeight) return; W = innerWidth; H = Math.max(innerHeight, screen.height || 0); bg.style.height = H + 'px'; bg.width = W * DPR; bg.height = H * DPR; b2.setTransform(DPR, 0, 0, DPR, 0, 0); } addEventListener('resize', size); size();
+let last = 0;
+(function frame(t) {
+  const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; const ts = t / 1000;
+  kick *= 0.9; burst *= 0.97; const e = (talking ? 0.35 : 0) + kick * 0.45 + burst * 0.6;
+  // фон
+  b2.clearRect(0, 0, W, H);
+  const gr = b2.createRadialGradient(W * 0.5, -H * 0.1, 0, W * 0.5, -H * 0.1, Math.max(W, H)); gr.addColorStop(0, 'rgba(20,70,110,.55)'); gr.addColorStop(1, 'rgba(3,9,18,0)'); b2.fillStyle = gr; b2.fillRect(0, 0, W, H);
+  for (const n of nodes) { n.x += n.vx * (1 + e * 4); n.y += n.vy * (1 + e * 4); if (n.x < 0 || n.x > 1) n.vx *= -1; if (n.y < 0 || n.y > 1) n.vy *= -1; }
+  const D = Math.min(W, H) * 0.22;
+  b2.lineWidth = 1;
+  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const a = nodes[i], c = nodes[j], dx = (a.x - c.x) * W, dy = (a.y - c.y) * H, d = Math.hypot(dx, dy); if (d < D) { b2.strokeStyle = `rgba(80,200,255,${(1 - d / D) * (0.13 + e * 0.15)})`; b2.beginPath(); b2.moveTo(a.x * W, a.y * H); b2.lineTo(c.x * W, c.y * H); b2.stroke(); if (Math.random() < (0.0008 + e * 0.01) * dt * 60) pulses.push({ a, c, k: 0 }); } }
+  for (const n of nodes) { const r = 1.4 + Math.sin(ts * 2 + n.p) * 0.6; b2.fillStyle = 'rgba(140,230,255,.75)'; b2.beginPath(); b2.arc(n.x * W, n.y * H, r, 0, 6.283); b2.fill(); }
+  for (let i = pulses.length - 1; i >= 0; i--) { const p = pulses[i]; p.k += dt * 1.6; if (p.k >= 1) { pulses.splice(i, 1); continue; } const x = (p.a.x + (p.c.x - p.a.x) * p.k) * W, y = (p.a.y + (p.c.y - p.a.y) * p.k) * H; b2.fillStyle = 'rgba(200,250,255,.95)'; b2.shadowColor = '#7af0ff'; b2.shadowBlur = 10; b2.beginPath(); b2.arc(x, y, 2.2, 0, 6.283); b2.fill(); b2.shadowBlur = 0; }
+  // шар
+  g.clearRect(0, 0, 144, 144); const R = 30 + e * 7;
+  const gl = g.createRadialGradient(72, 72, 4, 72, 72, 70); gl.addColorStop(0, `rgba(90,230,255,${0.5 + e * 0.3})`); gl.addColorStop(0.5, 'rgba(30,140,220,.16)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gl; g.fillRect(0, 0, 144, 144);
+  for (const p of P) { p.a += p.s * 0.012 * (1 + e * 4); const x = 72 + Math.cos(p.a) * p.r, y = 72 + Math.sin(p.a) * p.r * 0.42 + Math.sin(ts + p.t) * 3; g.fillStyle = `rgba(150,240,255,${0.3 + p.z * 0.6})`; g.beginPath(); g.arc(x, y, 0.8 + p.z, 0, 6.283); g.fill(); }
+  const c = g.createRadialGradient(64, 62, 2, 72, 72, R); c.addColorStop(0, '#eaffff'); c.addColorStop(0.35, '#5fe2ff'); c.addColorStop(0.8, '#0d6fb0'); c.addColorStop(1, 'rgba(6,40,80,.9)');
+  g.fillStyle = c; g.beginPath(); g.arc(72, 72, R + Math.sin(ts * 3) * 1.2, 0, 6.283); g.fill();
+  g.strokeStyle = 'rgba(170,245,255,.55)'; g.lineWidth = 1; for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(72, 72, R + 5, (R + 5) * Math.abs(Math.sin(ts * 0.7 + k * 1.1)), k + ts * 0.2, 0, 6.283); g.stroke(); }
+  requestAnimationFrame(frame);
+})(0);
+</script>
+</body>
+</html>
