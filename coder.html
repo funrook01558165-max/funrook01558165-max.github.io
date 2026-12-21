@@ -119,6 +119,9 @@ table.res th{background:#1b1b1b}
 .prog{height:8px;background:#222;border-radius:9px;overflow:hidden;margin:8px 0}
 .prog i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:14px;font-weight:700;z-index:99;display:none;max-width:90vw}
+#busyBar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:97;background:#1b2530;border:1px solid #2f4a63;border-radius:999px;padding:6px 6px 6px 14px;display:none;align-items:center;gap:10px;font-size:13.5px;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:92vw}
+#busyBar.on{display:flex}#busyBar.flash{animation:fl .3s 3}@keyframes fl{50%{background:#3a5570}}
+#busyBar button{background:#fff;color:#000;border:0;border-radius:999px;padding:5px 12px;font-weight:800}
 .errbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:98;background:#2a0f12;border:1px solid #ff6b6b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:none;max-width:840px;margin:0 auto}
 .errbar.on{display:block;animation:eb .25s ease-out}
 @keyframes eb{from{transform:translateY(30px);opacity:0}}
@@ -262,15 +265,17 @@ SELECT * FROM ученики;</textarea>
 <div class="modal" id="md"><div class="sheet"><h3><span id="mdT"></span><button class="gh sm" id="mdX">✕</button></h3><div id="mdB"></div></div></div>
 <div id="pv"><div class="bar"><button class="gh" id="pvX">✕ Закрыть</button><span class="mut small" id="pvT">Просмотр</span><span style="flex:1"></span><button class="gh sm" id="pvR">⟳</button></div><iframe id="pvF" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock"></iframe></div>
 <div class="toast" id="toast"></div>
+<div id="busyBar"><span id="busyT">⏳</span><button id="busyStop">■ Стоп</button></div>
 <div class="errbar" id="errbar"><div class="row"><b id="ebT" style="flex:1">⚠ Ошибка</b><button class="gh sm" id="ebX">✕</button></div><div class="em" id="ebM"></div><div class="row"><button class="btn" id="ebCopy" style="padding:9px 14px">📋 Скопировать отчёт</button><button class="gh sm" id="ebFix" hidden>🛠 Исправить сам</button><span class="mut small" id="ebN"></span></div></div>
 <iframe id="eng" title="мозг" style="position:fixed;width:1px;height:1px;left:-10px;top:-10px;border:0;opacity:0" aria-hidden="true"></iframe>
 
+<script src="coder-kit.js?v=1"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // ======================= 🚨 ЛОВУШКА ОШИБОК =======================
 // любая ошибка страницы сразу видна на экране + готовый отчёт, который можно скопировать и прислать
-const CODER_VER = 2;
+const CODER_VER = 4;
 const ACT = [], ERRS = [];
 const act = t => { ACT.push(new Date().toLocaleTimeString('ru-RU') + ' ' + t); if (ACT.length > 25) ACT.shift(); };
 document.addEventListener('click', e => { const b = e.target.closest('button,[data-go],a'); if (b) act('нажата «' + ((b.querySelector('b') || b).textContent || b.id || b.dataset.go || '').trim().replace(/\s+/g, ' ').slice(0, 40) + '»' + (b.id ? ' #' + b.id : '')); }, true);
@@ -300,6 +305,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth < 700;
 function toast(t, ms = 1800) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms); }
 
+$('busyStop').onclick = () => stopAll();
 $('ebX').onclick = () => $('errbar').classList.remove('on');
 $('ebFix').onclick = () => { $('errbar').classList.remove('on'); ebFixFn && ebFixFn(); };
 async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (_) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); return ok; } }
@@ -496,11 +502,14 @@ function webTest(html) {
     f.setAttribute('sandbox', 'allow-scripts'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:360px;height:640px;opacity:0;pointer-events:none';
     const hook = `<script>(()=>{const k=${JSON.stringify(key)},s=m=>parent.postMessage({k,m:String(m).slice(0,300)},'*');const mem=()=>{const d={};return{getItem:x=>x in d?d[x]:null,setItem:(x,v)=>{d[x]=String(v)},removeItem:x=>{delete d[x]},clear:()=>{for(const x in d)delete d[x]},key:i=>Object.keys(d)[i]??null,get length(){return Object.keys(d).length}}};for(const n of ['localStorage','sessionStorage'])try{window[n].length}catch(_){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(_){}}onerror=(m,u,l)=>s(m+(l?' (line '+l+')':''));addEventListener('unhandledrejection',e=>s('Unhandled promise: '+(e.reason&&e.reason.message||e.reason)));const ce=console.error;console.error=(...a)=>{s('console.error: '+a.join(' '));ce(...a)};alert=confirm=prompt=()=>{};addEventListener('message',e=>{if(!e.data||e.data.k!==k)return;if(e.data.look){const vis=[...document.body.querySelectorAll('*')].some(el=>{const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;if(el.tagName==='CANVAS'){try{const g=el.getContext('2d');if(!g)return true;const d=g.getImageData(0,0,el.width,el.height).data;for(let i=4;i<d.length;i+=4*97)if(d[i]!==d[0]||d[i+1]!==d[1]||d[i+2]!==d[2]||d[i+3]!==d[3])return true;return false}catch(x){return true}}return /^(IMG|SVG|VIDEO|INPUT|BUTTON|TEXTAREA|SELECT)$/i.test(el.tagName)||(el.childNodes.length&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))||getComputedStyle(el).backgroundImage!=='none'});if(!vis)s('BLANK: the page shows nothing — nothing visible is drawn on the screen')}if(e.data.tap)for(const b of [...document.querySelectorAll('button')].slice(0,12)){try{b.click()}catch(x){s(x.message)}}})})()<\/script>`;
     const doc = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + hook) : hook + html;
-    const on = e => { if (e.data && e.data.k === key && errs.length < 3) errs.push(e.data.m); };
+    let on2 = null; const on = e => { if (e.data && e.data.k === key && errs.length < 3) { errs.push(e.data.m); on2 && on2(); } };
     addEventListener('message', on); f.srcdoc = doc; document.body.appendChild(f);
-    setTimeout(() => { try { f.contentWindow.postMessage({ k: key, look: 1 }, '*'); } catch (_) {} }, 1300);
-    setTimeout(() => { try { f.contentWindow.postMessage({ k: key, tap: 1 }, '*'); } catch (_) {} }, 1600);
-    setTimeout(() => { removeEventListener('message', on); f.remove(); res(errs.length ? errs.join('; ') : null); }, 3000);
+    // быстрее: смотрим экран через 0.7 с, жмём кнопки, итог через 1.5 с (если ошибка — сразу)
+    let fin = false; const end = () => { if (fin) return; fin = true; removeEventListener('message', on); f.remove(); res(errs.length ? errs.join('; ') : null); };
+    on2 = () => { if (errs.length) setTimeout(end, 150); };
+    setTimeout(() => { try { f.contentWindow.postMessage({ k: key, look: 1 }, '*'); } catch (_) {} }, 700);
+    setTimeout(() => { try { f.contentWindow.postMessage({ k: key, tap: 1 }, '*'); } catch (_) {} }, 850);
+    setTimeout(end, 1500);
   });
 }
 // 🐍 Python (Pyodide) в отдельном потоке: зависание не повесит страницу
@@ -508,7 +517,7 @@ const PY_URL = 'https://cdn.jsdelivr.net/npm/pyodide@0.27.7/', PY_NO = /^\s*(?:i
 let pyW = null, pyBoot = null, pyReady = false;
 function pyWorker() {
   if (pyBoot) return pyBoot;
-  const src = `importScripts('${PY_URL}pyodide.js');let py=null;const boot=loadPyodide({indexURL:'${PY_URL}'}).then(p=>{py=p;postMessage({ready:1})});
+  const src = `importScripts('${PY_URL}pyodide.js');let py=null;const boot=loadPyodide({indexURL:'${PY_URL}'}).then(p=>{py=p;postMessage({ready:1})},e=>postMessage({bootErr:String(e&&e.message||e)}));
 onmessage=async e=>{await boot;const{id,files,main,stdin}=e.data;let out='';const lines=String(stdin||'').split('\\n');let i=0;
 try{py.FS.mkdirTree('/w')}catch(_){}py.FS.chdir('/w');
 for(const[p,t]of Object.entries(files||{})){const d=p.split('/').slice(0,-1).join('/');if(d)try{py.FS.mkdirTree('/w/'+d)}catch(_){}py.FS.writeFile('/w/'+p,t)}
@@ -518,11 +527,16 @@ py.setStdin({stdin:()=>i<lines.length&&(i<lines.length-1||lines[i]!=='')?lines[i
 let err=null;const code=files[main]||'';try{await py.loadPackagesFromImports(code);py.globals.set('__name__','__main__');await py.runPythonAsync(code,{filename:main})}catch(x){const m=String(x.message||x).trim().split('\\n');err=m.slice(-1)[0];const ln=[...String(x.message).matchAll(/File "([^"]+)", line (\\d+)/g)].filter(q=>!q[1].startsWith('/lib')).pop();if(ln)err+=' ('+ln[1].replace('/w/','')+', line '+ln[2]+')'}
 postMessage({id,out:out.trimEnd(),err})}`;
   pyW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-  return pyBoot = new Promise((res, rej) => { pyW.onmessage = e => { if (e.data.ready) { pyReady = true; res(pyW); } }; pyW.onerror = e => { pyBoot = null; pyW = null; rej(e); }; });
+  return pyBoot = new Promise((res, rej) => {
+    const fail = m => { clearTimeout(t); try { pyW.terminate(); } catch (_) {} pyBoot = null; pyW = null; rej(new Error(m)); };
+    const t = setTimeout(() => fail('Python грузится слишком долго (проверь интернет)'), 120000);
+    pyW.onmessage = e => { if (e.data.ready) { clearTimeout(t); pyReady = true; res(pyW); } else if (e.data.bootErr) fail(e.data.bootErr); };
+    pyW.onerror = e => { e.preventDefault && e.preventDefault(); fail('Python не запустился: ' + (e.message || 'ошибка загрузки')); };
+  });
 }
 async function pyRun(files, main, stdin, ms = 20000) {
   if (typeof files === 'string') { files = { 'main.py': files }; main = 'main.py'; }
-  let w; try { w = await pyWorker(); } catch (e) { return { err: 'Не загрузился Python (первый раз нужен интернет)', boot: 1 }; }
+  let w; try { w = await pyWorker(); } catch (e) { return { err: 'Не загрузился Python: ' + (e.message || e) + ' (первый раз нужен интернет)', boot: 1 }; }
   const id = Math.random();
   return new Promise(res => {
     const t = setTimeout(() => { w.terminate(); pyW = null; pyBoot = null; pyReady = false; res({ out: '', err: 'Остановил: работает слишком долго (бесконечный цикл или ждёт ввод?)', slow: 1 }); }, ms);
@@ -560,7 +574,13 @@ const BRAINS = [
 ];
 const have = () => { try { return JSON.parse(localStorage.getItem('jm_have') || '{}'); } catch (_) { return {}; } };
 const brainHave = id => { const h = have(); return !!(h[id + 'c'] || (id === 'm' && h.qc) || (id === 'l' && (h.uc || h.gc))); };
-let brainSel = localStorage.getItem('jc_brain') || (isPhone ? 'm' : 'x');
+// 🧠 мозг подбирается сам под устройство (можно сменить вручную)
+function autoBrain() {
+  const mem = navigator.deviceMemory || (isPhone ? 4 : 8), cores = navigator.hardwareConcurrency || 4;
+  const fit = isPhone ? (mem >= 8 && cores >= 8 ? ['m', 'l', 's'] : ['m', 's']) : mem >= 8 && cores >= 8 ? ['x', 'l', 'm', 's'] : ['l', 'm', 's'];
+  return fit.find(brainHave) || fit[0]; // уже скачанный — сразу, иначе лучший для устройства
+}
+let brainSel = localStorage.getItem('jc_brain') || autoBrain();
 const E = { st: 'off', pct: 0, info: '', wait: new Map(), seq: 0, queue: [] };
 window.jmBridge = {
   state(s) { s = String(s);
@@ -595,7 +615,9 @@ function llm(msgs, o = {}) {
   engineStart();
   const id = ++E.seq;
   return new Promise((res, rej) => {
-    E.wait.set(id, { res, rej, onPart: o.onPart, onStage: o.onStage });
+    let dog = null; const pet = (ms = E.st === 'ready' ? 150000 : 600000) => { clearTimeout(dog); dog = setTimeout(() => { if (E.wait.has(id)) { E.wait.delete(id); llmStop(); rej(new Error(E.st === 'ready' ? 'Мозг долго молчит. Нажми ещё раз или выбери мозг поменьше 🧠' : 'Мозг не проснулся. Нажми 🧠 вверху и проверь, что он скачан')); } }, ms); };
+    pet(); const fin = f => x => { clearTimeout(dog); f(x); };
+    E.wait.set(id, { res: fin(res), rej: fin(rej), onPart: t => { pet(); o.onPart && o.onPart(t); }, onStage: st => { pet(); o.onStage && o.onStage(st); } });
     const go = () => { try { $('eng').contentWindow.jmAppAsk(id, 'coder', JSON.stringify({ raw: 1, msgs, max: o.max || 2000, temp: o.temp ?? 0.3 })); } catch (e) { E.wait.delete(id); rej(e); } };
     if (E.page) go(); else E.queue.push(go);
   });
@@ -603,7 +625,7 @@ function llm(msgs, o = {}) {
 function llmStop() { try { $('eng').contentWindow.jmAppStop(); } catch (_) {} }
 function brainSheet() {
   const h = BRAINS.map(b => `<button data-b="${b.id}" class="${b.id === brainSel ? 'on' : ''}"><span style="font-size:22px">🧠</span><b>${b.n} <span class="mut small">${b.b}</span><br><span class="mut small" style="font-weight:500">${b.d}${isPhone && !b.ph ? ' · ⚠ тяжёлый для телефона' : ''}</span></b><span class="small">${brainHave(b.id) ? '✅ есть' : b.gb + ' ГБ'}</span></button>`).join('');
-  sheet('🧠 Несколько AI-моделей', `<div class="brainl">${h}</div><div class="prog"><i id="brainProg"></i></div><div class="small mut" id="brainProgT"></div>
+  sheet('🧠 Мозг-программист', `<p class="small mut" style="margin-top:0">⭐ Я сам подобрал лучший мозг для твоего устройства: <b>${(BRAINS.find(x => x.id === autoBrain()) || {}).n}</b>. Можно выбрать другой — умнее, но медленнее.</p><div class="brainl">${h}</div><div class="prog"><i id="brainProg"></i></div><div class="small mut" id="brainProgT"></div>
   <div class="row" style="margin-top:10px"><button class="btn" id="bStart">${brainHave(brainSel) ? '▶ Запустить' : '⬇ Скачать'}</button><button class="gh" id="bOff">⏹ Выключить</button></div>
   <p class="small mut">Мозг качается один раз (через Wi-Fi) и дальше работает без интернета. Он общий с Джарвисом Мини — если уже скачал там, второй раз качать не надо.</p>`);
   $('mdB').querySelectorAll('[data-b]').forEach(x => x.onclick = () => { if (x.dataset.b !== brainSel) { brainSel = x.dataset.b; localStorage.setItem('jc_brain', brainSel); if (E.st !== 'off') engineStop(); } brainSheet(); });
@@ -679,13 +701,23 @@ let chatHist = []; try { chatHist = JSON.parse(localStorage.getItem('jc_chat') |
 const chatKeep = () => { chatHist = chatHist.slice(-16); try { localStorage.setItem('jc_chat', JSON.stringify(chatHist)); } catch (_) {} };
 function bubble(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (html != null) d.innerHTML = html; $('chat').appendChild(d); return d; }
 function chatDraw() { $('chat').innerHTML = ''; if (!chatHist.length) { const d = bubble('ai', 'Привет, бро! Я <b>Джарвис Кодер</b> 👨‍💻 Со мной можно просто поболтать, обсудить идею или попросить сделать игру, сайт, программу.<br><br><span class="mut small">Например: «у тебя есть идеи, что сделать?», «хочу свою игру, помоги придумать», «сделай змейку», «как работает цикл for?»</span>'); suggest(d, '', ['💡 Есть идеи?', '🎮 Хочу свою игру', '🤔 С чего начать программировать?']); } for (const m of chatHist) { if (m.role === 'user') bubble('me').textContent = m.content; else { const d = bubble('ai'); renderAnswer(d, m.content); codeBar(d, m.content); } } }
-let busy = false;
+let busy = false, busyWhat = '', busyAt = 0;
+// кнопки никогда не молчат: если я занят — видно чем, и можно остановить
+function setBusy(v, what) { busy = v; busyWhat = v ? what || 'работаю' : ''; busyAt = Date.now(); $('busyBar').classList.toggle('on', v); if (v) $('busyT').textContent = '⏳ ' + busyWhat; }
+function isBusy() { if (!busy) return false; toast('⏳ Я ещё занят: ' + busyWhat + '. Подожди или нажми ■ Стоп вверху', 3200); $('busyBar').classList.add('flash'); setTimeout(() => $('busyBar').classList.remove('flash'), 900); return true; }
+function stopAll() { agentStop = true; llmStop(); setTimeout(() => { if (busy) setBusy(false); $('qSend').textContent = '➤'; $('aGo').disabled = false; $('aStop').hidden = true; }, 1500); toast('■ Остановлено'); }
 const STAGES = { wake: '🧠 Просыпаюсь', read: '📖 Читаю задачу', write: '✍️ Пишу ответ' };
 function stepsUI(el, t0) { const st = []; const draw = (cur) => { el.innerHTML = `<div class="steps">${st.map(s => `<span class="d">✅</span> ${s}`).join('\n')}${cur ? `\n<span class="spin">◐</span> ${cur} · ${Math.round((performance.now() - t0) / 1000)} с` : ''}</div>`; }; let cur = '🧠 Готовлюсь'; const tick = setInterval(() => draw(cur), 500); draw(cur); return { set(s) { if (cur) st.push(cur); cur = s; draw(cur); }, stop() { clearInterval(tick); } }; }
 async function chatSend(text) {
-  text = (text ?? $('q').value).trim(); if (!text || busy) return;
-  $('q').value = ''; autoH($('q')); busy = true; $('qSend').textContent = '■';
+  text = (text ?? $('q').value).trim(); if (!text) { toast('✍️ Сначала напиши сообщение'); $('q').focus(); return; } if (isBusy()) return;
+  $('q').value = ''; autoH($('q')); setBusy(true, 'отвечаю в чате'); $('qSend').textContent = '■';
   bubble('me').textContent = text; chatHist.push({ role: 'user', content: text });
+  // ⚡ мгновенно: готовый проект или ответ на частый вопрос — без ожидания мозга
+  { const tp = JC_KIT.template(text), fq = !tp && JC_KIT.faq(text);
+    if (tp || fq) { const ans = tp ? `⚡ Держи сразу готовый проект — **${tp.title}**. Он уже проверен и работает. Нажми ▶ ${tp.lang === 'python' ? 'Запустить' : 'Просмотр'}, а если хочешь по-своему — скажи, что поменять!\n\`\`\`${tp.lang || 'html'}\n${tp.code}\n\`\`\`` : fq;
+      const o = bubble('ai'); renderAnswer(o, ans); codeBar(o, ans); o.insertAdjacentHTML('beforeend', '<div class="small mut" style="margin-top:6px">⚡ мгновенно · без ожидания мозга</div>');
+      chatHist.push({ role: 'assistant', content: ans }); chatKeep(); if (ttsOn) speak(ans); suggest(o, ans, tp ? ['✨ Сделай круче', '🎨 Поменяй цвета', '🔊 Добавь звуки', '💡 Что ещё добавить?'] : ['🧠 Подробнее', '🎯 Дай задачу на это', '💡 Есть идеи?']);
+      setBusy(false); $('qSend').textContent = '➤'; return; } }
   const out = bubble('ai'), t0 = performance.now(), ui = stepsUI(out, t0); let acc = '', first = true;
   try {
     const msgs = [{ role: 'system', content: SYS() + (/игр|game|змейк|тетрис|платформ|шутер|гонк|арканоид|кликер/i.test(text) ? GAME_RULES : '') }, ...chatHist.slice(-8)];
@@ -698,7 +730,7 @@ async function chatSend(text) {
     await selfCheck(out, acc, 0);
     suggest(out, acc);
   } catch (e) { ui.stop(); out.innerHTML = '⚠ ' + esc(e.message || e); chatHist.pop(); }
-  busy = false; $('qSend').textContent = '➤';
+  setBusy(false); $('qSend').textContent = '➤';
 }
 // 💬 быстрые ответы-подсказки, чтобы разговор шёл дальше
 function suggest(out, acc, fixed) {
@@ -739,6 +771,14 @@ async function selfCheck(out, acc, round) {
     if (err) break;
   }
   if (!err) { chip.className = 'chip ok'; chip.textContent = '✅ Код проверен: запускается без ошибок' + (round ? ' (исправил сам: ' + round + ')' : ''); return; }
+  // ⚡ сначала мгновенная правка по правилам (без мозга), с перепроверкой
+  { const b0 = blocks.find(b => b.lg === 'html' || b.lg === 'python' || b.lg === 'javascript'), fx = [];
+    const r = await JC_KIT.repairLoop(b0.code, b0.lg, c => runCheck(c, b0.lg), w => fx.push(w));
+    if (fx.length && !r.err) { chip.className = 'chip ok'; chip.textContent = '⚡ Исправил сам мгновенно: ' + fx.join('; ');
+      const fixed = '⚡ Исправил мгновенно (' + fx.join('; ') + ') и проверил запуском ✅\n```' + b0.lg + '\n' + r.code + '\n```';
+      const o2 = bubble('ai'); renderAnswer(o2, fixed); codeBar(o2, fixed); const d = diffHtml(b0.code, r.code); const det = document.createElement('details'); det.innerHTML = `<summary class="small mut">🔀 Что изменилось (+${d.add} / −${d.rem})</summary>` + d.html; o2.appendChild(det);
+      chatHist.push({ role: 'assistant', content: fixed }); chatKeep(); return; }
+    if (fx.length) { err = r.err; } }
   if (round >= 3) { chip.className = 'chip warn'; chip.textContent = '⚠ Осталась ошибка: ' + err.slice(0, 140); return; }
   chip.className = 'chip warn'; chip.textContent = '🛠 Нашёл ошибку — исправляю сам: ' + err.slice(0, 140);
   const fix = '🛠 Автопроверка нашла ошибку: ' + err + '. Найди причину и дай ПОЛНЫЙ исправленный код.';
@@ -755,7 +795,7 @@ async function selfCheck(out, acc, round) {
 function autoH(t) { t.style.height = '48px'; t.style.height = Math.min(180, t.scrollHeight) + 'px'; }
 $('q').addEventListener('input', () => autoH($('q')));
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !isPhone) { e.preventDefault(); chatSend(); } });
-$('qSend').onclick = () => busy ? llmStop() : chatSend();
+$('qSend').onclick = () => busy ? stopAll() : chatSend();
 $('chatNew').onclick = () => { chatHist = []; chatKeep(); chatDraw(); };
 $('lvl').value = localStorage.getItem('jc_lvl') || '1'; $('lvl').onchange = () => localStorage.setItem('jc_lvl', $('lvl').value);
 chatDraw();
@@ -867,8 +907,8 @@ const AI_TASK = {
 };
 function projCtx(p, focus, limit = isPhone ? 2500 : 6000) { const other = Object.keys(p.files).filter(k => k !== focus); let s = 'Project "' + p.name + '" files: ' + Object.keys(p.files).join(', ') + '.\n'; for (const k of other) { if (s.length > limit) break; const t = p.files[k]; if (t.length < 1500) s += `\n--- ${k} ---\n${t}\n`; else s += `\n--- ${k} (start) ---\n${t.slice(0, 600)}\n`; } return s; }
 async function aiFile(kind, extra) {
-  if (busy) return; saveNow(); const [lab, ins, mode] = AI_TASK[kind], lg = lgOf(cur), o = $('eAiOut'), t0 = performance.now();
-  o.innerHTML = '<div class="msg ai" id="eaiM"></div>'; const m = $('eaiM'), ui = stepsUI(m, t0); ui.set(lab); busy = true;
+  if (isBusy()) return; saveNow(); const [lab, ins, mode] = AI_TASK[kind], lg = lgOf(cur), o = $('eAiOut'), t0 = performance.now();
+  o.innerHTML = '<div class="msg ai" id="eaiM"></div>'; const m = $('eaiM'), ui = stepsUI(m, t0); ui.set(lab); setBusy(true, lab.replace(/^\S+\s/, '').toLowerCase()); o.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   try {
     const user = projCtx(P, cur) + `\n\nFILE TO WORK ON: ${cur}\n\`\`\`${lg}\n${P.files[cur]}\n\`\`\`\n\nTask: ${ins}${extra || ''}`;
     const ans = await llm([{ role: 'system', content: SYS() }, { role: 'user', content: user }], { max: 2800, temp: 0.25, onPart: t => { ui.stop(); renderAnswer(m, t, true); } });
@@ -878,7 +918,7 @@ async function aiFile(kind, extra) {
     else if (mode === 2 && blk) { const tn = lg === 'python' ? 'test_' + cur.split('/').pop() : cur.replace(/(\.\w+)$/, '.test$1'); m.insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:8px"><button class="btn" id="aiOk">＋ Создать ${esc(tn)} и запустить</button></div>`); $('aiOk').onclick = async () => { setFile(tn, blk.code, 'тесты'); const r = lg === 'python' ? await pyRun(P.files, tn, '') : await jsRun(Object.entries(P.files).filter(([k]) => k.endsWith('.js') && k !== tn).map(([, v]) => v).join('\n') + '\n' + blk.code); o.innerHTML = `<pre class="out">🧪 ${esc(tn)}\n${esc((r.out || '') + (r.err ? '\n❌ ' + r.err : ''))}</pre>`; drawTabs(); }; }
     else if (mode === 3 && blk) { m.insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:8px"><button class="btn" id="aiOk">📝 Сохранить README.md</button></div>'); $('aiOk').onclick = () => { setFile('README.md', blk.code, 'документация'); drawTabs(); o.innerHTML = '<p class="ok">✅ README.md создан</p>'; }; }
   } catch (e) { ui.stop(); m.innerHTML = '⚠ ' + esc(e.message || e); }
-  busy = false;
+  setBusy(false);
 }
 // ошибка из просмотра: чиним скрипт, где она скорее всего (или открытый файл)
 function aiFix(m) { const js = Object.keys(P.files).filter(k => k.endsWith('.js')); if (!/\.(js|html?)$/.test(cur) && js.length) { cur = js[0]; drawTabs(); loadFile(); } aiFile('fix', m); }
@@ -887,13 +927,80 @@ $('eAskB').onclick = () => { const t = $('eAsk').value.trim(); if (!t) return; $
 $('eAsk').addEventListener('keydown', e => { if (e.key === 'Enter') $('eAskB').click(); });
 
 // ======================= 🐞 ПОИСК ОШИБОК =======================
-function bugsInit() { if ($('bLang').options.length) return; $('bLang').innerHTML = LANGS.map(l => `<option value="${l[0]}">${l[1]}</option>`).join(''); $('bLang').value = 'python'; }
+function bugsInit() { setTimeout(() => { if (!pyReady && $('bLang').value === 'python') pyWorker().catch(() => {}); }, 300); if ($('bLang').options.length) return; $('bLang').innerHTML = LANGS.map(l => `<option value="${l[0]}">${l[1]}</option>`).join(''); $('bLang').value = 'python'; }
+// запуск кода для проверки: вернёт текст ошибки или null
+async function runCheck(code, lg) {
+  if (lg === 'python') { if (PY_NO.test(code)) return null; const r = await pyRun(code, null, Array(40).fill('3').join('\n'), 12000); return r.err && !r.boot && !r.slow && !/EOFError|KeyboardInterrupt/.test(r.err) ? r.err : null; }
+  if (lg === 'javascript') { const se = jsSyntax(code); if (se) return se; if (/document\.|window\./.test(code)) return await webTest('<!DOCTYPE html><html><head></head><body><div id="app">.</div><script>' + code + '<\/script></body></html>'); const r = await jsRun(code); return r.err && !r.slow ? r.err : null; }
+  if (lg === 'html') return await webTest(code);
+  if (lg === 'sql') { try { const S = await sqlLib(); new S.Database().exec(code); return null; } catch (e) { return e.message; } }
+  return null;
+}
+const RUNNABLE = lg => ['python', 'javascript', 'html', 'sql'].includes(lg);
+async function bugsFast() {
+  const orig = $('bCode').value, lg = $('bLang').value, o = $('bOut'), t0 = performance.now();
+  if (!orig.trim()) { toast('📋 Сначала вставь код в чёрное поле'); $('bCode').focus(); return; } if (isBusy()) return;
+  if (!RUNNABLE(lg)) return bugsRun(false);
+  setBusy(true, 'ищу ошибки'); const dz = scanDanger({ code: orig });
+  o.innerHTML = dangerHtml(dz) + '<div class="msg ai"><div class="ag" id="bSteps"></div><div id="bRes"></div></div>'; o.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  const box = $('bSteps'), step = (t, ic = '<i class="spin">◐</i>') => { const d = document.createElement('div'); d.className = 'st'; d.innerHTML = `<i>${ic}</i><span>${esc(t)}</span>`; box.appendChild(d); return { ok: x => { d.firstChild.outerHTML = '<i>✅</i>'; if (x) d.lastChild.textContent = x; }, bad: x => { d.firstChild.outerHTML = '<i>⚠</i>'; if (x) d.lastChild.textContent = x; } }; };
+  const sec = () => ((performance.now() - t0) / 1000).toFixed(1) + ' с';
+  try {
+    let s = step(lg === 'python' && !pyReady ? '⬇ Загружаю Python (≈10 МБ, только первый раз) и запускаю…' : '▶ Запускаю код…');
+    const firstErr = $('bErr').value.trim() || await runCheck(orig, lg);
+    if (firstErr) s.bad('❌ Ошибка: ' + firstErr.slice(0, 160)); else s.ok('✅ Запускается без ошибок (' + sec() + ')');
+    // ⚡ мгновенные правки по правилам + перепроверка после каждой
+    let code = orig, err = firstErr, fixes = [];
+    if (err) {
+      const r = await JC_KIT.repairLoop(code, lg, c => c === orig && $('bErr').value.trim() ? Promise.resolve($('bErr').value.trim()) : runCheck(c, lg), (what, e) => { fixes.push(what); step('⚡ Исправил: ' + what, '✅'); });
+      code = r.code; err = r.err;
+      if (fixes.length) { const v = step('🔁 Перепроверяю исправленный код…'); err ? v.bad('Ещё ошибка: ' + err.slice(0, 140)) : v.ok('✅ Перепроверил: работает без ошибок (' + sec() + ')'); }
+    }
+    // 🧠 то, что правила не смогли — чинит ИИ, и его ответ тоже проверяется запуском
+    let aiNote = '';
+    for (let round = 1; err && round <= 2; round++) {
+      const a = step('🧠 Ищу причину глубже (ИИ), круг ' + round + '…');
+      const ans = await llm([{ role: 'system', content: SYS() }, { role: 'user', content: `Language: ${lg}
+\`\`\`${lg}
+${code}
+\`\`\`
+When run it fails with: ${err}
+Explain the ROOT CAUSE in 1-3 short sentences in Russian, then give the FULL fixed code in ONE code block.` }], { max: 2400, temp: 0.2 });
+      const blk = mdLite(ans).filter(p => p.code != null).sort((x, y) => y.code.length - x.code.length)[0];
+      if (!blk) { a.bad('ИИ не дал код'); break; }
+      aiNote = mdLite(ans).filter(p => p.t).map(p => p.t).join(' ').trim().slice(0, 600);
+      a.ok('🧠 ИИ исправил: ' + (aiNote.split(/[.\n]/)[0] || 'готово').slice(0, 120));
+      const r = await JC_KIT.repairLoop(blk.code, lg, c => runCheck(c, lg), what => step('⚡ Доправил: ' + what, '✅'));
+      code = r.code; err = r.err; const v = step('🔁 Проверяю исправление ИИ…'); err ? v.bad('Ещё ошибка: ' + err.slice(0, 140)) : v.ok('✅ Проверил: работает без ошибок');
+    }
+    // 🔍 код запускается, но может быть логическая ошибка — ИИ проверяет логику (результат тоже проверяется)
+    let logic = '';
+    if (!err && !firstErr) {
+      const a = step('🔍 Ищу скрытые логические ошибки (ИИ)…');
+      const ans = await llm([{ role: 'system', content: SYS() }, { role: 'user', content: `Language: ${lg}
+\`\`\`${lg}
+${code}
+\`\`\`
+The code runs without crashing. Check the LOGIC: does it do what the names, comments and prints say? Look for wrong conditions, off-by-one, wrong formulas. If there is a bug: explain it in 1-3 short sentences in Russian and give the FULL fixed code in ONE code block. If everything is correct, answer exactly: ВСЁ ВЕРНО` }], { max: 2000, temp: 0.2 });
+      const blk = /ВСЁ ВЕРНО|ВСЕ ВЕРНО/i.test(ans) && !/```/.test(ans) ? null : mdLite(ans).filter(p => p.code != null).sort((x, y) => y.code.length - x.code.length)[0];
+      if (blk && blk.code.trim() !== code.trim()) { const e2 = await runCheck(blk.code, lg); if (!e2) { logic = mdLite(ans).filter(p => p.t).map(p => p.t).join(' ').trim().slice(0, 600); code = blk.code; a.ok('🔍 Нашёл логическую ошибку и исправил (проверил запуском ✅)'); } else a.bad('ИИ предложил правку, но она с ошибкой — оставил как было'); }
+      else a.ok('🔍 Логических ошибок не нашёл');
+    }
+    // итог
+    const changed = code !== orig;
+    $('bRes').innerHTML = `<div style="margin-top:10px"><b>${err ? '⚠ Осталась ошибка: ' + esc(err.slice(0, 200)) : changed ? '🎉 Готово! Исправлено и проверено' : '🎉 Ошибок не найдено'}</b> <span class="mut small">· ${sec()}</span></div>` +
+      (fixes.length ? `<div class="small" style="margin-top:6px">⚡ Мгновенные исправления: ${fixes.map(esc).join('; ')}</div>` : '') + (aiNote ? `<div class="small mut" style="margin-top:6px">🧠 ${txtHtml(aiNote)}</div>` : '') + (logic ? `<div class="small mut" style="margin-top:6px">🔍 ${txtHtml(logic)}</div>` : '') +
+      (changed ? `<div class="lgl" style="margin-top:10px">${esc(lg)}</div><pre class="code">${hl(code, lg)}</pre><details open><summary class="small mut">🔀 Старый и новый код</summary>${diffHtml(orig, code).html}</details><div class="row" style="margin-top:8px"><button class="btn" id="bApply">✅ Заменить мой код исправленным</button><button class="gh" id="bCopy">📋 Копировать</button></div>` : '');
+    if (changed) { $('bApply').onclick = () => { $('bCode').value = code; $('bErr').value = ''; toast('✅ Код заменён'); }; $('bCopy').onclick = async () => { await copyText(code); toast('📋 Скопировано'); }; }
+  } catch (e) { $('bRes').innerHTML = '<p class="bad">⚠ ' + esc(e.message || e) + '</p>'; }
+  setBusy(false);
+}
 async function bugsRun(review) {
-  const code = $('bCode').value, lg = $('bLang').value, o = $('bOut'); if (!code.trim() || busy) return;
-  const dz = scanDanger({ code }); o.innerHTML = dangerHtml(dz) + '<div class="msg ai" id="bM"></div>'; const m = $('bM'), t0 = performance.now(), ui = stepsUI(m, t0); busy = true;
+  const code = $('bCode').value, lg = $('bLang').value, o = $('bOut'); if (!code.trim()) { toast('📋 Сначала вставь код в чёрное поле'); $('bCode').focus(); return; } if (isBusy()) return;
+  const dz = scanDanger({ code }); o.innerHTML = dangerHtml(dz) + '<div class="msg ai" id="bM"></div>'; const m = $('bM'), t0 = performance.now(), ui = stepsUI(m, t0); setBusy(true, 'ищу ошибки'); m.scrollIntoView({ block: 'center', behavior: 'smooth' }); busy = true;
   try {
     let runErr = $('bErr').value.trim(), runOut = '';
-    if (!review) { ui.set('▶ Запускаю код'); if (lg === 'python' && !PY_NO.test(code)) { const r = await pyRun(code, null, Array(40).fill('3').join('\n'), 12000); if (r.err && !r.boot && !/EOFError/.test(r.err)) runErr = runErr || r.err; runOut = r.out || ''; } else if (lg === 'javascript') { const r = /document\.|window\./.test(code) ? { err: await webTest('<!DOCTYPE html><html><head></head><body><script>' + code + '<\/script></body></html>') } : await jsRun(code); if (r.err) runErr = runErr || r.err; } else if (lg === 'html') { const e = await webTest(code); if (e) runErr = runErr || e; } }
+    if (!review) { ui.set(lg === 'python' && !pyReady ? '⬇ Загружаю Python (≈10 МБ, один раз) и запускаю код' : '▶ Запускаю код'); if (lg === 'python' && !PY_NO.test(code)) { const r = await pyRun(code, null, Array(40).fill('3').join('\n'), 12000); if (r.err && !r.boot && !/EOFError/.test(r.err)) runErr = runErr || r.err; runOut = r.out || ''; } else if (lg === 'javascript') { const r = /document\.|window\./.test(code) ? { err: await webTest('<!DOCTYPE html><html><head></head><body><script>' + code + '<\/script></body></html>') } : await jsRun(code); if (r.err) runErr = runErr || r.err; } else if (lg === 'html') { const e = await webTest(code); if (e) runErr = runErr || e; } }
     ui.set(review ? '👀 Делаю Code Review' : runErr ? '🐞 Ищу причину: ' + runErr.slice(0, 60) : '🔍 Ищу скрытые баги');
     const task = review ? AI_TASK.review[1] : `Act as a debugger. ${runErr ? 'When run, the code fails with: ' + runErr + '. Explain the ROOT CAUSE step by step (which line, why it happens).' : 'It runs, but find logical bugs and edge cases.'} Then give the FULL fixed code in ONE code block and a short list of what you changed.`;
     const ans = await llm([{ role: 'system', content: SYS() }, { role: 'user', content: `Language: ${lg}\n\`\`\`${lg}\n${code}\n\`\`\`\n${runOut ? 'Program output:\n' + runOut.slice(0, 800) + '\n' : ''}\nTask: ${task}` }], { max: 2800, temp: 0.2, onPart: t => { ui.stop(); renderAnswer(m, t, true); } });
@@ -901,9 +1008,9 @@ async function bugsRun(review) {
     const blk = mdLite(ans).filter(p => p.code != null).sort((a, b) => b.code.length - a.code.length)[0];
     if (blk && !review) { m.insertAdjacentHTML('beforeend', '<details open><summary class="small mut">🔀 Старый и новый код</summary>' + diffHtml(code, blk.code).html + '</details><button class="btn" id="bApply" style="margin-top:8px">✅ Заменить мой код исправленным</button>'); $('bApply').onclick = () => { $('bCode').value = blk.code; $('bErr').value = ''; toast('✅ Код заменён — можно проверить ещё раз'); }; }
   } catch (e) { ui.stop(); m.innerHTML = '⚠ ' + esc(e.message || e); }
-  busy = false;
+  setBusy(false);
 }
-$('bGo').onclick = () => bugsRun(false); $('bRev').onclick = () => bugsRun(true);
+$('bGo').onclick = () => bugsFast(); $('bRev').onclick = () => bugsRun(true);
 
 // ======================= ⌨ ТЕРМИНАЛ =======================
 let TP = null; const tHist = []; let tHi = 0;
@@ -1029,9 +1136,9 @@ function parsePlan(t, kind) {
 }
 const fileRule = (path, kind) => path.endsWith('.html') ? 'Link style.css with <link rel="stylesheet" href="style.css"> and script.js with <script src="script.js"><\/script> at the end of body (only files that are in the plan). Give every element used by JS an id.' : path.endsWith('.js') && kind === 'web' ? 'Use ONLY element ids that exist in index.html (shown above). Code runs after the page is loaded. Support touch and mouse.' : path.endsWith('.css') ? 'Style ONLY the ids and classes that exist in index.html. Make it look modern and work on phones.' : /test_.*\.py$/.test(path) ? 'Write tests with plain assert (no pytest), import from the other project modules, and print "✅ все тесты прошли" at the end. Do not call input().' : path.endsWith('.py') ? 'Put the start code under if __name__ == "__main__": so tests can import functions without running input().' : path.endsWith('.java') ? 'Package com.example.myapp. Use only ids from the layout XML. Extend android.app.Activity (no AndroidX).' : path.includes('/layout/') ? 'Every view used in Java must have android:id="@+id/...".' : '';
 async function agent() {
-  const task = $('aTask').value.trim(); if (!task || busy) return toast('Опиши задачу');
+  const task = $('aTask').value.trim(); if (!task) { $('aTask').focus(); return toast('✍️ Сначала опиши задачу'); } if (isBusy()) return;
   let kind = $('aKind').value; if (kind === 'auto') kind = pickKind(task);
-  busy = true; agentStop = false; $('aGo').disabled = true; $('aStop').hidden = false; const ui = agUI(), t0 = performance.now(), sys = SYS() + ' You work as an autonomous developer inside a multi-file project.';
+  setBusy(true, 'разрабатываю проект'); agentStop = false; $('aGo').disabled = true; $('aStop').hidden = false; const ui = agUI(), t0 = performance.now(), sys = SYS() + ' You work as an autonomous developer inside a multi-file project.';
   const ask = (u, max = 1800, s) => { if (agentStop) throw new Error('остановлено'); return llm([{ role: 'system', content: sys }, { role: 'user', content: u }], { max, temp: 0.25, onPart: s ? t => s.sub(t.replace(/\s+/g, ' ').slice(-60)) : null }); };
   const code1 = (t, path) => { const want = lgOf(path), bl = mdLite(t).filter(p => p.code != null), ok = c => want === 'html' ? /<\w/.test(c) : want === 'css' ? /[{:]/.test(c) && !/<\w+[\s>]/.test(c) : want === 'javascript' ? !/^\s*<(!DOCTYPE|html)/i.test(c) : true;
     const b = (bl.filter(p => p.lg === want).sort((a, b) => b.code.length - a.code.length)[0]) || bl.filter(p => ok(p.code)).sort((a, b) => b.code.length - a.code.length)[0]; return b && ok(b.code) ? b.code : (path.endsWith('.md') ? t : null); };
@@ -1052,7 +1159,8 @@ async function agent() {
       const c = code1(t, f.path); if (c == null) { fs.bad('мозг не дал код'); continue; } p.files[f.path] = c; p.updated = Date.now(); await DB.put(p); fs.ok(c.split('\n').length + ' строк');
     }
     if (kind === 'android' && !p.files['app/build.gradle']) p.files['app/build.gradle'] = TPL.android['app/build.gradle'];
-    // 5–7. совместимость, тесты, исправление
+    // 5–7. совместимость, тесты, исправление (сначала мгновенные правки, потом ИИ)
+    for (const k of Object.keys(p.files).filter(k => /\.(py|js)$/.test(k))) { const lg = lgOf(k); if (lg === 'javascript' && kind === 'web') continue; const r = await JC_KIT.repairLoop(p.files[k], lg, c => runCheck(c, lg), w => ui.step('   ⚡ ' + k + ': ' + w).ok()); if (r.code !== p.files[k] && !r.err) p.files[k] = r.code; }
     for (let round = 0; round <= (PRO ? 3 : 2); round++) {
       s = ui.step(round ? `7. Исправляю ошибки (круг ${round})` : '5. Проверяю совместимость и 6. запускаю тесты'); const log = []; const rep = await projectTest(p, m => { log.push(m); s.sub(m.trim().slice(0, 60)); });
       if (rep.ok) { s.ok('всё работает ✅'); break; }
@@ -1074,10 +1182,10 @@ async function agent() {
     ui.html(`${dangerHtml(dz)}<div style="margin-top:12px"><b>🎉 Готово за ${Math.round((performance.now() - t0) / 1000)} с!</b> ${Object.keys(p.files).length} файлов.</div><div class="row" style="margin-top:10px"><button class="btn" id="agOpen">📂 Открыть проект</button>${kind === 'web' ? '<button class="gh" id="agRun">▶ Запустить</button>' : ''}<button class="gh" id="agZip">⬇ ZIP</button></div>${kind === 'android' ? '<p class="small mut">🤖 APK собирается в CodeOnTheGo: скачай ZIP, создай там проект и замени файлы. На GitHub .java не загружай.</p>' : ''}`);
     $('agOpen').onclick = () => openProject(p.id); $('agZip').onclick = () => download(p.name + '.zip', zipMake(p.files)); if ($('agRun')) $('agRun').onclick = () => preview(bundleWeb(p.files, 'index.html'), p.name);
   } catch (e) { ui.html(`<p class="bad">⚠ ${esc(e.message || e)}</p>`); }
-  busy = false; $('aGo').disabled = false; $('aStop').hidden = true;
+  setBusy(false); $('aGo').disabled = false; $('aStop').hidden = true;
 }
 $('aGo').onclick = agent;
-$('aStop').onclick = () => { agentStop = true; llmStop(); };
+$('aStop').onclick = stopAll;
 
 // ======================= 🗄 БАЗЫ ДАННЫХ =======================
 $('dbRun').onclick = async () => { const o = $('dbOut'); o.innerHTML = '<p class="mut">⏳…</p>'; try { const r = await sqlRun($('dbSql').value); o.innerHTML = '<div class="card">' + (sqlTable(r) || '<span class="ok">✅ Выполнено</span>') + '</div>'; } catch (e) { o.innerHTML = `<div class="card"><span class="bad">❌ ${esc(e.message)}</span> <button class="gh sm" id="dbFix">🛠 Исправить</button></div>`; $('dbFix').onclick = () => dbAi('fix', e.message); } };
@@ -1124,7 +1232,7 @@ async function learn(kind) {
 $('lGo').onclick = () => learn('lesson'); $('lTask').onclick = () => learn('task');
 
 // ======================= СТАРТ =======================
-window.jcTest = { report, ERRS, pageErr, hl, diffLines, diffHtml, zipMake, zipRead, scanDanger, bundleWeb, webTest, pyRun, jsRun, sqlRun, lint, projectTest, parsePlan, mdLite, DB, newProject, TPL, gitCommit, gitStatus, E, setLlm: f => { llmHook = f; } };
+window.jcTest = { runCheck, bugsFast, autoBrain, report, ERRS, pageErr, hl, diffLines, diffHtml, zipMake, zipRead, scanDanger, bundleWeb, webTest, pyRun, jsRun, sqlRun, lint, projectTest, parsePlan, mdLite, DB, newProject, TPL, gitCommit, gitStatus, E, setLlm: f => { llmHook = f; } };
 let llmHook = null; const llm0 = llm; llm = (m, o) => llmHook ? llmHook(m, o) : llm0(m, o); // для тестов
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('ai-sw.js').catch(() => {});
 pill();
