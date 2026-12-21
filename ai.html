@@ -198,6 +198,7 @@
       <button id="bLoad"></button>
       <button class="ghost" id="bDel" data-t="del"></button>
       <button class="ghost" id="bOwn" data-t="ownB"></button><input type="file" id="ownFile" accept=".gguf" hidden>
+      <label class="tg autoT" style="margin-left:0;width:100%;font-size:13.5px"><input type="checkbox" id="autoOn"><i></i><span data-t="autoT"></span></label>
     </div>
     <div class="prog" id="prog"><svg viewBox="0 0 54 54"><circle class="bg2" cx="27" cy="27" r="22"/><circle class="fg" id="ring" cx="27" cy="27" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2"/><text class="pc" id="pct" x="27" y="31" text-anchor="middle">0%</text></svg><div id="status2"></div></div>
     <div id="status"></div>
@@ -813,7 +814,7 @@ async function load() {
       if (ok || !missing) break;
     }
     if (!ok) throw lastErr;
-    have[K] = 1; localStorage.setItem('jm_have', JSON.stringify(have)); loadedId = K; history = []; ring(null);
+    have[K] = 1; localStorage.setItem('jm_have', JSON.stringify(have)); keepStore(); loadedId = K; history = []; ring(null);
     status(T('ready', { n: mName(m), b: mB(m), s: ((performance.now() - t0) / 1000).toFixed(1), dev: (gpuUsed ? T('gpu') : T('cpu')) + (crossOriginIsolated && usedThreads !== 1 ? ' · 🚀 ' + T('thr', { n: Math.max(1, (navigator.hardwareConcurrency || 2) >> 1) }) : '') }));
     $('q').disabled = false; $('bSend').disabled = false; $('q').focus(); burst = 1;
     if (!history.length) $('hintT').textContent = T('hintReady');
@@ -824,6 +825,27 @@ async function load() {
   }
   busy = false; drawModels(); updBtn();
 }
+
+// ===== ⚡ автозапуск: мозг скачан один раз → при входе сам запускается из памяти телефона =====
+Object.assign(L.ru, { autoT: '⚡ Запускать мозг сам при входе (без скачивания)', autoGo: '⚡ Запускаю скачанный мозг из памяти телефона…', autoGone: '⚠ Браузер удалил скачанный мозг, чтобы освободить место. Нажми «Скачать» ещё раз.', autoOnS: '⚡ Теперь мозг будет запускаться сам при входе', autoOffS: 'Автозапуск выключен — нажимай «Запустить» сам' });
+Object.assign(L.en, { autoT: '⚡ Start the brain by itself on open (no download)', autoGo: '⚡ Starting the downloaded brain from device memory…', autoGone: '⚠ The browser removed the downloaded brain to free space. Tap «Download» again.', autoOnS: '⚡ The brain will now start by itself', autoOffS: 'Auto-start is off — tap «Run» yourself' });
+let autoOn = localStorage.getItem('jm_auto') !== '0';
+$('autoOn').checked = autoOn;
+$('autoOn').onchange = () => { autoOn = $('autoOn').checked; localStorage.setItem('jm_auto', autoOn ? '1' : '0'); status(T(autoOn ? 'autoOnS' : 'autoOffS')); };
+// просим браузер не стирать скачанный мозг, когда мало места
+const keepStore = () => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (_) {} };
+async function brainInCache(m) {
+  const files = (mode === 'vision' ? [] : (mode === 'code' ? m.csrc : m.src).map(x => x[1].toLowerCase()));
+  try { const list = await new Wllama(WASM).cacheManager.list();
+    return list.some(e => { const u = String(e.metadata && e.metadata.originalURL || e.name || '').toLowerCase(); return mode === 'vision' ? /vl/.test(u) && e.size > 1e6 : files.some(f => u.includes(f)) && e.metadata && e.metadata.originalSize === e.size; });
+  } catch (_) { return true; } // не смогли проверить — пусть load() решит сам
+}
+async function autoStart() {
+  if (!autoOn || wl || busy) return; const m = MODELS.find(x => x.id === sel); if (!m || isOff(m) || !have[key(m.id)]) return;
+  if (!(await brainInCache(m))) { delete have[key(m.id)]; localStorage.setItem('jm_have', JSON.stringify(have)); drawModels(); updBtn(); status(T('autoGone')); return; }
+  if (wl || busy) return; status(T('autoGo')); keepStore(); load();
+}
+if (Object.keys(have).length) keepStore();
 
 // ===== 📂 свой мозг (.gguf, например обученный в Colab) =====
 async function loadOwn(f) {
@@ -1094,7 +1116,8 @@ function net() { $('net').textContent = navigator.onLine ? T('on') : T('off'); }
 addEventListener('online', net); addEventListener('offline', net);
 let kick = 0, talking = 0, burst = 0;
 applyLang();
-(async () => { try { if (navigator.gpu) { const a = await navigator.gpu.requestAdapter(); gpuOK = !!a && !isPhone; } } catch (e) {} drawModels(); updBtn(); })();
+(async () => { try { if (navigator.gpu) { const a = await navigator.gpu.requestAdapter(); gpuOK = !!a && !isPhone; } } catch (e) {} drawModels(); updBtn();
+  setTimeout(autoStart, !crossOriginIsolated && 'serviceWorker' in navigator && !sessionStorage.getItem('jm_coi') ? 2500 : 300); })();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('ai-sw.js').catch(() => {});
   // СВ добавляет заголовки изоляции → движок может работать в несколько потоков (в 2–4 раза быстрее). Нужна одна перезагрузка.
