@@ -384,7 +384,7 @@ Object.assign(L2.uk, { thinkT: '🤔 Думати', memT: 'Довга пам’�
 Object.assign(L2.uk, { t_n: 'Титан', t_d: 'Найбільший мозок Джарвіса. Для ПК з 16 ГБ пам’яті та відеокартою.', noPc: 'Тільки для ПК — у телефон не влізе', slowCpu: 'без відеокарти думатиме повільно', think: 'думаю… {s} с', down: '⬇ Вниз' });
 for (const [k, v] of Object.entries({ es: 'Titán', de: 'Titan', fr: 'Titan', it: 'Titano', pt: 'Titã', pl: 'Tytan', tr: 'Titan', zh: '泰坦', ja: 'タイタン' })) L2[k].t_n = v;
 for (const k in L2) Object.assign(L[k], L2[k]);
-const SYS_CODE = 'You are Jarvis Mini Coder, an expert programmer who knows C++, C, Python, Java, Kotlin, JavaScript, TypeScript, HTML, CSS, C#, Go, Rust, Swift, PHP, Ruby, Lua, SQL, Bash and other languages. When the user asks to make an app or a game without naming a language, write ONE complete self-contained HTML file (HTML + CSS + JavaScript in one file, no external libraries) that works on a phone. Always give the FULL code in one fenced code block with the language name (```html, ```cpp, ```python ...), then 2-4 short sentences explaining how it works. Write correct, simple, well-commented code.';
+const SYS_CODE = 'You are Jarvis Mini Coder, an expert programmer who knows C++, C, Python, Java, Kotlin, JavaScript, TypeScript, HTML, CSS, C#, Go, Rust, Swift, PHP, Ruby, Lua, SQL, Bash and other languages. When the user asks to make an app or a game without naming a language, write ONE complete self-contained HTML file (HTML + CSS + JavaScript in one file, no external libraries) that works on a phone. Always give the FULL code in one fenced code block with the language name (```html, ```cpp, ```python ...), then 2-4 short sentences explaining how it works. Write correct, simple, well-commented code. Before writing, silently plan the parts (screen, data, controls, game loop). Close every tag and bracket, declare every variable, use only real browser APIs, and make buttons work with touch. If the user reports an error, find its cause and give the FULL fixed code.';
 
 const KB = [
 ['📗 Основы', 'Что такое информатика', 'информатик наука компьютер', 'Информатика — наука о том, как хранить, передавать и обрабатывать информацию с помощью компьютеров. Главные разделы: устройство компьютера, кодирование информации, алгоритмы и программирование, сети и интернет, базы данных, безопасность и искусственный интеллект.'],
@@ -770,7 +770,14 @@ function showAtt() {
 async function shrinkImage(file) {
   const bmp = await createImageBitmap(file), max = isPhone ? 256 : 896, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); return { data: await blob.arrayBuffer(), url: URL.createObjectURL(blob) };
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); return { data: await blob.arrayBuffer(), url: URL.createObjectURL(blob), hi: await hiRes(bmp, bmp.width, bmp.height) };
+}
+// копия покрупнее (до 768px) — только для 📸 решалки: мелкие цифры на 256px мозг не разглядит
+async function hiRes(src, w, h) {
+  const k = Math.min(1, 768 / Math.max(w, h)); if (!isPhone || k <= 256 / Math.max(w, h)) return null;
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d');
+  g.filter = 'grayscale(1) contrast(1.35)'; g.drawImage(src, 0, 0, c.width, c.height);
+  const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); return b ? await b.arrayBuffer() : null;
 }
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 async function pdfText(file, max) {
@@ -820,7 +827,7 @@ $('camShot').onclick = async () => {
   const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); camStop(); $('cam').classList.remove('on');
   if (att && att.url) URL.revokeObjectURL(att.url);
-  att = { kind: 'image', name: 'photo-' + new Date().toTimeString().slice(0, 8).replace(/:/g, '-') + '.jpg', icon: '🖼', data: await blob.arrayBuffer(), url: URL.createObjectURL(blob) };
+  att = { kind: 'image', name: 'photo-' + new Date().toTimeString().slice(0, 8).replace(/:/g, '-') + '.jpg', icon: '🖼', data: await blob.arrayBuffer(), url: URL.createObjectURL(blob), hi: await hiRes(v, v.videoWidth, v.videoHeight) };
   showAtt(); status(loadedId && loadedId.endsWith('v') ? T('camGot') : T('needVis')); $('q').focus();
 };
 // если страницу убили, пока был открыт выбор файла/камера — честно скажем почему
@@ -1436,6 +1443,92 @@ function codeBtns(out) {
 function runCode(html) { $('pvF').srcdoc = /<meta[^>]+viewport/i.test(html) ? html : html.replace(/<head>|^/i, m => m + '<meta name="viewport" content="width=device-width,initial-scale=1">'); $('pv').classList.add('on'); }
 window.jmTest = { md, codeBtns };
 $('pvX').onclick = () => { $('pv').classList.remove('on'); $('pvF').srcdoc = ''; };
+// ================= 📸 РЕШАЛКА ПО ФОТО: мозг-глаза читает пример, точный решатель решает =================
+const PH_WANT = /реш|уравнен|пример|задач|посчит|вычисл|найди|корн|неравен|систем|домашк|дз\b|solve|equation|math|calculate|homework/i;
+const PH_SYS = 'You read math from photos of textbooks, worksheets and handwriting. Output ONLY the math exactly as written, in plain ASCII: ^ for powers, sqrt() for roots, / for fractions, * for multiplication, x for the variable. One equation, inequality or expression per line. If there are several tasks, put each on its own line. No words, no explanations, no answers, no LaTeX.';
+// из того, что «прочитал» мозг, оставляем только математику
+function phClean(raw) {
+  let t = deTex(String(raw || '').replace(/```[a-z]*\n?|```/gi, '')).replace(/\$+/g, '');
+  return t.split(/\n|;(?=\s*\S)/).map(l => l.trim().replace(/^(?:\d{1,2}|[а-яa-z])[).]\s+/i, '').replace(/^[-•*]\s*/, '').replace(/^(?:equation|уравнение|answer|ответ)\s*[:：]\s*/i, ''))
+    .filter(l => l && /\d|[a-z]/i.test(l) && /[=<>≤≥+\-*/^²³√]/.test(l) && (l.match(/[а-яё]{4,}/gi) || []).length < 3).slice(0, 6);
+}
+// решаем: всё вместе (система) или каждый пример отдельно
+function phSolve(lines) {
+  const S = window.JM_SOLVE; if (!S || !lines.length) return null;
+  const all = lines.length > 1 ? S.solve('реши ' + lines.join(', '), lang) : null;
+  if (all && all.kind === 'sys') return [{ eq: lines.join('; '), sv: all }];
+  const out = lines.map(eq => ({ eq, sv: S.solve('реши ' + eq, lang) })).filter(x => x.sv);
+  return out.length ? out : null;
+}
+function phText(lines, res) {
+  const R = lang !== 'en';
+  if (!lines.length) return R ? '😕 Не смог прочитать пример на фото. Сфоткай ближе, ровно и при хорошем свете — чтобы пример был крупно.' : '😕 I could not read the math. Take the photo closer, straight and in good light.';
+  const read = (R ? '📸 Прочитал с фото: ' : '📸 Read from the photo: ') + lines.join('; ');
+  if (!res) return read + (R ? '\n\nНо это не похоже на уравнение или неравенство, которое я умею решать точно. Проверь, так ли написано, и пришли пример текстом.' : '\n\nThis does not look like an equation I can solve exactly. Please type it.');
+  const body = res.length === 1 ? res[0].sv.text : res.map((x, i) => (R ? '▶ Пример ' : '▶ Task ') + (i + 1) + ': ' + x.eq + '\n' + x.sv.text).join('\n\n');
+  return read + '\n\n' + body + (R ? '\n\n⚠ Если я прочитал пример неправильно — напиши его текстом, и я решу точно.' : '\n\n⚠ If I misread it, type it and I will solve it exactly.');
+}
+window.jmTest = Object.assign(window.jmTest || {}, { phClean, phSolve, phText, photoSolve: (...a) => photoSolve(...a), setWl: x => { wl = x; } });
+async function photoSolve(a, text) {
+  const R = lang !== 'en', t0 = performance.now();
+  $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px';
+  const me = bubble('me', text); me.prepend(Object.assign(document.createElement('img'), { className: 'ph', src: a.url })); att = null; showAtt();
+  chatPush({ c: 'me', t: '[🖼 ' + a.name + '] ' + text });
+  const out = bubble('ai'); keepAwake(true); abort = new AbortController(); $('bSend').textContent = '■'; $('bSend').disabled = false; talking = 1;
+  const lab = R ? '📸 Читаю пример с фото' : '📸 Reading the math', tick = setInterval(() => drStage(out, lab, t0), 500); drStage(out, lab, t0);
+  const qwen3 = /^[xtqu]/.test(loadedId || '') || loadedId === 'own3'; let raw = '';
+  try {
+    await wl.createChatCompletion({ messages: [{ role: 'system', content: PH_SYS + (qwen3 ? ' /no_think' : '') }, { role: 'user', content: [{ type: 'image', data: a.hi || a.data }, { type: 'text', text: 'Transcribe the math in this image.' }] }],
+      max_tokens: 140, temperature: 0, top_k: 1, cache_prompt: false, ...(qwen3 ? { chat_template_kwargs: { enable_thinking: false } } : {}), stream: true, abortSignal: abort.signal,
+      onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { raw += c; drStage(out, (R ? '📸 Читаю: ' : '📸 Reading: ') + splitThink(raw).ans.replace(/\s+/g, ' ').slice(-40), t0); } } });
+  } catch (e) { console.warn(e); }
+  clearInterval(tick);
+  const lines = phClean(splitThink(raw).ans), res = phSolve(lines), txt = phText(lines, res);
+  md(out, txt); const tag = (R ? '📸 Фото → 🧮 точный решатель · ' : '📸 Photo → 🧮 exact solver · ') + Math.round((performance.now() - t0) / 1000) + (R ? ' с' : ' s');
+  const sp = document.createElement('span'); sp.className = 'sp'; sp.textContent = tag; out.appendChild(sp);
+  chatPush({ c: 'ai', t: txt, x: tag }); history.push({ role: 'user', content: '[photo] ' + text }, { role: 'assistant', content: txt });
+  abort = null; talking = 0; $('bSend').textContent = '➤'; keepAwake(false); if (big) $('chat').scrollTop = 1e9;
+}
+// ================= 🛠 ПРОГРАММИСТ: сам проверяет свой код и сам исправляет ошибки =================
+// 1) проверка синтаксиса каждого <script> (без запуска), 2) пробный запуск в закрытой песочнице на 2.5 с
+function codeErrSyntax(js) { try { new Function(js); return null; } catch (e) { return e.name + ': ' + e.message; } }
+function codeTest(src, isHtml) {
+  const scripts = isHtml ? [...src.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type=["']?(?:module|text\/(?!javascript)))[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]) : [src];
+  for (const js of scripts) { const e = codeErrSyntax(js); if (e) return Promise.resolve(e); }
+  if (isHtml && /<\/html>|<body/i.test(src) && !/<\/body>|<\/html>/i.test(src)) return Promise.resolve('The code is cut off: closing </body></html> is missing');
+  return new Promise(res => {
+    const f = document.createElement('iframe'), key = 'jt' + Math.random().toString(36).slice(2); let errs = [];
+    f.setAttribute('sandbox', 'allow-scripts'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:360px;height:640px;opacity:0;pointer-events:none';
+    const hook = `<script>(()=>{const k=${JSON.stringify(key)},s=m=>parent.postMessage({k,m:String(m).slice(0,300)},'*');const mem=()=>{const d={};return{getItem:x=>x in d?d[x]:null,setItem:(x,v)=>{d[x]=String(v)},removeItem:x=>{delete d[x]},clear:()=>{for(const x in d)delete d[x]},key:i=>Object.keys(d)[i]??null,get length(){return Object.keys(d).length}}};for(const n of ['localStorage','sessionStorage'])try{window[n].length}catch(_){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(_){}}onerror=(m,u,l)=>s(m+(l?' (line '+l+')':''));addEventListener('unhandledrejection',e=>s('Unhandled promise: '+(e.reason&&e.reason.message||e.reason)));const ce=console.error;console.error=(...a)=>{s('console.error: '+a.join(' '));ce(...a)};alert=confirm=prompt=()=>{};addEventListener('message',e=>{if(e.data&&e.data.k===k&&e.data.tap)for(const b of [...document.querySelectorAll('button')].slice(0,12)){try{b.click()}catch(x){s(x.message)}}})})()<\/script>`;
+    const doc = isHtml ? (/<head[^>]*>/i.test(src) ? src.replace(/<head[^>]*>/i, m => m + hook) : hook + src) : `<!DOCTYPE html><body>${hook}<script>${src.replace(/<\/script/gi, '<\\/script')}<\/script>`;
+    const on = e => { if (e.data && e.data.k === key && errs.length < 3) errs.push(e.data.m); };
+    addEventListener('message', on); f.srcdoc = doc; document.body.appendChild(f);
+    // нажимаем все кнопки один раз — чтобы поймать ошибки в обработчиках
+    setTimeout(() => { try { f.contentWindow.postMessage({ k: key, tap: 1 }, '*'); } catch (_) {} }, 900);
+    setTimeout(() => { removeEventListener('message', on); f.remove(); res(errs.length ? errs.join('; ') : null); }, 2500);
+  });
+}
+async function codeSelfCheck(out, round) {
+  const pres = [...out.querySelectorAll('pre')]; if (!pres.length) return;
+  const R = lang !== 'en', chip = document.createElement('span'); chip.className = 'tl'; chip.textContent = R ? '🔍 Проверяю код…' : '🔍 Testing the code…'; out.appendChild(chip);
+  let err = null, n = 0;
+  for (const pre of pres) {
+    const src = pre.querySelector('code').textContent, lg = pre.dataset.lg || '';
+    const isHtml = lg === 'html' || lg === 'htm' || (!lg && /<(html|body|canvas|div|button)[\s>]/i.test(src)), isJs = lg === 'javascript' || lg === 'js';
+    if (!isHtml && !isJs) continue; n++;
+    err = await codeTest(src, isHtml); if (err) break;
+  }
+  if (!n) { chip.textContent = R ? 'ℹ Этот язык я не могу запустить здесь — проверь у себя' : 'ℹ Cannot run this language here'; return; }
+  if (!err) { chip.textContent = R ? '✅ Код проверен: запускается без ошибок' : '✅ Tested: runs without errors'; return; }
+  if (round >= 2) { chip.textContent = (R ? '⚠ Осталась ошибка: ' : '⚠ Still an error: ') + err.slice(0, 120); return; }
+  chip.textContent = (R ? '🛠 Нашёл ошибку — исправляю сам: ' : '🛠 Found a bug, fixing it: ') + err.slice(0, 120);
+  await new Promise(r => setTimeout(r, 400));
+  codeFixRound = round + 1;
+  (sendHook || send)((R ? '🛠 Автопроверка нашла ошибку в коде: ' : '🛠 Auto-test found an error: ') + err + (R ? '. Найди причину и дай ПОЛНЫЙ исправленный код.' : '. Find the cause and give the FULL fixed code.'));
+}
+let codeFixRound = 0;
+window.jmTest = Object.assign(window.jmTest || {}, { codeTest, codeSelfCheck, getFix: () => codeFixRound, setSend: f => { sendHook = f; } });
+let sendHook = null;
 async function send(text) {
   text = (text ?? $('q').value).trim(); const a = text === $('q').value.trim() || !text ? att : null;
   if (!a && text && drawWant(text) && !busy && !abort) { $('q').value = ''; $('q').style.height = '48px'; return drawReq(text); }
@@ -1447,6 +1540,7 @@ async function send(text) {
   if ((!text && !a) || !wl || busy || abort) return;
   const visLoaded = loadedId && loadedId.endsWith('v');
   if (a && (a.kind === 'image' || a.kind === 'video') && !visLoaded) { status(T('needVis')); return; }
+  if (a && a.kind === 'image' && window.JM_SOLVE && PH_WANT.test(text || '')) return photoSolve(a, text);
   if (!text) text = T('attAsk');
   $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px';
   const me = bubble('me', text);
@@ -1536,6 +1630,8 @@ async function send(text) {
   if (n >= maxT - 2 && !abort.signal.aborted) { const cb = document.createElement('button'); cb.className = 'ghost'; cb.style.cssText = 'margin-top:8px;padding:7px 12px;font-size:13px'; cb.textContent = T('contB'); cb.onclick = () => { if (busy || abort) return; cb.remove(); send(T('contQ')); }; out.appendChild(cb); }
   if (isPhone && loadedId && loadedId.endsWith('v') && !(a && (a.kind === 'image' || a.kind === 'video')) && !sessionStorage.getItem('jm_ht')) { sessionStorage.setItem('jm_ht', '1'); const m = MODELS.find(x => x.id === loadedId[0]); if (m) status(T('heavyTip', { b: mB(m) })); }
   abort = null; talking = 0; $('bSend').textContent = '➤';
+  const fr = codeFixRound; codeFixRound = 0;
+  if (code && acc && !/^⚠/.test(acc) && /```/.test(acc)) codeSelfCheck(out, fr);
 }
 $('down').onclick = () => { $('down').classList.remove('on'); if (big) $('chat').scrollTo({ top: $('chat').scrollHeight, behavior: 'smooth' }); else scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); };
 $('chat').addEventListener('scroll', () => { const ch = $('chat'); if (ch.scrollHeight - ch.scrollTop - ch.clientHeight < 100) $('down').classList.remove('on'); }, { passive: true });
