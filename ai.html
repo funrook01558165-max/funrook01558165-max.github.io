@@ -151,6 +151,12 @@
   .msg.alarm{border-color:#ffb84d!important;box-shadow:0 0 0 2px rgba(255,184,77,.35);animation:alm .6s 3}@keyframes alm{50%{transform:scale(1.03)}}
   #toolsCard .tli{font-size:14px;padding:4px 0}#toolEx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}#toolEx span{font-size:12.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer}
   #prices .pr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:13.5px}#prices .pr b{color:#ffe08a;text-align:right;font-weight:600}
+  .ai .fb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:7px}.ai .fb button{font-size:12.5px;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.07);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+  .ai .fb textarea{width:100%;font:14px system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid #b388ff;border-radius:10px;padding:8px 10px;resize:vertical}.ai .fb .ok{font-size:12.5px;color:#9fe8b0}
+  .ai .lsn{display:block;margin-top:5px;font-size:11.5px;color:#d4bfff}
+  #lsCard .li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:13.5px}#lsCard .li div{flex:1;min-width:0}#lsCard .li b{display:block}#lsCard .li span{display:block;color:var(--mut);white-space:pre-wrap;word-break:break-word}#lsCard .li i{cursor:pointer;font-style:normal;opacity:.7}
+  #lsCard input,#lsCard textarea{width:100%;font:14px system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:4px 0}#lsCard textarea{resize:vertical}
+  #lsCard .row2{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#lsCard .empty{color:var(--mut);font-size:13px;padding:8px 0}#lsCnt{font-size:13px;color:#d4bfff;margin:6px 0}
   .ai .mem{display:block;margin-top:5px;font-size:11.5px;color:#9fe8b0}
   #memCard .mi{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14px}#memCard .mi span{flex:1}#memCard .mi i{cursor:pointer;font-style:normal;opacity:.7}
   #memCard .add{display:flex;gap:6px;margin:8px 0}#memCard input{flex:1;font:14px system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
@@ -197,6 +203,18 @@
     <div id="memList"></div>
     <div class="add"><input id="memIn" maxlength="150"><button id="memAdd">➕</button></div>
     <button class="ghost" id="memClr" data-t="memClr"></button>
+  </div>
+  <div class="card" id="lsCard">
+    <h2><span class="n">📓</span><span data-t="lsT"></span><label class="tg"><input type="checkbox" id="lsOn"><i></i></label></h2>
+    <div class="sub" data-t="lsNote"></div>
+    <div id="lsCnt"></div>
+    <b data-t="lsTeachT" style="display:block;margin-top:8px;font-size:14.5px"></b>
+    <input id="lsIq" maxlength="500"><textarea id="lsIa" rows="3" maxlength="4000"></textarea>
+    <button id="lsAdd" data-t="lsAddB"></button>
+    <input id="lsQ" style="margin-top:12px">
+    <div id="lsList"></div>
+    <div class="row2"><button class="ghost" id="lsExp" data-t="lsExpB"></button><button class="ghost" id="lsImp" data-t="lsImpB"></button><button class="ghost" id="lsClr" data-t="lsClrB"></button><input type="file" id="lsFile" accept=".jsonl,.json,.txt" hidden></div>
+    <div class="sub" data-t="lsExpNote"></div>
   </div>
   <div class="card" id="toolsCard">
     <h2><span class="n">🛠</span><span data-t="tlT"></span><label class="tg"><input type="checkbox" id="toolsOn"><i></i></label></h2>
@@ -275,6 +293,8 @@ Object.assign(L2.ru, { thinkT: '🤔 Думать', thOn: '🤔 Режим «Д�
 Object.assign(L2.en, { thinkT: '🤔 Think', thOn: '🤔 Think mode: I reason step by step first, then answer. Smarter but slower.', thOff: '⚡ Fast mode: I answer right away.', thLive: '💭 Thinking… {s} s', thDone: '💭 Thoughts · {s} s (tap to view)', memBtn: '🧠 Memory: {n}', memT: 'Long-term memory', memNote: 'I remember you between chats: when you write «my name is…», «I am … years old», «I love…», «my favorite…» or «remember that…». «Forget …» erases. Everything stays only on this device.', memPh: 'Add manually, e.g. «I am making a game»', memClr: '🗑 Forget everything', memClrQ: 'Erase everything I remember about you?', memEmpty: 'I don\'t remember anything yet. Tell me about yourself 🙂', memSaved: '🧠 Remembered: {t}', memGone: '🧠 Forgot: {t}', memAll: '🧠 Forgot everything', memOffS: '🧠 Memory off', memOnS: '🧠 Memory on', k_name: 'Name', k_age: 'Age', k_city: 'Lives in', k_like: 'Loves', k_dislike: 'Dislikes', k_fav: 'Favorite', k_do: 'Does', k_note: 'Note', thCut: '(ran out of space before answering — ask again or turn off 🤔)' });
 Object.assign(L2.ru, { tlT: 'Инструменты', tlNote: 'Мозг маленький и может ошибиться в счёте. Поэтому точные вещи делает программа, а Джарвис только объясняет. Работает без интернета.', tl1: '🧮 Калькулятор — «сколько будет 37*48», «15% от 200», «корень из 144»', tl2: '🕐 Часы и дата — «который час?», «какое сегодня число?»', tl3: '⏲ Таймер — «поставь таймер на 5 минут» (звенит, пока страница открыта)', tl4: '📏 Единицы — «70 °F в цельсия», «10 миль в км», «5 футов в см», «2 фунта в кг»', tl5: '🎲 Случайность — «брось кубик», «подбрось монетку», «случайное число от 1 до 100»', tl6: '💸 Ценники — «сколько стоит видеокарта для ИИ?» (цены на декабрь 2026)', tlTry: 'Попробуй 👇', tlEx: 'Сколько будет 37*48?|Который час?|Поставь таймер на 1 минуту|70 °F в цельсия|Брось кубик|Сколько стоит видеокарта для ИИ?', prT: '💸 Ценники на железо для ИИ', tmDone: 'готово!', tmEnd: 'Таймер {t} — время вышло!', uH: 'ч', uM: 'мин', uS: 'сек', heads: 'Орёл', tails: 'Решка', div0: 'на ноль делить нельзя', tlOnS: '🛠 Инструменты включены', tlOffS: '🛠 Инструменты выключены' });
 Object.assign(L2.en, { tlT: 'Tools', tlNote: 'A small brain can miscount. So exact things are done by the program, and Jarvis just explains. Works offline.', tl1: '🧮 Calculator — «what is 37*48», «15% of 200», «square root of 144»', tl2: '🕐 Clock and date — «what time is it?», «what\'s the date?»', tl3: '⏲ Timer — «set a timer for 5 minutes» (rings while the page is open)', tl4: '📏 Units — «70 °F to celsius», «10 miles to km», «5 feet in cm», «2 pounds to kg»', tl5: '🎲 Random — «roll a die», «flip a coin», «random number from 1 to 100»', tl6: '💸 Prices — «how much is a GPU for AI?» (December 2026 prices)', tlTry: 'Try it 👇', tlEx: 'What is 37*48?|What time is it?|Set a timer for 1 minute|70 °F to celsius|Roll a die|How much does a GPU for AI cost?', prT: '💸 AI hardware prices', tmDone: 'done!', tmEnd: 'Timer {t} — time is up!', uH: 'h', uM: 'min', uS: 'sec', heads: 'Heads', tails: 'Tails', div0: 'cannot divide by zero', tlOnS: '🛠 Tools on', tlOffS: '🛠 Tools off' });
+Object.assign(L2.ru, { lsT: 'Тетрадка уроков (самообучение)', lsNote: 'Так Джарвис учится: ставь 👍 хорошим ответам, а на 👎 пиши, как правильно. Когда похожий вопрос придёт снова — он вспомнит урок. Можно учить и вручную ниже. Хранится только на этом устройстве.', lsCnt: '📚 Уроков: {n} (✏️ исправлений: {f}, 👍 хороших: {g})', lsTeachT: '🎓 Научить вручную', lsQph: 'Вопрос, например: Кто тебя создал?', lsAph: 'Правильный ответ, например: Меня создал разработчик этого сайта 😎', lsAddB: '📓 Научить', lsSearch: '🔍 Поиск по урокам', lsEmpty: 'Тетрадка пустая. Поставь 👍 или 👎 под ответом — или научи вручную 🙂', lsExpB: '📤 Скачать датасет', lsImpB: '📥 Загрузить', lsClrB: '🗑 Стереть всё', lsClrQ: 'Стереть все уроки?', lsExpNote: '📤 Датасет — это файл jarvis-dataset.jsonl. Сохрани его: когда будешь обучать настоящий мозг в Colab (Unsloth / Hugging Face), это и будут твои данные. А ещё это резервная копия — её можно загрузить обратно 📥.', lsExpd: 'Скачано уроков: {n}', lsImpd: 'Загружено уроков: {n}', lsFix: 'Исправить', lsGood: 'Хороший ответ', lsFixPh: 'Напиши, как правильно ответить…', lsTeach: 'Запомнить урок', lsSavedG: 'Запомнил как хороший ответ 👍', lsSavedF: 'Урок записан в тетрадку 📓', lsUsed: '📓 вспомнил урок: {q}', lsNeed: 'Напиши и вопрос, и ответ', lsFull: 'Тетрадка переполнена — удали старые уроки' });
+Object.assign(L2.en, { lsT: 'Lesson notebook (self-learning)', lsNote: 'This is how Jarvis learns: give 👍 to good answers and on 👎 write the right one. When a similar question comes again, he remembers the lesson. You can also teach manually below. Stored only on this device.', lsCnt: '📚 Lessons: {n} (✏️ fixes: {f}, 👍 good: {g})', lsTeachT: '🎓 Teach manually', lsQph: 'Question, e.g.: Who made you?', lsAph: 'Correct answer', lsAddB: '📓 Teach', lsSearch: '🔍 Search lessons', lsEmpty: 'The notebook is empty. Tap 👍 or 👎 under an answer, or teach manually 🙂', lsExpB: '📤 Download dataset', lsImpB: '📥 Load', lsClrB: '🗑 Erase all', lsClrQ: 'Erase all lessons?', lsExpNote: '📤 The dataset is jarvis-dataset.jsonl. Keep it: when you train a real brain in Colab (Unsloth / Hugging Face), this is your data. It is also a backup you can load back 📥.', lsExpd: 'Lessons downloaded: {n}', lsImpd: 'Lessons loaded: {n}', lsFix: 'Fix', lsGood: 'Good answer', lsFixPh: 'Write the correct answer…', lsTeach: 'Save lesson', lsSavedG: 'Saved as a good answer 👍', lsSavedF: 'Lesson saved to the notebook 📓', lsUsed: '📓 remembered a lesson: {q}', lsNeed: 'Write both a question and an answer', lsFull: 'Notebook is full — delete old lessons' });
 Object.assign(L2.uk, { thinkT: '🤔 Думати', memT: 'Довга пам’ять', thLive: '💭 Думаю… {s} с', memClr: '🗑 Забути все' });
 Object.assign(L2.uk, { t_n: 'Титан', t_d: 'Найбільший мозок Джарвіса. Для ПК з 16 ГБ пам’яті та відеокартою.', noPc: 'Тільки для ПК — у телефон не влізе', slowCpu: 'без відеокарти думатиме повільно', think: 'думаю… {s} с', down: '⬇ Вниз' });
 for (const [k, v] of Object.entries({ es: 'Titán', de: 'Titan', fr: 'Titan', it: 'Titano', pt: 'Titã', pl: 'Tytan', tr: 'Titan', zh: '泰坦', ja: 'タイタン' })) L2[k].t_n = v;
@@ -337,7 +357,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
   $('q').placeholder = T('ph'); if (loadedId && !history.length) $('hintT').textContent = T('hintReady');
   $('chips').innerHTML = (mode === 'code' ? (L[lang].cc || L.en.cc) : [...L[lang].c, T('quiz')]).map((t, i) => `<span style="--i:${i}">${t}</span>`).join(''); for (const c of $('chips').children) c.onclick = () => send(c.textContent);
-  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools();
+  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools(); drawLessons();
 }
 function drawSeg() { document.body.classList.toggle('coder', mode === 'code'); document.body.classList.toggle('vis', mode === 'vision'); for (const b of $('seg').children) b.classList.toggle('on', b.dataset.mode === mode); }
 for (const b of $('seg').children) b.onclick = () => { if (busy || abort || mode === b.dataset.mode) return; mode = b.dataset.mode; localStorage.setItem('jm_mode', mode); if (mode === 'code') status(T('codeReady')); if (mode === 'vision') status(T('visReady')); applyLang(); $('chat').appendChild($('hint')); $('hint').style.display = ''; };
@@ -549,6 +569,70 @@ function drawTools() {
 $('toolsOn').onchange = () => { toolsOn = $('toolsOn').checked; localStorage.setItem('jm_tools', toolsOn ? '1' : '0'); drawTools(); status(T(toolsOn ? 'tlOnS' : 'tlOffS')); };
 window.jmTools = { calc, runTools, unitOf };
 
+// ================= САМООБУЧЕНИЕ: тетрадка уроков (мозг не меняется, а копит опыт) =================
+const lsGet = () => { try { const m = JSON.parse(localStorage.getItem('jm_lessons') || '[]'); return Array.isArray(m) ? m : []; } catch (_) { return []; } };
+const lsSet = m => { try { localStorage.setItem('jm_lessons', JSON.stringify(m.slice(-500))); } catch (_) { status('⚠ ' + T('lsFull')); } drawLessons(); };
+let lsOn = localStorage.getItem('jm_lsOn') !== '0';
+const STOP = new Set('что как это где кто такое такой такая почему зачем можно мне тебе меня тебя есть был была было будет или для при про the what how why who where when which can you your are is was does with that this and for'.split(' '));
+const toks = t => [...new Set((t.toLowerCase().replace(/ё/g, 'е').match(/[a-zа-я0-9]+/g) || []).filter(w => w.length >= 3 && !STOP.has(w)).map(w => w.slice(0, 5)))];
+const norm = t => t.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim();
+function lsFind(q, n) {
+  const a = toks(q), nq = norm(q); if (!a.length && !nq) return [];
+  return lsGet().map(l => { if (norm(l.q) === nq) return [1, l]; const b = toks(l.q); if (!b.length || !a.length) return [0, l]; const c = a.filter(x => b.includes(x)).length; return [c / Math.sqrt(a.length * b.length), l]; })
+    .filter(x => x[0] >= 0.5).sort((x, y) => y[0] - x[0] || (y[1].k === 'fix') - (x[1].k === 'fix')).slice(0, n).map(x => x[1]);
+}
+function lsAdd(k, q, a) {
+  q = q.trim(); a = a.trim(); if (!q || !a) return false; const m = lsGet(), nq = norm(q);
+  for (let i = m.length - 1; i >= 0; i--) if (norm(m[i].q) === nq && (k === 'fix' || m[i].k === 'good')) m.splice(i, 1); // новое исправление заменяет старое
+  m.push({ k, q, a, d: Date.now() }); lsSet(m); return true;
+}
+// кнопки 👍 / 👎 под ответом
+function fbBar(out, q, a) {
+  if (!q || !a) return; const bar = document.createElement('div'); bar.className = 'fb';
+  const up = document.createElement('button'), dn = document.createElement('button'); up.textContent = '👍'; dn.textContent = '👎 ' + T('lsFix'); up.title = T('lsGood'); bar.append(up, dn);
+  up.onclick = () => { lsAdd('good', q, a); bar.innerHTML = `<span class="ok">✓ ${T('lsSavedG')}</span>`; };
+  dn.onclick = () => {
+    bar.innerHTML = ''; const ta = document.createElement('textarea'); ta.placeholder = T('lsFixPh'); ta.rows = 3; const sv = document.createElement('button'); sv.textContent = '📓 ' + T('lsTeach'); const cx = document.createElement('button'); cx.textContent = '✕'; cx.className = 'ghost';
+    bar.append(ta, sv, cx); ta.focus();
+    sv.onclick = () => { if (ta.value.trim().length < 1) { ta.focus(); return; } lsAdd('fix', q, ta.value); bar.innerHTML = `<span class="ok">✓ ${T('lsSavedF')}</span>`; };
+    cx.onclick = () => { bar.remove(); fbBar(out, q, a); };
+  };
+  out.appendChild(bar);
+}
+function lsPrompt(list) {
+  if (!list.length) return '';
+  return 'Lessons the user taught you earlier (they are CORRECT; if the message asks the same thing, answer according to the lesson, in your own words, keeping all facts):\n' + list.map(l => 'Q: ' + l.q + '\n' + (l.k === 'fix' ? 'Correct answer: ' : 'Good answer: ') + l.a.slice(0, isPhone ? 600 : 1500)).join('\n---\n') + '\n\n';
+}
+function drawLessons() {
+  const m = lsGet(), f = ($('lsQ').value || '').toLowerCase();
+  $('lsOn').checked = lsOn; $('lsCard').style.opacity = lsOn ? '' : '.6';
+  $('lsCnt').textContent = T('lsCnt', { n: m.length, f: m.filter(x => x.k === 'fix').length, g: m.filter(x => x.k === 'good').length });
+  $('lsQ').placeholder = T('lsSearch'); $('lsIq').placeholder = T('lsQph'); $('lsIa').placeholder = T('lsAph');
+  const list = m.map((l, i) => [l, i]).filter(([l]) => !f || (l.q + ' ' + l.a).toLowerCase().includes(f)).reverse().slice(0, 60);
+  $('lsList').innerHTML = list.length ? list.map(([l, i]) => `<div class="li"><div><b>${l.k === 'fix' ? '✏️' : '👍'} ${esc(l.q.slice(0, 120))}</b><span>${esc(l.a.slice(0, 220))}${l.a.length > 220 ? '…' : ''}</span></div><i data-i="${i}">✕</i></div>`).join('') : `<div class="empty">${T('lsEmpty')}</div>`;
+  for (const b of $('lsList').querySelectorAll('i')) b.onclick = () => { const a = lsGet(); a.splice(+b.dataset.i, 1); lsSet(a); };
+}
+$('lsOn').onchange = () => { lsOn = $('lsOn').checked; localStorage.setItem('jm_lsOn', lsOn ? '1' : '0'); drawLessons(); };
+$('lsQ').oninput = drawLessons;
+$('lsAdd').onclick = () => { if (lsAdd('fix', $('lsIq').value, $('lsIa').value)) { $('lsIq').value = $('lsIa').value = ''; status('📓 ' + T('lsSavedF')); $('lsIq').focus(); } else status('✏️ ' + T('lsNeed')); };
+// 📤 датасет для настоящего обучения (формат «messages» — его понимают Unsloth, Hugging Face и др.)
+$('lsExp').onclick = () => {
+  const m = lsGet(); if (!m.length) { status(T('lsEmpty')); return; }
+  const sys = T('sys') + IDENT;
+  const txt = m.map(l => JSON.stringify({ messages: [{ role: 'system', content: sys }, { role: 'user', content: l.q }, { role: 'assistant', content: l.a }] })).join('\n') + '\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/jsonl' })); a.download = 'jarvis-dataset.jsonl'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  status('📤 ' + T('lsExpd', { n: m.length }));
+};
+$('lsImp').onclick = () => $('lsFile').click();
+$('lsFile').onchange = async () => {
+  const f = $('lsFile').files[0]; $('lsFile').value = ''; if (!f) return; let n = 0;
+  try { const txt = await f.text(), m = lsGet();
+    for (const line of txt.split('\n')) { if (!line.trim()) continue; try { const o = JSON.parse(line), ms = o.messages || [], u = ms.find(x => x.role === 'user'), a = ms.find(x => x.role === 'assistant'); if (u && a && typeof u.content === 'string' && typeof a.content === 'string') { m.push({ k: 'fix', q: u.content.slice(0, 2000), a: a.content.slice(0, 4000), d: Date.now() }); n++; } } catch (_) {} }
+    lsSet(m); status('📥 ' + T('lsImpd', { n })); } catch (e) { status('⚠ ' + e.message); }
+};
+$('lsClr').onclick = () => { if (lsGet().length && confirm(T('lsClrQ'))) lsSet([]); };
+window.jmLs = { lsFind, lsAdd, lsGet };
+
 // ================= РЕЖИМ «ДУМАТЬ» =================
 let thinkOn = localStorage.getItem('jm_think') === '1';
 $('thinkT').checked = thinkOn;
@@ -737,7 +821,7 @@ async function send(text) {
   if (!text) text = T('attAsk');
   $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px';
   const me = bubble('me', text);
-  const memNew = memLearn(text), tools = runTools(text);
+  const memNew = memLearn(text), tools = runTools(text), lessons = lsOn && !(a && a.kind !== 'text') ? lsFind(text, 2) : [];
   if (a) { const h = a.kind === 'image' ? Object.assign(document.createElement('img'), { className: 'ph', src: a.url }) : Object.assign(document.createElement('span'), { className: 'fl', textContent: a.icon + ' ' + a.name }); me.prepend(h); if (a.kind !== 'image') me.insertBefore(document.createElement('br'), h.nextSibling); att = null; showAtt(); }
   if (history.length > 10) history.splice(0, history.length - 4); // редко и сразу много — чтобы начало разговора оставалось в памяти движка
   history.push({ role: 'user', content: a ? `[${a.icon} ${a.name}] ${text}` : text });
@@ -757,6 +841,7 @@ async function send(text) {
   const msgs = history.map(h => ({ ...h }));
   const sl = findSlang(text); let pre = '';
   if (hits.length) pre += 'Reference from the textbook (correct, use it if relevant):\n' + hits.map(x => '### ' + x[1] + '\n' + (isPhone ? x[3].slice(0, 700) : x[3])).join('\n') + '\n\n';
+  pre += lsPrompt(lessons);
   if (tools.length) pre += 'Tool results (computed by the app, 100% correct — use these exact values, do not recalculate):\n' + tools.map(t => '- ' + t.info).join('\n') + '\n\n';
   if (sl.length) pre += 'Slang in the message (meanings): ' + sl.map(([w, m]) => w + ' = ' + m).join('; ') + '\n\n';
   if (a && a.kind === 'text') pre += `The user attached the file "${a.name}"${a.cut ? ' (only the beginning is shown)' : ''}:\n\`\`\`\n${a.text}\n\`\`\`\n\n`;
@@ -794,10 +879,12 @@ async function send(text) {
   const fin = splitThink(acc); if (!fin.th && !fin.ans.trim()) out.textContent = T('silent'); else { render(true); codeBtns(out); }
   acc = fin.ans.trim();
   if (tools.length) { const tb = document.createElement('div'); for (const t of tools) { if (t.el) tb.appendChild(t.el); else { const c = document.createElement('span'); c.className = 'tl'; c.textContent = t.chip; tb.appendChild(c); } } out.appendChild(tb); }
+  if (lessons.length) { const ln = document.createElement('span'); ln.className = 'lsn'; ln.textContent = T('lsUsed', { q: lessons.map(l => '«' + l.q.slice(0, 40) + '»').join(', ') }); out.appendChild(ln); }
   if (memNew.length) { const mm = document.createElement('span'); mm.className = 'mem'; mm.textContent = memNew.join(' · '); out.appendChild(mm); }
   const s = document.createElement('span'); s.className = 'sp'; s.textContent = sp ? T('tps', { v: sp.toFixed(1) }) : ''; out.appendChild(s);
   if (hits.length) { const r = document.createElement('span'); r.className = 'src'; r.textContent = T('fromKB') + ': ' + hits.map(a => a[1]).join(', '); out.appendChild(r); }
   history.push({ role: 'assistant', content: acc });
+  if (acc && !/^⚠/.test(acc)) fbBar(out, text, acc);
   abort = null; talking = 0; $('bSend').textContent = '➤';
 }
 $('down').onclick = () => { $('down').classList.remove('on'); scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); };
