@@ -197,6 +197,7 @@
   #memCard .mi{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14px}#memCard .mi span{flex:1}#memCard .mi i{cursor:pointer;font-style:normal;opacity:.7}
   #memCard .add{display:flex;gap:6px;margin:8px 0}#memCard input{flex:1;font:14px system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
   #memCard .empty{color:var(--mut);font-size:13px;padding:8px 0}
+  .solv{display:block;margin-top:8px;padding:9px 11px;border-radius:12px;background:rgba(80,220,140,.1);border:1px solid rgba(80,220,140,.4);font-size:13.5px;line-height:1.5;white-space:pre-wrap}.solv b{display:block;color:#9fe8b0;margin-bottom:3px}
   .ai .src{display:inline-block;margin-top:5px;font-size:11px;color:#ffd38a;opacity:.85}
   @media(max-width:520px){h1{font-size:20px}#orb{width:58px;height:58px}.m .d{min-height:0}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -326,7 +327,7 @@
 </div></div>
 
 <script src="book.js?v=1"></script>
-<script src="school.js?v=1"></script><script src="art.js?v=2"></script>
+<script src="school.js?v=1"></script><script src="art.js?v=2"></script><script src="solver.js?v=1"></script>
 <script type="module">
 import { Wllama } from 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
 const WL_URL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
@@ -602,6 +603,7 @@ function startTimer(sec, label) {
   t.iv = setInterval(upd, 1000); upd(); return el;
 }
 // смотрит на сообщение и запускает нужные инструменты; возвращает [{chip, info, el?}]
+function solvCard(sv) { const d = document.createElement('div'); d.className = 'solv'; const h = document.createElement('b'); h.textContent = sv.title + (lang === 'en' ? ' · exact answer' : ' · точный ответ'); const p = document.createElement('div'); p.textContent = sv.text; d.append(h, p); return d; }
 function runTools(text) {
   if (!toolsOn) return [];
   const out = [], low = text.toLowerCase().replace(/ё/g, 'е'), L1 = lang === 'ru' || lang === 'uk' ? 'ru' : 'en';
@@ -626,7 +628,11 @@ function runTools(text) {
     let r; if (a[0] === 'tmp') r = a[1] === 'C' ? v * 9 / 5 + 32 : (v - 32) * 5 / 9; else r = v * a[1] / b[1];
     const res = `${m[1]} ${m[2].trim()} = ${fmtN(+r.toFixed(a[0] === 'tmp' ? 1 : 3))} ${m[3].trim()}`; out.push({ chip: '📏 ' + res, info: 'Unit conversion computed by the app: ' + res + '.' });
   }
+  // 🧮 решатель уравнений, неравенств и систем (точный, без нейросети)
+  let sv = null; try { sv = window.JM_SOLVE && JM_SOLVE.solve(text, lang); } catch (_) {}
+  if (sv) out.push({ chip: '', el: solvCard(sv), info: sv.info });
   // 🧮 калькулятор
+  if (!sv) {
   const trig = /сколько будет|посчитай|вычисли|реши|calculate|compute|what is|what'?s|равно|=\s*\??\s*$/.test(low);
   let q = low.replace(/корень из\s*(\d+(?:[.,]\d+)?)|sqrt\s*\(?\s*(\d+(?:[.,]\d+)?)\)?|square root of\s*(\d+(?:[.,]\d+)?)/g, (_, a, b, c) => ' (' + Math.sqrt(+(a || b || c).replace(',', '.')) + ') ')
     .replace(/(\d+(?:[.,]\d+)?)\s*(?:%|процент[a-zа-яё]*)\s*(?:от|of)\s*(\d+(?:[.,]\d+)?)/g, (_, a, b) => ' (' + a.replace(',', '.') + '*' + b.replace(',', '.') + '/100) ')
@@ -639,6 +645,7 @@ function runTools(text) {
     try { const v = calc(e); if (!isFinite(v)) { out.push({ chip: '🧮 ' + e + ' → ' + T('div0'), info: 'Calculator: ' + e + ' — division by zero is impossible.' }); seen.add(e); continue; }
       const res = e.replace(/\s+/g, ' ') + ' = ' + fmtN(v); seen.add(e); out.push({ chip: '🧮 ' + res, info: 'Calculator (exact): ' + res + '.' }); } catch (_) {}
     if (seen.size >= 4) break;
+  }
   }
   // 💸 ценники
   if (/(сколько (стоит|стоят|будет стоить)|цен[аыу]|стоимост|почем|price|cost|how much)/.test(low) && /(видеокарт|оперативк|озу|памят|rtx|gpu|ram|ddr|ssd|компьютер|пк\b|сервер|h100|железо|для ии|pc\b|graphics card|server)/.test(low))
@@ -1432,6 +1439,11 @@ $('pvX').onclick = () => { $('pv').classList.remove('on'); $('pvF').srcdoc = '';
 async function send(text) {
   text = (text ?? $('q').value).trim(); const a = text === $('q').value.trim() || !text ? att : null;
   if (!a && text && drawWant(text) && !busy && !abort) { $('q').value = ''; $('q').style.height = '48px'; return drawReq(text); }
+  // 🧮 задача по математике → отвечает точный решатель сразу, без нейросети (мгновенно и без ошибок)
+  if (!a && text && !busy && !abort && toolsOn && window.JM_SOLVE) { let sv = null; try { sv = JM_SOLVE.solve(text, lang); } catch (_) {}
+    if (sv) { $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px'; bubble('me', text); chatPush({ c: 'me', t: text });
+      const o = bubble('ai'); md(o, sv.text); const tag = (lang === 'en' ? '🧮 Exact solver · instant' : '🧮 Точный решатель · мгновенно'); const s2 = document.createElement('span'); s2.className = 'sp'; s2.textContent = tag; o.appendChild(s2);
+      chatPush({ c: 'ai', t: sv.text, x: tag }); history.push({ role: 'user', content: text }, { role: 'assistant', content: sv.text }); if ($('chat').scrollHeight) { if (big) $('chat').scrollTop = 1e9; } return; } }
   if ((!text && !a) || !wl || busy || abort) return;
   const visLoaded = loadedId && loadedId.endsWith('v');
   if (a && (a.kind === 'image' || a.kind === 'video') && !visLoaded) { status(T('needVis')); return; }
@@ -1571,6 +1583,7 @@ if (APP === 'dl') {
   $('appNote').innerHTML = lang === 'en' ? '📱 Pick a brain and tap <b>Download</b>. When it is ready, this window closes by itself and Jarvis will answer with it right in the app chat — even without internet.' : '📱 Выбери мозг и нажми <b>Скачать</b>. Когда он будет готов, окно закроется само, и Джарвис будет отвечать им прямо в чате приложения — даже без интернета.<br>⚡ <b>Быстрее всего</b>: «Малыш» во вкладке «Чат». Умнее, но медленнее: «Средний» или «Чемпион». Мозги с 👁 в приложении самые медленные.';
 }
 let engHist = [], engQ = Promise.resolve(), engLoading = null;
+if (APP === 'engine') setTimeout(() => { try { JarvisApp.state('page'); } catch (_) {} }, 0); // страница готова: решатель уже может отвечать, мозг ещё грузится
 function engSay(fn, ...a) { try { JarvisApp[fn](...a.map(String)); } catch (_) {} }
 async function engStart() {
   if (engLoading) return engLoading;
@@ -1593,8 +1606,11 @@ window.jmAppForget = () => { engHist = []; };
 // в приложении нет красивых формул: LaTeX → обычные значки (±, √, ², дроби через /)
 const engClean = t => deTex(String(t).replace(/\\q?quad/g, ' ')).replace(/\*\*|__|`|^#+\s*/gm, '').replace(/[ \t]{2,}/g, ' ');
 async function engAsk(id, text, extra) {
+  const qLang = /[а-яё]/i.test(text) ? 'ru' : lang;
+  let sv = null; try { sv = window.JM_SOLVE && JM_SOLVE.solve(text, qLang); } catch (_) {}
+  if (sv) { engSay('stage', id, 'read', 'math'); engHist.push({ role: 'user', content: text }, { role: 'assistant', content: sv.text }); engSay('done', id, sv.text); return; }
   if (!wl) { engSay('stage', id, 'wake', ''); const ok = await engStart(); if (!ok) { engSay('fail', id, 'not loaded'); return; } }
-  const qwen3 = /^[xtqu]$/.test(loadedId || '') || loadedId === 'own3', ru = lang !== 'en';
+  const qwen3 = /^[xtqu]$/.test(loadedId || '') || loadedId === 'own3', ru = qLang !== 'en';
   // короткая подсказка = мозгу меньше читать = быстрее первое слово
   let sys = 'You are Jarvis (Джарвис), a friendly assistant for a teenager, running offline on their phone. Answer in ' + (ru ? 'Russian' : 'English') +
     ', briefly: 1-3 sentences unless asked for more. Plain text only, no markdown. Never use LaTeX: write math like x², √14, ±, 7/2. For equations give the final roots clearly. Understand teen slang.' +
