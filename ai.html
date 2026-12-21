@@ -146,6 +146,11 @@
   .ai details.th summary{cursor:pointer;color:#d4bfff;font-weight:600;list-style:none}.ai details.th summary::-webkit-details-marker{display:none}
   .ai details.th .tt{white-space:pre-wrap;color:#b9b2d6;font-size:12.5px;max-height:240px;overflow:auto;margin-top:6px;font-style:italic}
   .ai details.th.live .tt{max-height:110px}
+  .ai .tl{display:inline-block;margin:6px 6px 0 0;font-size:12.5px;color:#ffe9a8;background:rgba(255,200,80,.1);border:1px solid rgba(255,200,80,.3);border-radius:9px;padding:3px 8px}
+  .ai .tmr{color:#9ff0ff;background:rgba(80,200,255,.1);border-color:rgba(80,200,255,.35);font-variant-numeric:tabular-nums}
+  .msg.alarm{border-color:#ffb84d!important;box-shadow:0 0 0 2px rgba(255,184,77,.35);animation:alm .6s 3}@keyframes alm{50%{transform:scale(1.03)}}
+  #toolsCard .tli{font-size:14px;padding:4px 0}#toolEx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}#toolEx span{font-size:12.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer}
+  #prices .pr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:13.5px}#prices .pr b{color:#ffe08a;text-align:right;font-weight:600}
   .ai .mem{display:block;margin-top:5px;font-size:11.5px;color:#9fe8b0}
   #memCard .mi{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14px}#memCard .mi span{flex:1}#memCard .mi i{cursor:pointer;font-style:normal;opacity:.7}
   #memCard .add{display:flex;gap:6px;margin:8px 0}#memCard input{flex:1;font:14px system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
@@ -192,6 +197,14 @@
     <div id="memList"></div>
     <div class="add"><input id="memIn" maxlength="150"><button id="memAdd">➕</button></div>
     <button class="ghost" id="memClr" data-t="memClr"></button>
+  </div>
+  <div class="card" id="toolsCard">
+    <h2><span class="n">🛠</span><span data-t="tlT"></span><label class="tg"><input type="checkbox" id="toolsOn"><i></i></label></h2>
+    <div class="sub" data-t="tlNote"></div>
+    <div class="tli" data-t="tl1"></div><div class="tli" data-t="tl2"></div><div class="tli" data-t="tl3"></div><div class="tli" data-t="tl4"></div><div class="tli" data-t="tl5"></div><div class="tli" data-t="tl6"></div>
+    <div class="sub" data-t="tlTry" style="margin-top:8px"></div>
+    <div id="toolEx"></div>
+    <details><summary data-t="prT"></summary><div id="prices"></div></details>
   </div>
   <div class="card" id="slangCard">
     <h2><span class="n">4</span><span data-t="slT"></span></h2>
@@ -260,6 +273,8 @@ Object.assign(L2.ru, { t_n: 'Титан', t_d: 'Самый большой моз
 Object.assign(L2.en, { t_n: 'Titan', t_d: 'Jarvis\'s biggest brain. For PCs with 16 GB RAM and a GPU.', tRAM: '🧠 16 GB RAM', noPc: 'PC only — too big for a phone', slowCpu: 'slow without a GPU', think: 'thinking… {s} s', down: '⬇ Down' });
 Object.assign(L2.ru, { thinkT: '🤔 Думать', thOn: '🤔 Режим «Думать»: сначала рассуждаю по шагам, потом отвечаю. Умнее, но дольше.', thOff: '⚡ Быстрый режим: отвечаю сразу.', thLive: '💭 Думаю… {s} с', thDone: '💭 Мысли · {s} с (нажми, чтобы посмотреть)', memBtn: '🧠 Память: {n}', memT: 'Долгая память', memNote: 'Я запоминаю тебя между чатами: когда ты пишешь «меня зовут…», «мне … лет», «я люблю…», «мой любимый…» или «запомни, что…». «Забудь …» — стираю. Всё хранится только на этом устройстве.', memPh: 'Добавить вручную: например «Я делаю игру Дикая ночь»', memClr: '🗑 Забыть всё', memClrQ: 'Стереть всю память о тебе?', memEmpty: 'Пока ничего не помню. Расскажи о себе в чате 🙂', memSaved: '🧠 Запомнил: {t}', memGone: '🧠 Забыл: {t}', memAll: '🧠 Всё забыл', memOffS: '🧠 Память выключена', memOnS: '🧠 Память включена', k_name: 'Имя', k_age: 'Возраст', k_city: 'Живёт', k_like: 'Любит', k_dislike: 'Не любит', k_fav: 'Любимое', k_do: 'Занимается', k_note: 'Заметка', thCut: '(не успел додумать до ответа — спроси ещё раз или выключи 🤔)' });
 Object.assign(L2.en, { thinkT: '🤔 Think', thOn: '🤔 Think mode: I reason step by step first, then answer. Smarter but slower.', thOff: '⚡ Fast mode: I answer right away.', thLive: '💭 Thinking… {s} s', thDone: '💭 Thoughts · {s} s (tap to view)', memBtn: '🧠 Memory: {n}', memT: 'Long-term memory', memNote: 'I remember you between chats: when you write «my name is…», «I am … years old», «I love…», «my favorite…» or «remember that…». «Forget …» erases. Everything stays only on this device.', memPh: 'Add manually, e.g. «I am making a game»', memClr: '🗑 Forget everything', memClrQ: 'Erase everything I remember about you?', memEmpty: 'I don\'t remember anything yet. Tell me about yourself 🙂', memSaved: '🧠 Remembered: {t}', memGone: '🧠 Forgot: {t}', memAll: '🧠 Forgot everything', memOffS: '🧠 Memory off', memOnS: '🧠 Memory on', k_name: 'Name', k_age: 'Age', k_city: 'Lives in', k_like: 'Loves', k_dislike: 'Dislikes', k_fav: 'Favorite', k_do: 'Does', k_note: 'Note', thCut: '(ran out of space before answering — ask again or turn off 🤔)' });
+Object.assign(L2.ru, { tlT: 'Инструменты', tlNote: 'Мозг маленький и может ошибиться в счёте. Поэтому точные вещи делает программа, а Джарвис только объясняет. Работает без интернета.', tl1: '🧮 Калькулятор — «сколько будет 37*48», «15% от 200», «корень из 144»', tl2: '🕐 Часы и дата — «который час?», «какое сегодня число?»', tl3: '⏲ Таймер — «поставь таймер на 5 минут» (звенит, пока страница открыта)', tl4: '📏 Единицы — «70 °F в цельсия», «10 миль в км», «5 футов в см», «2 фунта в кг»', tl5: '🎲 Случайность — «брось кубик», «подбрось монетку», «случайное число от 1 до 100»', tl6: '💸 Ценники — «сколько стоит видеокарта для ИИ?» (цены на декабрь 2026)', tlTry: 'Попробуй 👇', tlEx: 'Сколько будет 37*48?|Который час?|Поставь таймер на 1 минуту|70 °F в цельсия|Брось кубик|Сколько стоит видеокарта для ИИ?', prT: '💸 Ценники на железо для ИИ', tmDone: 'готово!', tmEnd: 'Таймер {t} — время вышло!', uH: 'ч', uM: 'мин', uS: 'сек', heads: 'Орёл', tails: 'Решка', div0: 'на ноль делить нельзя', tlOnS: '🛠 Инструменты включены', tlOffS: '🛠 Инструменты выключены' });
+Object.assign(L2.en, { tlT: 'Tools', tlNote: 'A small brain can miscount. So exact things are done by the program, and Jarvis just explains. Works offline.', tl1: '🧮 Calculator — «what is 37*48», «15% of 200», «square root of 144»', tl2: '🕐 Clock and date — «what time is it?», «what\'s the date?»', tl3: '⏲ Timer — «set a timer for 5 minutes» (rings while the page is open)', tl4: '📏 Units — «70 °F to celsius», «10 miles to km», «5 feet in cm», «2 pounds to kg»', tl5: '🎲 Random — «roll a die», «flip a coin», «random number from 1 to 100»', tl6: '💸 Prices — «how much is a GPU for AI?» (December 2026 prices)', tlTry: 'Try it 👇', tlEx: 'What is 37*48?|What time is it?|Set a timer for 1 minute|70 °F to celsius|Roll a die|How much does a GPU for AI cost?', prT: '💸 AI hardware prices', tmDone: 'done!', tmEnd: 'Timer {t} — time is up!', uH: 'h', uM: 'min', uS: 'sec', heads: 'Heads', tails: 'Tails', div0: 'cannot divide by zero', tlOnS: '🛠 Tools on', tlOffS: '🛠 Tools off' });
 Object.assign(L2.uk, { thinkT: '🤔 Думати', memT: 'Довга пам’ять', thLive: '💭 Думаю… {s} с', memClr: '🗑 Забути все' });
 Object.assign(L2.uk, { t_n: 'Титан', t_d: 'Найбільший мозок Джарвіса. Для ПК з 16 ГБ пам’яті та відеокартою.', noPc: 'Тільки для ПК — у телефон не влізе', slowCpu: 'без відеокарти думатиме повільно', think: 'думаю… {s} с', down: '⬇ Вниз' });
 for (const [k, v] of Object.entries({ es: 'Titán', de: 'Titan', fr: 'Titan', it: 'Titano', pt: 'Titã', pl: 'Tytan', tr: 'Titan', zh: '泰坦', ja: 'タイタン' })) L2[k].t_n = v;
@@ -322,7 +337,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
   $('q').placeholder = T('ph'); if (loadedId && !history.length) $('hintT').textContent = T('hintReady');
   $('chips').innerHTML = (mode === 'code' ? (L[lang].cc || L.en.cc) : [...L[lang].c, T('quiz')]).map((t, i) => `<span style="--i:${i}">${t}</span>`).join(''); for (const c of $('chips').children) c.onclick = () => send(c.textContent);
-  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem();
+  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools();
 }
 function drawSeg() { document.body.classList.toggle('coder', mode === 'code'); document.body.classList.toggle('vis', mode === 'vision'); for (const b of $('seg').children) b.classList.toggle('on', b.dataset.mode === mode); }
 for (const b of $('seg').children) b.onclick = () => { if (busy || abort || mode === b.dataset.mode) return; mode = b.dataset.mode; localStorage.setItem('jm_mode', mode); if (mode === 'code') status(T('codeReady')); if (mode === 'vision') status(T('visReady')); applyLang(); $('chat').appendChild($('hint')); $('hint').style.display = ''; };
@@ -446,6 +461,94 @@ $('memAdd').onclick = () => { const v = memClean($('memIn').value); if (v.length
 $('memIn').onkeydown = e => { if (e.key === 'Enter') $('memAdd').onclick(); };
 $('memClr').onclick = () => { if (memGet().length && confirm(T('memClrQ'))) { memSet([]); status(T('memAll')); } };
 window.jmMem = { memLearn, memGet, memPrompt };
+// ================= ИНСТРУМЕНТЫ (считает программа, а не мозг — поэтому без ошибок) =================
+let toolsOn = localStorage.getItem('jm_tools') !== '0';
+const fmtN = n => { if (!isFinite(n)) return String(n); const r = +n.toPrecision(12); return Math.abs(r) >= 1e15 || (r !== 0 && Math.abs(r) < 1e-6) ? r.toExponential(6) : String(r); };
+// безопасный калькулятор: + - * / ^ ( ) и унарный минус, без eval
+function calc(src) {
+  const s = src.replace(/,/g, '.').replace(/[×xхХ]/g, '*').replace(/[÷:]/g, '/').replace(/\s+/g, ''); let i = 0;
+  const num = () => { const m = /^\d+(\.\d+)?/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; return +m[0]; };
+  const atom = () => { if (s[i] === '-') { i++; return -atom(); } if (s[i] === '+') { i++; return atom(); } if (s[i] === '(') { i++; const v = add(); if (s[i] !== ')') throw 0; i++; return v; } return num(); };
+  const pow = () => { const b = atom(); if (s[i] === '^') { i++; return Math.pow(b, pow()); } return b; };
+  const mul = () => { let v = pow(); while (s[i] === '*' || s[i] === '/') { const o = s[i++], r = pow(); v = o === '*' ? v * r : v / r; } return v; };
+  const add = () => { let v = mul(); while (s[i] === '+' || s[i] === '-') { const o = s[i++], r = mul(); v = o === '+' ? v + r : v - r; } return v; };
+  const v = add(); if (i !== s.length) throw 0; return v;
+}
+const UNITS = [
+  ['spd', 1, ['км/ч', 'kmh', 'km/h']], ['spd', 1.609344, ['миль/ч', 'mph']],
+  ['len', 1000, ['км', 'километр*', 'km', 'kilomet*']], ['len', 1609.344, ['мил*', 'mile*', 'mi']], ['len', 1, ['м', 'метр*', 'm', 'meter*', 'metre*']],
+  ['len', 0.3048, ['фут*', 'ft', 'feet', 'foot']], ['len', 0.01, ['см', 'сантиметр*', 'cm']], ['len', 0.0254, ['дюйм*', 'inch*']], ['len', 0.9144, ['ярд*', 'yard*', 'yd']],
+  ['mass', 1, ['кг', 'килограмм*', 'kg', 'kilo*']], ['mass', 0.45359237, ['фунт*', 'lb', 'lbs', 'pound*']], ['mass', 0.001, ['г', 'грамм*', 'g', 'gram*']], ['mass', 0.028349523, ['унци*', 'oz', 'ounce*']],
+  ['vol', 1, ['л', 'литр*', 'l', 'liter*', 'litre*']], ['vol', 3.785411784, ['галлон*', 'gal*']], ['vol', 0.001, ['мл', 'миллилитр*', 'ml']],
+  ['tmp', 'C', ['°c', 'c', 'цельси*', 'градус* цельси*', 'celsius']], ['tmp', 'F', ['°f', 'f', 'фаренгейт*', 'fahrenheit*']],
+];
+const unitOf = w => { w = w.toLowerCase().replace(/ё/g, 'е').replace(/^°\s*/, '°').replace(/\.$/, ''); if (/цельси|celsius/.test(w)) w = '°c'; else if (/фаренгейт|fahrenheit/.test(w)) w = '°f'; for (const u of UNITS) for (const a of u[2]) if (a.endsWith('*') ? w.startsWith(a.slice(0, -1)) && a.length > 3 : w === a) return u; return null; };
+const PRICE_DATE = { ru: 'цены в США на декабрь 2026, примерно', en: 'US prices, December 2026, approximate' };
+const PRICES = [
+  ['🆓 Google Colab (бесплатная видеокарта, с родителями)', '$0'], ['🎮 RTX 5060 Ti 16 ГБ', '~$750 б/у · ~$820–840 новая'], ['🎮 RTX 3090 24 ГБ (б/у)', '~$1650'], ['🎮 RTX 5090 32 ГБ', '~$6000'],
+  ['🧠 Оперативка 32 ГБ DDR4', 'от ~$178'], ['🧠 Оперативка 32 ГБ DDR5', 'от ~$370–430, обычно ~$590–670'], ['💻 ПК «Свой ИИ дома» (5060 Ti, 32 ГБ)', '~$1600–2000'], ['💻 ПК «Крутой ИИ дома» (3090, 64 ГБ)', '~$3000–3500'],
+  ['🏢 Сервер с 8 серверными видеокартами', 'сотни тысяч $ (обычно арендуют по часам)'], ['⚡ Свет для такого сервера', '~$1000+ в месяц'],
+];
+const timers = [];
+function beep() { try { const ac = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.35, 0.7].forEach(t => { const o = ac.createOscillator(), g2 = ac.createGain(); o.frequency.value = 880; o.connect(g2); g2.connect(ac.destination); g2.gain.setValueAtTime(0.25, ac.currentTime + t); g2.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t + 0.3); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.32); }); } catch (_) {} try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (_) {} }
+function startTimer(sec, label) {
+  const end = Date.now() + sec * 1000, el = document.createElement('span'); el.className = 'tl tmr'; const t = { end, el, label }; timers.push(t);
+  const upd = () => { const left = Math.max(0, Math.round((end - Date.now()) / 1000)); el.textContent = '⏲ ' + label + ' · ' + String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+    if (left <= 0) { clearInterval(t.iv); el.textContent = '⏰ ' + label + ' · ' + T('tmDone'); beep(); const b = bubble('ai', '⏰ ' + T('tmEnd', { t: label })); b.classList.add('alarm'); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); status('⏰ ' + T('tmEnd', { t: label })); } };
+  t.iv = setInterval(upd, 1000); upd(); return el;
+}
+// смотрит на сообщение и запускает нужные инструменты; возвращает [{chip, info, el?}]
+function runTools(text) {
+  if (!toolsOn) return [];
+  const out = [], low = text.toLowerCase().replace(/ё/g, 'е'), L1 = lang === 'ru' || lang === 'uk' ? 'ru' : 'en';
+  // 🕐 время и дата
+  if (/котор(ый|ом) час|сколько (сейчас )?времени|како[ей] (сегодня |сейчас )?(число|день|дата|месяц|год)|какая (сегодня )?дата|what time|what day|what'?s the date|today'?s date|what date/.test(low)) {
+    const d = new Date(), s = d.toLocaleString(lang === 'en' ? 'en-US' : lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    out.push({ chip: '🕐 ' + s, info: 'Current local date and time on the user\'s device: ' + s + '.' });
+  }
+  // ⏲ таймер
+  const tm = low.match(/(таймер|засеки|напомни|разбуди|timer|remind)[^\d]{0,25}(\d+(?:[.,]\d+)?)\s*(секунд[a-zа-яё]*|сек|с|минут[a-zа-яё]*|мин|м|час[a-zа-яё]*|ч|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)(?![a-zа-я])/);
+  if (tm) { const n = +tm[2].replace(',', '.'), u = tm[3][0], sec = Math.round(n * (u === 'ч' || u === 'h' ? 3600 : u === 'м' || (u === 'm' && !/^ms/.test(tm[3])) ? 60 : 1));
+    if (sec > 0 && sec <= 86400) { const label = n + ' ' + (u === 'ч' || u === 'h' ? T('uH') : u === 'м' || u === 'm' ? T('uM') : T('uS')); out.push({ chip: '', el: startTimer(sec, label), info: `A timer for ${label} was started by the app and is counting down now; it will ring when done (only while this page is open). Just confirm briefly.` }); } }
+  // 🎲 случайность (честная, через crypto)
+  const rnd = (a, b) => a + (crypto.getRandomValues(new Uint32Array(1))[0] % (b - a + 1));
+  if (/(брос[a-zа-яё]*|кин[a-zа-яё]*|подкин[a-zа-яё]*|roll)\s+([a-zа-яё]+\s+)?(кубик|кост|die|dice)/.test(low)) { const v = rnd(1, 6); out.push({ chip: '🎲 ' + v, info: `The app rolled a real die: ${v}. Announce this exact result.` }); }
+  if (/монетк|орел или решка|coin|heads or tails/.test(low)) { const v = rnd(0, 1) ? T('heads') : T('tails'); out.push({ chip: '🪙 ' + v, info: `The app flipped a real coin: ${v}. Announce this exact result.` }); }
+  const rn = low.match(/(?:случайное число|рандомное число|random number|загадай число)\D{0,15}(\d+)\D{1,10}(\d+)/);
+  if (rn) { const a = Math.min(+rn[1], +rn[2]), b = Math.max(+rn[1], +rn[2]), v = rnd(a, b); out.push({ chip: `🎲 ${a}–${b}: ${v}`, info: `The app picked a real random number from ${a} to ${b}: ${v}. Announce this exact number.` }); }
+  // 📏 единицы
+  for (const m of low.matchAll(/(-?\d+(?:[.,]\d+)?)\s*(°?\s?[a-zа-я/]+(?:\s+цельси[a-zа-яё]*|\s+фаренгейт[a-zа-яё]*)?)\.?\s+(?:в|во|to|in|into|=|->|→)\s+(°?\s?[a-zа-я/]+)/g)) {
+    const a = unitOf(m[2].trim()), b = unitOf(m[3].trim()), v = +m[1].replace(',', '.'); if (!a || !b || a[0] !== b[0] || a === b) continue;
+    let r; if (a[0] === 'tmp') r = a[1] === 'C' ? v * 9 / 5 + 32 : (v - 32) * 5 / 9; else r = v * a[1] / b[1];
+    const res = `${m[1]} ${m[2].trim()} = ${fmtN(+r.toFixed(a[0] === 'tmp' ? 1 : 3))} ${m[3].trim()}`; out.push({ chip: '📏 ' + res, info: 'Unit conversion computed by the app: ' + res + '.' });
+  }
+  // 🧮 калькулятор
+  const trig = /сколько будет|посчитай|вычисли|реши|calculate|compute|what is|what'?s|равно|=\s*\??\s*$/.test(low);
+  let q = low.replace(/корень из\s*(\d+(?:[.,]\d+)?)|sqrt\s*\(?\s*(\d+(?:[.,]\d+)?)\)?|square root of\s*(\d+(?:[.,]\d+)?)/g, (_, a, b, c) => ' (' + Math.sqrt(+(a || b || c).replace(',', '.')) + ') ')
+    .replace(/(\d+(?:[.,]\d+)?)\s*(?:%|процент[a-zа-яё]*)\s*(?:от|of)\s*(\d+(?:[.,]\d+)?)/g, (_, a, b) => ' (' + a.replace(',', '.') + '*' + b.replace(',', '.') + '/100) ')
+    .replace(/([\d)])\s*(?:в степени|to the power of|\*\*)\s*(\d)/g, '$1^$2').replace(/([\d)])\s*(?:умножить на|times|multiplied by)\s*(\d)/g, '$1*$2').replace(/([\d)])\s*(?:разделить на|делить на|divided by)\s*(\d)/g, '$1/$2').replace(/([\d)])\s*(?:плюс|plus)\s*(\d)/g, '$1+$2').replace(/([\d)])\s*(?:минус|minus)\s*(\d)/g, '$1-$2');
+  const seen = new Set();
+  for (const m of q.matchAll(/[-(]*\s*\d+(?:[.,]\d+)?\)*(?:\s*[-+*/×xх÷:^]\s*[-(]*\s*\d+(?:[.,]\d+)?\)*)+/g)) {
+    const e = m[0].trim(); if (seen.has(e)) continue;
+    const strong = /[*/×÷^+]|\(/.test(e) && !/^\d{1,2}[.:]\d{2}$/.test(e); if (!strong && !trig) continue;
+    if (/^\d{1,2}[.]\d{1,2}[.]\d{2,4}$/.test(e) || /^\d+-\d+$/.test(e) && !trig) continue; // даты и «3-4 раза»
+    try { const v = calc(e); if (!isFinite(v)) { out.push({ chip: '🧮 ' + e + ' → ' + T('div0'), info: 'Calculator: ' + e + ' — division by zero is impossible.' }); seen.add(e); continue; }
+      const res = e.replace(/\s+/g, ' ') + ' = ' + fmtN(v); seen.add(e); out.push({ chip: '🧮 ' + res, info: 'Calculator (exact): ' + res + '.' }); } catch (_) {}
+    if (seen.size >= 4) break;
+  }
+  // 💸 ценники
+  if (/(сколько (стоит|стоят|будет стоить)|цен[аыу]|стоимост|почем|price|cost|how much)/.test(low) && /(видеокарт|оперативк|озу|памят|rtx|gpu|ram|ddr|ssd|компьютер|пк\b|сервер|h100|железо|для ии|pc\b|graphics card|server)/.test(low))
+    out.push({ chip: T('prT') + ' (' + PRICE_DATE[L1] + ')', info: 'Hardware price list for running/training AI at home (' + PRICE_DATE.en + '; prices change, say they are approximate and to buy only with parents): ' + PRICES.map(p => p[0] + ': ' + p[1]).join('; ') + '.' });
+  return out;
+}
+function drawTools() {
+  $('toolsOn').checked = toolsOn; $('toolsCard').style.opacity = toolsOn ? '' : '.6';
+  $('toolEx').innerHTML = (T('tlEx') || '').split('|').map(x => `<span>${esc(x)}</span>`).join(''); for (const c of $('toolEx').children) c.onclick = () => { if (!wl) { status(T('hintStart')); return; } send(c.textContent); };
+  $('prices').innerHTML = `<div class="sub">${PRICE_DATE[lang === 'ru' || lang === 'uk' ? 'ru' : 'en']}</div>` + PRICES.map(p => `<div class="pr"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`).join('');
+}
+$('toolsOn').onchange = () => { toolsOn = $('toolsOn').checked; localStorage.setItem('jm_tools', toolsOn ? '1' : '0'); drawTools(); status(T(toolsOn ? 'tlOnS' : 'tlOffS')); };
+window.jmTools = { calc, runTools, unitOf };
+
 // ================= РЕЖИМ «ДУМАТЬ» =================
 let thinkOn = localStorage.getItem('jm_think') === '1';
 $('thinkT').checked = thinkOn;
@@ -634,7 +737,7 @@ async function send(text) {
   if (!text) text = T('attAsk');
   $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px';
   const me = bubble('me', text);
-  const memNew = memLearn(text);
+  const memNew = memLearn(text), tools = runTools(text);
   if (a) { const h = a.kind === 'image' ? Object.assign(document.createElement('img'), { className: 'ph', src: a.url }) : Object.assign(document.createElement('span'), { className: 'fl', textContent: a.icon + ' ' + a.name }); me.prepend(h); if (a.kind !== 'image') me.insertBefore(document.createElement('br'), h.nextSibling); att = null; showAtt(); }
   if (history.length > 10) history.splice(0, history.length - 4); // редко и сразу много — чтобы начало разговора оставалось в памяти движка
   history.push({ role: 'user', content: a ? `[${a.icon} ${a.name}] ${text}` : text });
@@ -645,7 +748,7 @@ async function send(text) {
   const teach = $('teach').checked, hits = a && a.kind === 'text' ? [] : kbFind(text + ' ' + (teach && history.length > 2 ? history[history.length - 3].content : ''), isPhone ? 1 : 2);
   const code = loadedId && loadedId.endsWith('c'), qwen3 = loadedId === 'x' || loadedId === 't';
   sys += IDENT + ' The user is a teenager and may write in modern slang: understand it and reply naturally.' + PERS[pers].p + (pers === 'cool' ? ' You may use teen slang like имба, кринж, вайб, база, рофл.' : '') + (visLoaded ? ' You can see images and videos the user sends; describe what you actually see, do not invent details.' : '');
-  sys += memPrompt();
+  sys += memPrompt() + ' Today is ' + new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '.';
   const think = thinkOn;
   if (qwen3 && !think) sys += ' /no_think';
   if (think && !qwen3) sys += ' THINK MODE: before answering, think step by step inside <think> and </think>: understand the question, plan, check facts and math. Keep thoughts short. Then write the final answer after </think>.';
@@ -654,6 +757,7 @@ async function send(text) {
   const msgs = history.map(h => ({ ...h }));
   const sl = findSlang(text); let pre = '';
   if (hits.length) pre += 'Reference from the textbook (correct, use it if relevant):\n' + hits.map(x => '### ' + x[1] + '\n' + (isPhone ? x[3].slice(0, 700) : x[3])).join('\n') + '\n\n';
+  if (tools.length) pre += 'Tool results (computed by the app, 100% correct — use these exact values, do not recalculate):\n' + tools.map(t => '- ' + t.info).join('\n') + '\n\n';
   if (sl.length) pre += 'Slang in the message (meanings): ' + sl.map(([w, m]) => w + ' = ' + m).join('; ') + '\n\n';
   if (a && a.kind === 'text') pre += `The user attached the file "${a.name}"${a.cut ? ' (only the beginning is shown)' : ''}:\n\`\`\`\n${a.text}\n\`\`\`\n\n`;
   let ut = pre ? pre + 'Message: ' + text : text;
@@ -689,6 +793,7 @@ async function send(text) {
   const sp = n > 1 ? (n - 1) / ((performance.now() - t0) / 1000) : 0;
   const fin = splitThink(acc); if (!fin.th && !fin.ans.trim()) out.textContent = T('silent'); else { render(true); codeBtns(out); }
   acc = fin.ans.trim();
+  if (tools.length) { const tb = document.createElement('div'); for (const t of tools) { if (t.el) tb.appendChild(t.el); else { const c = document.createElement('span'); c.className = 'tl'; c.textContent = t.chip; tb.appendChild(c); } } out.appendChild(tb); }
   if (memNew.length) { const mm = document.createElement('span'); mm.className = 'mem'; mm.textContent = memNew.join(' · '); out.appendChild(mm); }
   const s = document.createElement('span'); s.className = 'sp'; s.textContent = sp ? T('tps', { v: sp.toFixed(1) }) : ''; out.appendChild(s);
   if (hits.length) { const r = document.createElement('span'); r.className = 'src'; r.textContent = T('fromKB') + ': ' + hits.map(a => a[1]).join(', '); out.appendChild(r); }
