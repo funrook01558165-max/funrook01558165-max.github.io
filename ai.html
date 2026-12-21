@@ -85,6 +85,7 @@
   body.big .wrap>*:not(#chatCard){display:none!important}
   body.big #chatCard{position:fixed;left:0;right:0;top:0;bottom:var(--inpH,78px);margin:0;border-radius:0;border-left:0;border-right:0;border-top:0;z-index:2;display:flex;flex-direction:column;padding:10px 10px 0;animation:none;max-width:none}
   body.big #chatCard h2,body.big #chatCard .pers{display:none}
+  body.big .ctb{margin:0 0 6px;flex-wrap:nowrap;overflow-x:auto}body.big .ctb button{padding:6px 10px;font-size:13px;white-space:nowrap;flex:none}body.big #chatCard .tools{margin:0 0 6px}
   #bigSt{display:none}body.big #bigSt{display:block;margin:0 0 6px;min-height:0}body.big #bigSt:empty{display:none}
   body.big #chat{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 14px;overscroll-behavior:contain}
   body.big .msg{max-width:92%}
@@ -885,7 +886,8 @@ async function load() {
 }
 
 // ===== ⚡ автозапуск: мозг скачан один раз → при входе сам запускается из памяти телефона =====
-Object.assign(L.ru, { ft: 'начал через {s} с' });
+Object.assign(L.ru, { ft: 'начал через {s} с', contB: '➕ Продолжить', contQ: 'Продолжи с того места, где остановился.' });
+Object.assign(L.en, { contB: '➕ Continue', contQ: 'Continue from where you stopped.' });
 Object.assign(L.en, { ft: 'started in {s} s' });
 Object.assign(L.ru, { autoT: '⚡ Запускать мозг сам при входе (без скачивания)', autoGo: '⚡ Запускаю скачанный мозг из памяти телефона…', autoGone: '⚠ Браузер удалил скачанный мозг, чтобы освободить место. Нажми «Скачать» ещё раз.', autoOnS: '⚡ Теперь мозг будет запускаться сам при входе', autoOffS: 'Автозапуск выключен — нажимай «Запустить» сам' });
 Object.assign(L.en, { autoT: '⚡ Start the brain by itself on open (no download)', autoGo: '⚡ Starting the downloaded brain from device memory…', autoGone: '⚠ The browser removed the downloaded brain to free space. Tap «Download» again.', autoOnS: '⚡ The brain will now start by itself', autoOffS: 'Auto-start is off — tap «Run» yourself' });
@@ -1061,8 +1063,9 @@ $('bkToMine').onclick = () => { $('bkMine').value = $('bkAll').value; bkPrev(); 
 window.jmBook = { bkParse, bkGrade, bkChapters };
 
 // ================= 💬 УДОБНЫЙ ЧАТ: большой режим, размер букв, сохранение, экран не гаснет =================
-Object.assign(L.ru, { bigOn: '⛶ Большой чат', bigOff: '⬅ Меню', clrB: '🗑 Новый чат', clrQ: 'Начать новый чат? Старые сообщения сотрутся (тетрадка, память и книга останутся).', cutT: '⚠ Ответ прервался: телефон остановил страницу (ушёл в другое приложение или выключил экран).', cutB: '🔁 Спросить ещё раз', notifOn: '🔔 Сообщать: вкл', notifOff: '🔕 Сообщать', notifNo: '⚠ Уведомления запрещены. Разреши их для сайта в настройках Chrome.', notifT: '🤖 Джарвис ответил', awayTip: '📱 Джарвис думает. Если уйдёшь из Chrome или выключишь экран, Android может его остановить — но всё написанное сохранится, и можно будет спросить ещё раз.' });
-Object.assign(L.en, { bigOn: '⛶ Big chat', bigOff: '⬅ Menu', clrB: '🗑 New chat', clrQ: 'Start a new chat? Old messages will be erased (notebook, memory and book stay).', cutT: '⚠ The answer was cut off: the phone paused the page (another app or screen off).', cutB: '🔁 Ask again', notifOn: '🔔 Notify: on', notifOff: '🔕 Notify', notifNo: '⚠ Notifications are blocked. Allow them for this site in Chrome settings.', notifT: '🤖 Jarvis answered', awayTip: '📱 Jarvis is thinking. If you leave Chrome or turn off the screen, Android may pause him — but everything written is saved and you can ask again.' });
+Object.assign(L.ru, { bigOn: '⛶ Большой чат', bigOff: '⬅ Меню', clrB: '🗑 Новый', clrQ: 'Начать новый чат? Старые сообщения сотрутся (тетрадка, память и книга останутся).', cutT: '⚠ Ответ прервался: телефон остановил страницу (ушёл в другое приложение или выключил экран).', cutB: '🔁 Спросить ещё раз', notifOn: '🔔 вкл', notifOff: '🔕', notifNo: '⚠ Уведомления запрещены. Разреши их для сайта в настройках Chrome.', notifT: '🤖 Джарвис ответил', awayTip: '📱 Джарвис думает. Если уйдёшь из Chrome или выключишь экран, Android может его остановить — но всё написанное сохранится, и можно будет спросить ещё раз.' });
+Object.assign(L.en, { bigOn: '⛶ Big chat', bigOff: '⬅ Menu', clrB: '🗑 New', clrQ: 'Start a new chat? Old messages will be erased (notebook, memory and book stay).', cutT: '⚠ The answer was cut off: the phone paused the page (another app or screen off).', cutB: '🔁 Ask again', notifOn: '🔔 Notify: on', notifOff: '🔕 Notify', notifNo: '⚠ Notifications are blocked. Allow them for this site in Chrome settings.', notifT: '🤖 Jarvis answered', awayTip: '📱 Jarvis is thinking. If you leave Chrome or turn off the screen, Android may pause him — but everything written is saved and you can ask again.' });
+const brainTag = () => { if (!loadedId) return ''; if (loadedId.startsWith('own')) return '📂 · '; const m = MODELS.find(x => x.id === loadedId[0]); return m ? '🧠 ' + mB(m) + ' · ' : ''; };
 let chatLog = (() => { try { const a = JSON.parse(localStorage.getItem('jm_chat') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } })();
 function chatSave() { try { chatLog = chatLog.slice(-60); localStorage.setItem('jm_chat', JSON.stringify(chatLog.map(x => ({ ...x, t: String(x.t || '').slice(0, 6000) })))); localStorage.setItem('jm_hist', JSON.stringify(history.slice(-10))); } catch (_) {} }
 function chatPush(e) { chatLog.push(e); chatSave(); return e; }
@@ -1110,14 +1113,27 @@ function doneNotify(text) {
   if (!notifOn || document.visibilityState === 'visible') return;
   try { navigator.serviceWorker.ready.then(r => r.showNotification(T('notifT'), { body: text.replace(/\s+/g, ' ').slice(0, 140), tag: 'jm-answer', icon: 'jarvis-192.png' })).catch(() => {}); } catch (_) {}
 }
-let tipShown = false;
-setInterval(() => { if (abort && !tipShown && !bkRun) { const o = [...document.querySelectorAll('.msg.ai')].pop(); if (o && o.querySelector('.dots') && document.visibilityState === 'visible') { tipShown = true; status(T('awayTip')); } } }, 12000);
+let tipShown = localStorage.getItem('jm_tip') === '1';
+setInterval(() => { if (abort && !tipShown && !bkRun) { const o = [...document.querySelectorAll('.msg.ai')].pop(); if (o && o.querySelector('.dots') && document.visibilityState === 'visible') { tipShown = true; localStorage.setItem('jm_tip', '1'); status(T('awayTip')); setTimeout(() => { if ($('status').textContent === T('awayTip')) status(''); }, 15000); } } }, 12000);
 
 // ================= ЧАТ =================
 function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (text != null) d.textContent = text; $('chat').appendChild(d); if (cls === 'me') d.scrollIntoView({ block: 'center', behavior: 'smooth' }); return d; }
 const unthink = t => t.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g, '').replace(/^\s+/, '');
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// формулы LaTeX (\frac, \sqrt, \[ … \]) → обычные значки, чтобы на экране не было «кракозябр»
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', 'n': 'ⁿ', '-': '⁻', '+': '⁺' };
+function deTex(t) {
+  if (!/\\[a-zA-Z()[\]]|\^/.test(t)) return t;
+  let o = t.replace(/\\\[|\\\]|\\\(|\\\)|\$\$/g, '').replace(/\\(?:displaystyle|left|right|,|;|!)/g, '');
+  for (let k = 0; k < 4; k++) o = o.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (_, a, b) => (/^[\w.²³]+$/.test(a) ? a : '(' + a + ')') + '/' + (/^[\w.²³]+$/.test(b) ? b : '(' + b + ')'))
+    .replace(/\\sqrt\s*\{([^{}]*)\}/g, (_, a) => '√' + (/^[\w.]+$/.test(a) ? a : '(' + a + ')')).replace(/\\text\s*\{([^{}]*)\}/g, '$1').replace(/\\(?:mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g, '$1');
+  const M = { pm: '±', mp: '∓', cdot: '·', times: '×', div: '÷', leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠', approx: '≈', infty: '∞', pi: 'π', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', theta: 'θ', lambda: 'λ', mu: 'μ', sigma: 'σ', omega: 'ω', rightarrow: '→', to: '→', Rightarrow: '⇒', implies: '⇒', iff: '⇔', in: '∈', cup: '∪', cap: '∩', angle: '∠', circ: '°', degree: '°', quad: '  ', qquad: '   ', ldots: '…', dots: '…', cdots: '…', int: '∫', sum: 'Σ', sin: 'sin', cos: 'cos', tan: 'tg', log: 'log', ln: 'ln' };
+  o = o.replace(/\\([a-zA-Z]+)/g, (m, w) => M[w] ?? m);
+  o = o.replace(/\^\{([0-9n+-]{1,4})\}/g, (_, a) => [...a].map(c => SUP[c] || c).join('')).replace(/\^([0-9n])/g, (_, a) => SUP[a]).replace(/\^\{([^{}]*)\}/g, '^($1)');
+  return o.replace(/[{}]/g, '').replace(/\n{3,}/g, '\n\n').replace(/^[ \t]+$/gm, '');
+}
 function md(el, t) {
+  t = deTex(t);
   const parts = t.split(/```/); let h = '';
   parts.forEach((x, i) => {
     if (i % 2) { const m = /^([\w+#.-]*)\n?/.exec(x); const lg = (m[1] || '').toLowerCase(); h += `<pre data-lg="${esc(lg)}">${lg ? `<span class="lg">${esc(lg)}</span>` : ''}<code>${esc(x.slice(m[0].length).replace(/\n$/, ''))}</code></pre>`; }
@@ -1162,7 +1178,8 @@ async function send(text) {
   const code = loadedId && loadedId.endsWith('c'), qwen3 = loadedId === 'x' || loadedId === 't' || loadedId === 'own3';
   sys += IDENT + ' The user is a teenager and may write in modern slang: understand it and reply naturally.' + PERS[pers].p + (pers === 'cool' ? ' You may use teen slang like имба, кринж, вайб, база, рофл.' : '') + (visLoaded ? ' You can see images and videos the user sends; describe what you actually see, do not invent details.' : '');
   sys += memPrompt() + ' Today is ' + new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '.';
-  const think = thinkOn;
+  const think = thinkOn, mathy = /\d\s*[a-zа-я]|[a-zа-я]\s*[²³^]|[=√±]|реш|уравн|задач|solve|equation/i.test(text);
+  sys += ' Never use LaTeX. Write math with plain symbols: x², √, ±, ×, ÷, ≤, fractions like 7/2.';
   if (isPhone && !code && !think && !teach) sys += ' Keep answers short: 1-3 sentences, unless the user asks for details or a long text.';
   if (qwen3 && !think) sys += ' /no_think';
   if (think && !qwen3) sys += ' THINK MODE: before answering, think step by step inside <think> and </think>: understand the question, plan, check facts and math. Keep thoughts short. Then write the final answer after </think>.';
@@ -1198,7 +1215,7 @@ async function send(text) {
   try {
     await wl.createChatCompletion({
       messages: [{ role: 'system', content: sysX }, ...msgs],
-      max_tokens: think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : isPhone ? 260 : 400, temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
+      max_tokens: think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400), temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
       ...(qwen3 ? { chat_template_kwargs: { enable_thinking: think } } : {}),
       stream: true, abortSignal: abort.signal,
       onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) t0 = performance.now(); n++; acc += c; kick = 1; if (!raf) raf = requestAnimationFrame(paint); if (performance.now() - lastSave > 1200) { lastSave = performance.now(); logA.t = splitThink(acc).ans; chatSave(); } } },
@@ -1211,11 +1228,13 @@ async function send(text) {
   if (tools.length) { const tb = document.createElement('div'); for (const t of tools) { if (t.el) tb.appendChild(t.el); else { const c = document.createElement('span'); c.className = 'tl'; c.textContent = t.chip; tb.appendChild(c); } } out.appendChild(tb); }
   if (lessons.length) { const ln = document.createElement('span'); ln.className = 'lsn'; ln.textContent = T('lsUsed', { q: lessons.map(l => '«' + l.q.slice(0, 40) + '»').join(', ') }); out.appendChild(ln); }
   if (memNew.length) { const mm = document.createElement('span'); mm.className = 'mem'; mm.textContent = memNew.join(' · '); out.appendChild(mm); }
-  const s = document.createElement('span'); s.className = 'sp'; s.textContent = (n ? '⏱ ' + T('ft', { s: ((t0 - tq) / 1000).toFixed(1) }) + ' · ' : '') + (sp ? T('tps', { v: sp.toFixed(1) }) : ''); out.appendChild(s);
+  const maxT = think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400);
+  const s = document.createElement('span'); s.className = 'sp'; s.textContent = brainTag() + (n ? '⏱ ' + T('ft', { s: ((t0 - tq) / 1000).toFixed(1) }) + ' · ' : '') + (sp ? T('tps', { v: sp.toFixed(1) }) : ''); out.appendChild(s);
   if (hits.length) { const r = document.createElement('span'); r.className = 'src'; r.textContent = T('fromKB') + ': ' + hits.map(a => a[1]).join(', '); out.appendChild(r); }
   history.push({ role: 'assistant', content: acc });
   logA.t = acc; logA.x = s.textContent; delete logA.p; if (!n || /^⚠/.test(acc)) logA.p = 1; chatSave(); keepAwake(false); if (acc) doneNotify(acc);
   if (acc && !/^⚠/.test(acc)) fbBar(out, text, acc);
+  if (n >= maxT - 2 && !abort.signal.aborted) { const cb = document.createElement('button'); cb.className = 'ghost'; cb.style.cssText = 'margin-top:8px;padding:7px 12px;font-size:13px'; cb.textContent = T('contB'); cb.onclick = () => { if (busy || abort) return; cb.remove(); send(T('contQ')); }; out.appendChild(cb); }
   abort = null; talking = 0; $('bSend').textContent = '➤';
 }
 $('down').onclick = () => { $('down').classList.remove('on'); if (big) $('chat').scrollTo({ top: $('chat').scrollHeight, behavior: 'smooth' }); else scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); };
