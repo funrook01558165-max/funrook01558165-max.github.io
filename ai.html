@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Джарвис Мини — ИИ без интернета</title>
 <meta name="theme-color" content="#05101c">
+<link rel="manifest" href="ai.webmanifest"><link rel="apple-touch-icon" href="jarvis-180.png">
 <style>
   :root{--c:#3ad8ff;--c2:#7af0ff;--bg:#040b14;--card:rgba(10,26,44,.84);--line:rgba(80,200,255,.2);--txt:#dcf4ff;--mut:#86aec4}
   *{box-sizing:border-box}
@@ -222,6 +223,7 @@
       <button class="ghost" id="bDel" data-t="del"></button>
       <button class="ghost" id="bOwn" data-t="ownB"></button><input type="file" id="ownFile" accept=".gguf" hidden>
       <label class="tg autoT" style="margin-left:0;width:100%;font-size:13.5px"><input type="checkbox" id="autoOn"><i></i><span data-t="autoT"></span></label>
+      <button class="ghost" id="bInst" style="width:100%;margin-top:8px" data-t="instB"></button>
     </div>
     <div class="prog" id="prog"><svg viewBox="0 0 54 54"><circle class="bg2" cx="27" cy="27" r="22"/><circle class="fg" id="ring" cx="27" cy="27" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2"/><text class="pc" id="pct" x="27" y="31" text-anchor="middle">0%</text></svg><div id="status2"></div></div>
     <div id="status"></div>
@@ -753,7 +755,7 @@ function showAtt() {
   $('att').classList.add('on'); document.body.classList.add('hasAtt'); $('attX').onclick = () => { if (att && att.url) URL.revokeObjectURL(att.url); att = null; showAtt(); };
 }
 async function shrinkImage(file) {
-  const bmp = await createImageBitmap(file), max = isPhone ? 320 : 896, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const bmp = await createImageBitmap(file), max = isPhone ? 256 : 896, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); return { data: await blob.arrayBuffer(), url: URL.createObjectURL(blob) };
 }
@@ -801,7 +803,7 @@ $('camX').onclick = () => { camStop(); $('cam').classList.remove('on'); };
 $('camFlip').onclick = () => { camFace = camFace === 'environment' ? 'user' : 'environment'; camOpen(); };
 $('camShot').onclick = async () => {
   const v = $('camV'); if (!v.videoWidth) return;
-  const max = isPhone ? 320 : 896, k = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
+  const max = isPhone ? 256 : 896, k = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
   const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); camStop(); $('cam').classList.remove('on');
   if (att && att.url) URL.revokeObjectURL(att.url);
@@ -816,9 +818,12 @@ addEventListener('pagehide', camStop);
 const MODELS = [
   { id: 's', b: '0.5B', gb: 0.4, sp: 5, sm: 1, col: '#5ff0c0', tags: ['tPhone', 'tFast'], src: [['Qwen/Qwen2.5-0.5B-Instruct-GGUF', 'qwen2.5-0.5b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-0.5B-Instruct-GGUF', 'Qwen2.5-0.5B-Instruct-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF", "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF", "Qwen2.5-Coder-0.5B-Instruct-Q4_K_M.gguf"]] },
   { id: 'm', b: '1.5B', gb: 1.1, sp: 4, sm: 2, col: '#3ad8ff', tags: ['tRec', 'tPhone', 'tPC'], src: [['Qwen/Qwen2.5-1.5B-Instruct-GGUF', 'qwen2.5-1.5b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-1.5B-Instruct-GGUF', 'Qwen2.5-1.5B-Instruct-Q4_K_M.gguf']], vsrc: ['Qwen/Qwen3-VL-2B-Instruct-GGUF', 'ggml-org/Qwen3-VL-2B-Instruct-GGUF', 'unsloth/Qwen3-VL-2B-Instruct-GGUF'], vb: '2B', vgb: 1.6, csrc: [["Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF", "Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf"]] },
+  { id: 'q', b: '1.7B', gb: 1.1, sp: 3, sm: 3, col: '#ffd166', tags: ['tChamp', 'tPhone', 'tThink'], src: [['unsloth/Qwen3-1.7B-GGUF', 'Qwen3-1.7B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-1.7B-GGUF', 'Qwen_Qwen3-1.7B-Q4_K_M.gguf'], ['Qwen/Qwen3-1.7B-GGUF', 'Qwen3-1.7B-Q8_0.gguf']], csrc: [["Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"]], cb: '1.5B' },
   { id: 'l', b: '3B', gb: 2.0, sp: 3, sm: 3, col: '#8a7bff', tags: ['tPC'], src: [['Qwen/Qwen2.5-3B-Instruct-GGUF', 'qwen2.5-3b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-3B-Instruct-GGUF', 'Qwen2.5-3B-Instruct-Q4_K_M.gguf']], vsrc: ['Qwen/Qwen3-VL-4B-Instruct-GGUF', 'ggml-org/Qwen3-VL-4B-Instruct-GGUF', 'unsloth/Qwen3-VL-4B-Instruct-GGUF'], vb: '4B', vgb: 3.2, csrc: [["Qwen/Qwen2.5-Coder-3B-Instruct-GGUF", "qwen2.5-coder-3b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-3B-Instruct-GGUF", "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf"]] },
-  { id: 'x', b: '8B', gb: 5.0, sp: 2, sm: 4, col: '#ff8a4a', tags: ['tPC', 'tGPU'], gpu: true, vsrc: ['Qwen/Qwen3-VL-8B-Instruct-GGUF', 'ggml-org/Qwen3-VL-8B-Instruct-GGUF', 'unsloth/Qwen3-VL-8B-Instruct-GGUF'], vb: '8B', vgb: 6.0, src: [['Qwen/Qwen3-8B-GGUF', 'Qwen3-8B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-8B-GGUF', 'Qwen_Qwen3-8B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-7B-Instruct-GGUF', 'Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf']], cb: '7B' },
-  { id: 't', b: '14B', gb: 9.0, sp: 1, sm: 5, col: '#ff4a8a', tags: ['tTop', 'tPC', 'tRAM'], gpu: true, src: [['Qwen/Qwen3-14B-GGUF', 'Qwen3-14B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-14B-GGUF', 'Qwen_Qwen3-14B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-14B-Instruct-GGUF', 'Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf']], cb: '14B' },
+  { id: 'u', b: '4B', gb: 2.5, sp: 3, sm: 4, col: '#c77dff', tags: ['tNear', 'tPC', 'tThink'], gpu: true, src: [['Qwen/Qwen3-4B-GGUF', 'Qwen3-4B-Q4_K_M.gguf'], ['unsloth/Qwen3-4B-GGUF', 'Qwen3-4B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-4B-GGUF', 'Qwen_Qwen3-4B-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-3B-Instruct-GGUF", "qwen2.5-coder-3b-instruct-q4_k_m.gguf"]], cb: '3B' },
+  { id: 'g', b: '4B', gb: 2.5, sp: 3, sm: 4, col: '#4cc9f0', tags: ['tNear', 'tPC', 'tEyes'], gpu: true, src: [['unsloth/gemma-3-4b-it-GGUF', 'gemma-3-4b-it-Q4_K_M.gguf'], ['bartowski/google_gemma-3-4b-it-GGUF', 'google_gemma-3-4b-it-Q4_K_M.gguf'], ['ggml-org/gemma-3-4b-it-GGUF', 'gemma-3-4b-it-Q4_K_M.gguf']], vsrc: ['ggml-org/gemma-3-4b-it-GGUF', 'unsloth/gemma-3-4b-it-GGUF'], vb: '4B', vgb: 3.3, csrc: [["Qwen/Qwen2.5-Coder-3B-Instruct-GGUF", "qwen2.5-coder-3b-instruct-q4_k_m.gguf"]], cb: '3B' },
+  { id: 'x', b: '8B', gb: 5.0, sp: 2, sm: 4, col: '#ff8a4a', tags: ['tPC', 'tGPU'], gpu: true, big: true, vsrc: ['Qwen/Qwen3-VL-8B-Instruct-GGUF', 'ggml-org/Qwen3-VL-8B-Instruct-GGUF', 'unsloth/Qwen3-VL-8B-Instruct-GGUF'], vb: '8B', vgb: 6.0, src: [['Qwen/Qwen3-8B-GGUF', 'Qwen3-8B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-8B-GGUF', 'Qwen_Qwen3-8B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-7B-Instruct-GGUF', 'Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf']], cb: '7B' },
+  { id: 't', b: '14B', gb: 9.0, sp: 1, sm: 5, col: '#ff4a8a', tags: ['tTop', 'tPC', 'tRAM'], gpu: true, big: true, src: [['Qwen/Qwen3-14B-GGUF', 'Qwen3-14B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-14B-GGUF', 'Qwen_Qwen3-14B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-14B-Instruct-GGUF', 'Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf']], cb: '14B' },
 ];
 const have = JSON.parse(localStorage.getItem('jm_have') || '{}');
 const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth < 700;
@@ -838,7 +843,7 @@ function drawModels() {
     return `<div class="m${m.id === sel ? ' sel' : ''}${have[key(m.id)] ? ' have' : ''}${off ? ' off' : ''}" data-id="${m.id}" style="--mc:${m.col};--i:${i}"><div class="in">
     <div class="brain" style="--s:${14 + m.sm * 5}px"><i></i><i></i><i></i><b></b></div>
     <div class="t">${mName(m)}<span class="b">${mB(m)}</span></div>
-    <div class="d">${off ? '🔒 ' + T('noPc') : T(m.id + '_d') + (m.gpu && !gpuOK ? '<br><span class="warn">🐢 ' + T('slowCpu') + '</span>' : '')}</div>
+    <div class="d">${off ? '🔒 ' + T('noPc') : T(m.id + '_d') + (m.gpu && !gpuOK ? '<br><span class="warn">🐢 ' + T('slowCpu') + '</span>' : '') + (m.big ? '<br><span class="warn">⚠ ' + T('bigWarn') + '</span>' : '')}</div>
     <div class="tags">${m.tags.map(t => `<span class="${t === 'tRec' || t === 'tTop' ? 'hot' : ''}">${T(t)}</span>`).join('')}</div>
     <div class="meter"><span>${T('speed')}</span><div class="bars">${bars(m.sp)}</div><span>${T('smart')}</span><div class="bars">${bars(m.sm)}</div></div>
     <div class="sz"><span>💾 ${fmtGB(mGB(m))}</span><span class="ok">${T('have')}</span></div></div></div>`; }).join('');
@@ -895,7 +900,7 @@ async function load() {
   } catch (e) {
     console.error(e); ring(null); loadedId = null; try { wl && await wl.exit(); } catch (_) {} wl = null;
     const s = String(e && e.message || e) || 'unknown';
-    status(`<span class="warn">${T('fail')} ${T('ru_' + errKind(s))}</span><br><small class="er">${s.replace(/</g, '&lt;').slice(0, 300)}</small><br>${T('errHelp')}`);
+    { const mm = MODELS.find(x => x.id === sel); status(`<span class="warn">${T('fail')} ${T('ru_' + errKind(s))}</span><br><small class="er">${s.replace(/</g, '&lt;').slice(0, 300)}</small><br>${mm && mm.big ? T('bigFail') : T('errHelp')}`); }
   }
   busy = false; drawModels(); updBtn();
 }
@@ -1002,7 +1007,7 @@ async function bkExam(c, box) {
   const pool = c.qa.slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const qs = pool.slice(0, Math.min(10, pool.length)); if (!qs.length) return;
   const ctrl = new AbortController(); abort = ctrl; bkRun = c.id; $('bSend').textContent = '■'; $('bSend').disabled = false;
-  const qwen3 = loadedId === 'x' || loadedId === 't' || loadedId === 'own3';
+  const qwen3 = /^[xtqu]$/.test(loadedId || '') || loadedId === 'own3';
   box.hidden = false; box.innerHTML = `<div class="sub">${T('bkExStart', { n: qs.length })}</div>`;
   const stop = document.createElement('button'); stop.className = 'ghost'; stop.textContent = T('bkStop'); stop.onclick = () => ctrl.abort(); box.appendChild(stop);
   const sys = T('sys') + IDENT + ' Answer the question correctly and briefly, in one or two sentences.' + (c.lang === 'en' ? ' Answer in English.' : lang === 'en' ? '' : ' Answer in Russian.') + (qwen3 ? ' /no_think' : '');
@@ -1249,6 +1254,8 @@ $('sdBtn').onclick = () => { if (sdAbortDl) { sdAbortDl.abort(); return; } if (s
 window.jmSd = { sdDraw, sdLoad, f16b, f16f };
 
 // ================= 🎨 КАРТИНКИ: через сайт (нужен интернет) или Джарвис рисует сам кодом SVG (без интернета) =================
+Object.assign(L.ru, { l_d: 'Для ноутбука: быстрее Умника, но попроще.', q_n: 'Чемпион', q_d: 'Самый сильный мозг, который тянет телефон (4 ГБ). Умеет режим «Думать». Новее и умнее Среднего.', u_n: 'Умник', u_d: 'Почти как Гигант, но в 2 раза легче — поэтому точно влезает в браузер. Умеет режим «Думать». Для ПК.', g_n: 'Профессор', g_d: 'Мозг от Google (Gemma 3). Хорошо говорит по-русски, умеет смотреть фото 👁. Для ПК.', tChamp: '🏆 сильнейший для телефона', tNear: '💪 почти как Гигант', tThink: '🤔 думает', tEyes: '👁 видит фото', bigWarn: 'больше 4 ГБ: браузер может не потянуть — лучше Умник или Профессор', bigFail: '⚠ Этот мозг больше 4 ГБ, а движок ИИ в браузере умеет максимум 4 ГБ. Выбери «Умник 4B» или «Профессор 4B» — они почти такие же умные.', instB: '📲 Установить Джарвиса Мини как приложение', instDone: '✅ Готово! Ищи значок «Джарвис Мини» на главном экране.', instHow: '📲 Как сделать значок: в Chrome нажми ⋮ (три точки) → «Добавить на главный экран» → «Установить».' });
+Object.assign(L.en, { l_d: 'For laptops: faster than Brainy, but simpler.', q_n: 'Champion', q_d: 'The strongest brain a phone (4 GB) can run. Has Think mode. Newer and smarter than Medium.', u_n: 'Brainy', u_d: 'Almost as smart as Giant but half the size — fits in the browser. Has Think mode. For PCs.', g_n: 'Professor', g_d: 'Google\'s brain (Gemma 3). Great at languages, can see photos 👁. For PCs.', tChamp: '🏆 strongest for phones', tNear: '💪 almost Giant', tThink: '🤔 thinks', tEyes: '👁 sees photos', bigWarn: 'over 4 GB: the browser may not manage — Brainy or Professor is safer', bigFail: '⚠ This brain is over 4 GB, but the in-browser AI engine handles 4 GB max. Pick "Brainy 4B" or "Professor 4B" — almost as smart.', instB: '📲 Install Jarvis Mini as an app', instDone: '✅ Done! Look for the "Jarvis Mini" icon on your home screen.', instHow: '📲 To add an icon: in Chrome tap ⋮ → "Add to Home screen" → "Install".' });
 Object.assign(L.ru, { drHint: 'Напиши, что нарисовать, и нажми 🎨', drTr: '🌐 Перевожу описание', drWait: '🌐 Сайт рисует', drSelf: '✏️ Рисую сам', drFail: '⚠ Сайт не нарисовал (нет интернета, он занят или стал платным). Рисую сам…', drFail2: '⚠ Не получилось нарисовать. Попробуй описать проще: «кот на крыше».', drAgain: '🔄 Ещё вариант', drSave: '💾 Скачать', drToSelf: '✏️ Нарисуй сам', drToNet: '🌐 Через сайт', drNoBrain: 'Чтобы Джарвис рисовал сам, сначала запусти мозг.', drPriv: 'ℹ Описание уходит на сайт pollinations.ai. Не пиши туда имя, адрес и личное.', drBad: '🙅 Такое я рисовать не буду. Давай что-нибудь другое!', drCool: '⏳ Сайт разрешает примерно 1 картинку в 20 с. Жду {s} с…', drBySite: '🎨 Нарисовал сайт pollinations.ai', drByMe: '✏️ Нарисовал Джарвис сам (без интернета)', drSaved: 'Картинка скачана' });
 Object.assign(L.en, { drHint: 'Type what to draw and tap 🎨', drTr: '🌐 Translating the prompt', drWait: '🌐 The site is drawing', drSelf: '✏️ Drawing it myself', drFail: '⚠ The site didn\'t draw it (no internet, busy, or paid now). Drawing it myself…', drFail2: '⚠ Couldn\'t draw it. Try a simpler description: "a cat on a roof".', drAgain: '🔄 Another one', drSave: '💾 Download', drToSelf: '✏️ Draw it yourself', drToNet: '🌐 Use the site', drNoBrain: 'Start a brain first so Jarvis can draw by himself.', drPriv: 'ℹ The description goes to pollinations.ai. Don\'t put your name, address or private info in it.', drBad: '🙅 I won\'t draw that. Let\'s try something else!', drCool: '⏳ The site allows about 1 picture per 20 s. Waiting {s} s…', drBySite: '🎨 Drawn by pollinations.ai', drByMe: '✏️ Drawn by Jarvis himself (offline)', drSaved: 'Picture downloaded' });
 const DR_HEAD = /^\s*(?:джарвис[,!]?\s+|jarvis[,!]?\s+)?(?:пожалуйста\s+|please\s+)?/i;
@@ -1265,7 +1272,7 @@ function drStage(out, txt, t0) { let e = out.querySelector('.thk'); if (!e) { ou
   if (e.dataset.t !== txt) { e.dataset.t = txt; e.innerHTML = ' <span class="shim"></span> <span class="sec"></span>'; e.firstElementChild.textContent = txt; }
   e.lastElementChild.textContent = '· ' + Math.round((performance.now() - t0) / 1000) + (lang === 'en' ? ' s' : ' с'); }
 async function llmOnce(sys, user, max, ms, onTok) {
-  const qwen3 = loadedId === 'x' || loadedId === 't' || loadedId === 'own3'; let acc = ''; const to = setTimeout(() => abort && abort.abort(), ms);
+  const qwen3 = /^[xtqu]$/.test(loadedId || '') || loadedId === 'own3'; let acc = ''; const to = setTimeout(() => abort && abort.abort(), ms);
   try { await wl.createChatCompletion({ messages: [{ role: 'system', content: sys + (qwen3 ? ' /no_think' : '') }, { role: 'user', content: user }], max_tokens: max, temperature: 0.5, top_p: 0.9, top_k: 40, cache_prompt: false,
     ...(qwen3 ? { chat_template_kwargs: { enable_thinking: false } } : {}), stream: true, abortSignal: abort.signal,
     onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { acc += c; onTok && onTok(acc); } } }); } catch (_) {}
@@ -1440,7 +1447,7 @@ async function send(text) {
   abort = new AbortController(); $('bSend').textContent = '■'; $('bSend').disabled = false; talking = 1;
   let sys = T('sys') + (lang === 'en' ? '' : ` Always answer in ${L[lang]._ai === 'русском' ? 'Russian' : L[lang]._ai === 'українській' ? 'Ukrainian' : L[lang]._ai === 'polsku' ? 'Polish' : L[lang]._ai}.`);
   const teach = $('teach').checked, hits = a && a.kind === 'text' ? [] : kbFind(text + ' ' + (teach && history.length > 2 ? history[history.length - 3].content : ''), isPhone ? 1 : 2);
-  const code = loadedId && loadedId.endsWith('c'), qwen3 = loadedId === 'x' || loadedId === 't' || loadedId === 'own3';
+  const code = loadedId && loadedId.endsWith('c'), qwen3 = /^[xtqu]$/.test(loadedId || '') || loadedId === 'own3';
   sys += IDENT + ' The user is a teenager and may write in modern slang: understand it and reply naturally.' + PERS[pers].p + (pers === 'cool' ? ' You may use teen slang like имба, кринж, вайб, база, рофл.' : '') + (visLoaded ? ' You can see images and videos the user sends; describe what you actually see, do not invent details.' : '');
   sys += memPrompt() + ' Today is ' + new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '.';
   const think = thinkOn, mathy = /\d\s*[a-zа-я]|[a-zа-я]\s*[²³^]|[=√±]|реш|уравн|задач|solve|equation/i.test(text);
@@ -1458,6 +1465,9 @@ async function send(text) {
   if (sl.length) pre += 'Slang in the message (meanings): ' + sl.map(([w, m]) => w + ' = ' + m).join('; ') + '\n\n';
   if (a && a.kind === 'text') pre += `The user attached the file "${a.name}"${a.cut ? ' (only the beginning is shown)' : ''}:\n\`\`\`\n${a.text}\n\`\`\`\n\n`;
   let ut = pre ? pre + 'Message: ' + text : text;
+  // 👁⚡ быстрые глаза: на телефоне фото идёт с короткой подсказкой и без старой переписки — мозгу почти нечего «перечитывать»
+  const fastEye = isPhone && a && a.kind === 'image', ansLang = lang === 'en' ? 'English' : L[lang]._ai === 'русском' ? 'Russian' : L[lang]._ai === 'українській' ? 'Ukrainian' : L[lang]._ai === 'polsku' ? 'Polish' : L[lang]._ai;
+  if (fastEye) ut = text;
   if (a && a.kind === 'image') msgs[msgs.length - 1].content = [{ type: 'image', data: a.data }, { type: 'text', text: ut }];
   else if (a && a.kind === 'video') { out.querySelector('.thk').textContent = ' ' + T('attVid'); try { const { sampleVideo } = await import(WL_URL); msgs[msgs.length - 1].content = [{ type: 'video', data: await sampleVideo(a.file, { maxFrames: isPhone ? 4 : 8, maxEdge: isPhone ? 384 : 512 }) }, { type: 'text', text: ut }]; } catch (e) { console.warn(e); msgs[msgs.length - 1].content = ut; } }
   else msgs[msgs.length - 1].content = ut;
@@ -1480,8 +1490,8 @@ async function send(text) {
   const paint = () => { raf = 0; if (shown < acc.length) shown += Math.max(1, Math.ceil((acc.length - shown) / 8)); const ch = $('chat'), stick = big && ch.scrollHeight - ch.scrollTop - ch.clientHeight < 140; render(false); if (shown < acc.length && !raf) raf = requestAnimationFrame(paint); if (stick) ch.scrollTop = ch.scrollHeight; else if (out.getBoundingClientRect().bottom > innerHeight - 80) $('down').classList.add('on'); };
   try {
     await wl.createChatCompletion({
-      messages: [{ role: 'system', content: sysX }, ...msgs],
-      max_tokens: think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400), temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
+      messages: fastEye ? [{ role: 'system', content: 'You are Jarvis, a friendly assistant for a teenager. Look at the photo and answer the question briefly: 1-3 short sentences in ' + ansLang + '.' + (qwen3 ? ' /no_think' : '') }, msgs[msgs.length - 1]] : [{ role: 'system', content: sysX }, ...msgs],
+      max_tokens: fastEye ? 160 : think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400), temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
       ...(qwen3 ? { chat_template_kwargs: { enable_thinking: think } } : {}),
       stream: true, abortSignal: abort.signal,
       onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) t0 = performance.now(); n++; acc += c; kick = 1; if (!raf) raf = requestAnimationFrame(paint); if (performance.now() - lastSave > 1200) { lastSave = performance.now(); logA.t = splitThink(acc).ans; chatSave(); } } },
@@ -1494,7 +1504,7 @@ async function send(text) {
   if (tools.length) { const tb = document.createElement('div'); for (const t of tools) { if (t.el) tb.appendChild(t.el); else { const c = document.createElement('span'); c.className = 'tl'; c.textContent = t.chip; tb.appendChild(c); } } out.appendChild(tb); }
   if (lessons.length) { const ln = document.createElement('span'); ln.className = 'lsn'; ln.textContent = T('lsUsed', { q: lessons.map(l => '«' + l.q.slice(0, 40) + '»').join(', ') }); out.appendChild(ln); }
   if (memNew.length) { const mm = document.createElement('span'); mm.className = 'mem'; mm.textContent = memNew.join(' · '); out.appendChild(mm); }
-  const maxT = think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400);
+  const maxT = fastEye ? 160 : think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400);
   const s = document.createElement('span'); s.className = 'sp'; s.textContent = brainTag() + (n ? '⏱ ' + T('ft', { s: ((t0 - tq) / 1000).toFixed(1) }) + ' · ' : '') + (sp ? T('tps', { v: sp.toFixed(1) }) : ''); out.appendChild(s);
   if (hits.length) { const r = document.createElement('span'); r.className = 'src'; r.textContent = T('fromKB') + ': ' + hits.map(a => a[1]).join(', '); out.appendChild(r); }
   history.push({ role: 'assistant', content: acc });
@@ -1507,6 +1517,11 @@ async function send(text) {
 $('down').onclick = () => { $('down').classList.remove('on'); if (big) $('chat').scrollTo({ top: $('chat').scrollHeight, behavior: 'smooth' }); else scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); };
 $('chat').addEventListener('scroll', () => { const ch = $('chat'); if (ch.scrollHeight - ch.scrollTop - ch.clientHeight < 100) $('down').classList.remove('on'); }, { passive: true });
 addEventListener('scroll', () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 100) $('down').classList.remove('on'); }, { passive: true });
+// 📲 значок на главном экране (как приложение). Мозги общие с Chrome — второй раз качать не надо.
+let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; });
+addEventListener('appinstalled', () => { instEv = null; status(T('instDone')); });
+if (matchMedia('(display-mode: standalone)').matches) $('bInst').style.display = 'none';
+$('bInst').onclick = async () => { if (instEv) { instEv.prompt(); const r = await instEv.userChoice.catch(() => null); instEv = null; if (r && r.outcome === 'accepted') status(T('instDone')); } else status(T('instHow')); };
 $('bSend').onclick = () => { if (abort) abort.abort(); else send(); };
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
 $('q').addEventListener('input', () => { const t = $('q'); t.style.height = '48px'; t.style.height = Math.min(130, t.scrollHeight) + 'px'; });
