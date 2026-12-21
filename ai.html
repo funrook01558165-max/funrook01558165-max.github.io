@@ -157,6 +157,18 @@
   #lsCard .li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:13.5px}#lsCard .li div{flex:1;min-width:0}#lsCard .li b{display:block}#lsCard .li span{display:block;color:var(--mut);white-space:pre-wrap;word-break:break-word}#lsCard .li i{cursor:pointer;font-style:normal;opacity:.7}
   #lsCard input,#lsCard textarea{width:100%;font:14px system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:4px 0}#lsCard textarea{resize:vertical}
   #lsCard .row2{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#lsCard .empty{color:var(--mut);font-size:13px;padding:8px 0}#lsCnt{font-size:13px;color:#d4bfff;margin:6px 0}
+  #bookCard .chs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#bookCard .chs span{font-size:12.5px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04)}#bookCard .chs span.ok{border-color:#5be38a;color:#bff5d0}
+  #book{position:fixed;inset:0;z-index:60;background:#040b14;display:none;flex-direction:column;padding:12px;gap:10px;overflow:hidden}#book.on{display:flex}
+  #book .bar{display:flex;gap:8px;align-items:center;font-weight:800;font-size:17px;color:#cfefff}#book .bar button{margin-left:auto;padding:8px 14px}
+  #bkTabs{display:flex;gap:6px}#bkTabs button{flex:1;padding:9px 4px;font-size:13px;background:transparent;color:var(--mut);border:1px solid var(--line);box-shadow:none}#bkTabs button.on{background:linear-gradient(180deg,#8af3ff,#2bb6e6);color:#03131f}
+  #bkBody{flex:1;overflow:auto;padding-bottom:30px}#bkBody .pg{display:none}#bkBody .pg.on{display:block}
+  .bch{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.bch.ok{border-color:rgba(91,227,138,.55)}
+  .bch h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}.bch h3 small{margin-left:auto;font-size:12px;color:var(--mut);font-weight:600}
+  .bch .d{color:var(--mut);font-size:13px;margin:3px 0 8px}.bch .st{font-size:12.5px;margin-bottom:8px;color:#d4bfff}.bch .bt{display:flex;flex-wrap:wrap;gap:6px}.bch .bt button{padding:7px 11px;font-size:12.5px}
+  .bch .rd{margin-top:8px;max-height:300px;overflow:auto;font-size:13.5px;border-top:1px dashed var(--line);padding-top:6px}.bch .rd div{padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.06)}.bch .rd b{color:#bfefff}
+  .bch .ex{margin-top:8px;font-size:13px;border-top:1px dashed var(--line);padding-top:6px}.bch .ex div{padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.06)}.bch .ex .y{color:#9ff0b8}.bch .ex .n{color:#ffb0b0}.bch .ex .sc{font-weight:800;font-size:15px;color:#fff;border:0}
+  #book textarea,#book input{width:100%;font:14px/1.4 system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:4px 0}
+  #bkMine{min-height:240px}#bkAll{min-height:58vh;font:12.5px/1.4 ui-monospace,monospace!important}#book .row2{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#book .sub{margin:4px 0}
   .ai .mem{display:block;margin-top:5px;font-size:11.5px;color:#9fe8b0}
   #memCard .mi{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14px}#memCard .mi span{flex:1}#memCard .mi i{cursor:pointer;font-style:normal;opacity:.7}
   #memCard .add{display:flex;gap:6px;margin:8px 0}#memCard input{flex:1;font:14px system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
@@ -217,6 +229,12 @@
     <div class="row2"><button class="ghost" id="lsExp" data-t="lsExpB"></button><button class="ghost" id="lsImp" data-t="lsImpB"></button><button class="ghost" id="lsClr" data-t="lsClrB"></button><input type="file" id="lsFile" accept=".jsonl,.json,.txt" hidden></div>
     <div class="sub" data-t="lsExpNote"></div>
   </div>
+  <div class="card" id="bookCard">
+    <h2><span class="n">📖</span><span data-t="bkT"></span></h2>
+    <div class="sub" data-t="bkNote"></div>
+    <div class="chs" id="bkChs"></div>
+    <button id="bkOpen" data-t="bkOpen"></button>
+  </div>
   <div class="card" id="toolsCard">
     <h2><span class="n">🛠</span><span data-t="tlT"></span><label class="tg"><input type="checkbox" id="toolsOn"><i></i></label></h2>
     <div class="sub" data-t="tlNote"></div>
@@ -238,6 +256,25 @@
     <div id="kb"></div>
   </div>
 </div>
+<div id="book"><div class="bar">📖 <span data-t="bkT"></span><button id="bkX" class="ghost" data-t="close"></button></div>
+  <div id="bkTabs"><button data-p="ch" class="on" data-t="bkTab1"></button><button data-p="mine" data-t="bkTab2"></button><button data-p="all" data-t="bkTab3"></button></div>
+  <div id="bkBody">
+    <div class="pg on" data-p="ch"><div class="sub" id="bkSum"></div><div class="sub" data-t="bkHow"></div><div id="bkList"></div></div>
+    <div class="pg" data-p="mine">
+      <div class="sub" data-t="bkMineNote"></div>
+      <input id="bkMineT" maxlength="60">
+      <textarea id="bkMine" spellcheck="false"></textarea>
+      <div class="sub" id="bkPrev"></div>
+      <div class="row2"><button id="bkMineGo" data-t="bkLearnMine"></button><button class="ghost" id="bkMineEx" data-t="bkExample"></button></div>
+      <div id="bkMineList"></div>
+    </div>
+    <div class="pg" data-p="all">
+      <div class="sub" data-t="bkAllNote"></div>
+      <div class="row2"><button id="bkCopy" data-t="bkCopy"></button><button class="ghost" id="bkTxt" data-t="bkTxt"></button><button class="ghost" id="bkToMine" data-t="bkToMine"></button></div>
+      <textarea id="bkAll" readonly spellcheck="false"></textarea>
+    </div>
+  </div>
+</div>
 <div id="pv"><div class="bar"><span data-t="pvT"></span><button id="pvX" data-t="close"></button></div><iframe id="pvF" sandbox="allow-scripts allow-modals"></iframe></div>
 <button id="down" data-t="down"></button>
 <div class="inp"><div id="att"></div><div class="in">
@@ -246,6 +283,7 @@
   <button id="bSend" disabled>➤</button>
 </div></div>
 
+<script src="book.js?v=1"></script>
 <script type="module">
 import { Wllama } from 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
 const WL_URL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
@@ -360,7 +398,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
   $('q').placeholder = T('ph'); if (loadedId && !history.length) $('hintT').textContent = T('hintReady');
   $('chips').innerHTML = (mode === 'code' ? (L[lang].cc || L.en.cc) : [...L[lang].c, T('quiz')]).map((t, i) => `<span style="--i:${i}">${t}</span>`).join(''); for (const c of $('chips').children) c.onclick = () => send(c.textContent);
-  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools(); drawLessons();
+  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools(); drawLessons(); drawBook();
 }
 function drawSeg() { document.body.classList.toggle('coder', mode === 'code'); document.body.classList.toggle('vis', mode === 'vision'); for (const b of $('seg').children) b.classList.toggle('on', b.dataset.mode === mode); }
 for (const b of $('seg').children) b.onclick = () => { if (busy || abort || mode === b.dataset.mode) return; mode = b.dataset.mode; localStorage.setItem('jm_mode', mode); if (mode === 'code') status(T('codeReady')); if (mode === 'vision') status(T('visReady')); applyLang(); $('chat').appendChild($('hint')); $('hint').style.display = ''; };
@@ -574,7 +612,7 @@ window.jmTools = { calc, runTools, unitOf };
 
 // ================= САМООБУЧЕНИЕ: тетрадка уроков (мозг не меняется, а копит опыт) =================
 const lsGet = () => { try { const m = JSON.parse(localStorage.getItem('jm_lessons') || '[]'); return Array.isArray(m) ? m : []; } catch (_) { return []; } };
-const lsSet = m => { try { localStorage.setItem('jm_lessons', JSON.stringify(m.slice(-500))); } catch (_) { status('⚠ ' + T('lsFull')); } drawLessons(); };
+const lsSet = m => { try { localStorage.setItem('jm_lessons', JSON.stringify(m.slice(-3000))); } catch (_) { status('⚠ ' + T('lsFull')); } drawLessons(); drawBook(); };
 let lsOn = localStorage.getItem('jm_lsOn') !== '0';
 const STOP = new Set('что как это где кто такое такой такая почему зачем можно мне тебе меня тебя есть был была было будет или для при про the what how why who where when which can you your are is was does with that this and for'.split(' '));
 const toks = t => [...new Set((t.toLowerCase().replace(/ё/g, 'е').match(/[a-zа-я0-9]+/g) || []).filter(w => w.length >= 3 && !STOP.has(w)).map(w => w.slice(0, 5)))];
@@ -811,6 +849,134 @@ async function loadOwn(f) {
 $('bOwn').onclick = () => $('ownFile').click();
 $('ownFile').onchange = () => { const f = $('ownFile').files[0]; $('ownFile').value = ''; loadOwn(f); };
 const errKind = s => /fetch|network|NetworkError|Failed to fetch|DownloadHttp|Incomplete|load failed|HF API|ERR_/i.test(s) ? 'net' : /memory|Memory|alloc|OOM|out of/i.test(s) ? 'mem' : /storage|Quota|OPFS|backend/i.test(s) ? 'disk' : /SIMD|exception handling|WebAssembly/i.test(s) ? 'old' : 'other';
+// ================= 📖 КНИГА МАЛЫША (главы «вопрос = ответ» → тетрадка уроков + экзамен) =================
+Object.assign(L.ru, { bkT: 'Книга Малыша', bkNote: 'Готовые главы, чтобы научить Джарвиса: кто он, характер, математика, география, наука, космос, английский, код, ИИ, США и сленг. Открой книгу, выбери главу и нажми «📥 Выучить» — ответы попадут в тетрадку уроков. Потом «🧪 Экзамен» проверит, что он запомнил.', bkOpen: '📖 Открыть книгу', bkTab1: '📚 Главы', bkTab2: '✍️ Свой текст', bkTab3: '📝 Весь текст', bkHow: '💡 «Выучить» = записать ответы в тетрадку уроков. Сам мозг от этого не меняется: Джарвис «подглядывает» в тетрадку, когда вопрос похож. Чтобы он выучил по-настоящему — скачай датасет (📤 в тетрадке) и обучи мозг в Colab (урок «🎓 Обучи свой мозг»).', bkSum: '📚 Глав: {c} · вопросов: {q} · выучено: {k}', bkAllLearn: '📥 Выучить всю книгу', bkAllForget: '🗑 Забыть всю книгу', bkAllForgetQ: 'Забыть все главы книги? Твои 👍 и ✏️ уроки останутся.', bkQn: '{n} вопр.', bkRead: '👀 Читать', bkHide: '🙈 Скрыть', bkLearn: '📥 Выучить', bkForget: '🗑 Забыть', bkExam: '🧪 Экзамен', bkStNo: '⚪ Ещё не выучено', bkStYes: '✅ Выучено: {k} из {n}', bkSc: ' · 🧪 экзамен: {s} из {n}', bkScWas: ' (было {p})', bkLearned: '📥 Глава «{t}» выучена: {n} уроков в тетрадке 📓', bkForgot: '🗑 Глава «{t}» забыта', bkLearnedAll: '📥 Вся книга выучена: {n} уроков в тетрадке 📓', bkNeedBrain: '🧠 Для экзамена сначала загрузи мозг (кнопка вверху страницы)', bkBusy: '⏳ Подожди — Джарвис ещё отвечает', bkExStart: '🧪 Экзамен: {n} вопросов. На телефоне это 1–3 минуты…', bkStop: '■ Стоп', bkScore: '🏁 Знает {s} из {n}', bkScoreNb: ' · подглядывал в тетрадку 📓', bkExNote: 'Проверка примерная: программа ищет в ответе главные слова и числа из правильного ответа.', bkStopped: '■ Экзамен остановлен', bkTryLearn: '💡 Нажми «📥 Выучить» и сдай экзамен ещё раз — увидишь разницу!', bkSlT: 'Сленг', bkSlD: 'Слова из словаря сленга', bkMineD: '✍️ Твоя глава', bkMineNote: '✍️ Вставь или напиши свои вопросы и ответы. Каждая строка: вопрос = ответ. Можно и так: «В: вопрос» на одной строке и «О: ответ» на следующей. Строки с # пропускаются.', bkMineTph: 'Название главы, например: Моя семья', bkMinePh: 'Как зовут мою кошку? = Твою кошку зовут Мурка 🐱\nКакой мой любимый цвет? = Твой любимый цвет — синий 💙\nВ: Какая моя любимая игра?\nО: Твоя любимая игра — Minecraft!', bkPrev: '🔎 Найдено вопросов: {n}', bkPrev0: '🔎 Пока нет ни одного вопроса. Пиши так: вопрос = ответ', bkLearnMine: '📥 Сохранить и выучить', bkExample: '💡 Пример', bkMineDef: 'Моя глава {n}', bkMineDel: 'Удалить главу «{t}» и забыть её?', bkMineSaved: '✍️ Глава «{t}» сохранена и выучена: {n} уроков 📓', bkAllNote: '📝 Вся книга одним большим текстом — это все уроки, которые можно вставить Джарвису. Скопируй, поменяй ответы как хочешь и вставь во вкладку «✍️ Свой текст». Или скачай .txt как копию.', bkCopy: '📋 Копировать всё', bkCopied: '📋 Скопировано: {n} вопросов', bkTxt: '⬇ Скачать .txt', bkToMine: '✍️ В «Свой текст»', bkNoFile: '⚠ Файл book.js не загрузился. Загрузи его на сайт рядом с ai.html. Пока есть только глава «Сленг».', bkDel: '🗑 Удалить' });
+Object.assign(L.en, { bkT: 'Baby\'s Book', bkNote: 'Ready chapters to teach Jarvis: who he is, character, math, geography, science, space, English, code, AI, the USA and slang. Open the book, pick a chapter and tap «📥 Learn» — the answers go into the lesson notebook. Then «🧪 Exam» checks what he remembers.', bkOpen: '📖 Open the book', bkTab1: '📚 Chapters', bkTab2: '✍️ My text', bkTab3: '📝 Full text', bkHow: '💡 «Learn» = write the answers into the lesson notebook. The brain itself does not change: Jarvis peeks into the notebook when a question is similar. To really teach him, download the dataset (📤 in the notebook) and train in Colab.', bkSum: '📚 Chapters: {c} · questions: {q} · learned: {k}', bkAllLearn: '📥 Learn the whole book', bkAllForget: '🗑 Forget the whole book', bkAllForgetQ: 'Forget all book chapters? Your 👍 and ✏️ lessons stay.', bkQn: '{n} Q', bkRead: '👀 Read', bkHide: '🙈 Hide', bkLearn: '📥 Learn', bkForget: '🗑 Forget', bkExam: '🧪 Exam', bkStNo: '⚪ Not learned yet', bkStYes: '✅ Learned: {k} of {n}', bkSc: ' · 🧪 exam: {s} of {n}', bkScWas: ' (was {p})', bkLearned: '📥 Chapter «{t}» learned: {n} lessons in the notebook 📓', bkForgot: '🗑 Chapter «{t}» forgotten', bkLearnedAll: '📥 The whole book is learned: {n} lessons 📓', bkNeedBrain: '🧠 Load a brain first (button at the top)', bkBusy: '⏳ Wait — Jarvis is still answering', bkExStart: '🧪 Exam: {n} questions. 1–3 minutes on a phone…', bkStop: '■ Stop', bkScore: '🏁 Knows {s} of {n}', bkScoreNb: ' · peeked into the notebook 📓', bkExNote: 'Grading is approximate: the app looks for the key words and numbers of the right answer.', bkStopped: '■ Exam stopped', bkTryLearn: '💡 Tap «📥 Learn» and take the exam again — you will see the difference!', bkSlT: 'Slang', bkSlD: 'Words from the slang dictionary', bkMineD: '✍️ Your chapter', bkMineNote: '✍️ Paste or write your own questions and answers. Each line: question = answer. Or «Q: question» on one line and «A: answer» on the next. Lines starting with # are skipped.', bkMineTph: 'Chapter name, e.g.: My family', bkMinePh: 'What is my cat\'s name? = Your cat is called Murka 🐱\nQ: What is my favourite game?\nA: Your favourite game is Minecraft!', bkPrev: '🔎 Questions found: {n}', bkPrev0: '🔎 No questions yet. Write: question = answer', bkLearnMine: '📥 Save and learn', bkExample: '💡 Example', bkMineDef: 'My chapter {n}', bkMineDel: 'Delete chapter «{t}» and forget it?', bkMineSaved: '✍️ Chapter «{t}» saved and learned: {n} lessons 📓', bkAllNote: '📝 The whole book as one big text — all the lessons you can give Jarvis. Copy it, change answers as you like and paste into «✍️ My text». Or download a .txt copy.', bkCopy: '📋 Copy all', bkCopied: '📋 Copied: {n} questions', bkTxt: '⬇ Download .txt', bkToMine: '✍️ To «My text»', bkNoFile: '⚠ book.js did not load. Upload it next to ai.html. For now only the «Slang» chapter is here.', bkDel: '🗑 Delete' });
+// строки «вопрос = ответ», «В: … / О: …», «Q: … / A: …»
+function bkParse(text) {
+  const out = []; let pq = null;
+  for (let line of String(text || '').split(/\r?\n/)) {
+    line = line.trim(); if (!line || line.startsWith('#')) { continue; }
+    let m = line.match(/^(?:в|q|вопрос|question)\s*[:：]\s*(.+)$/i); if (m) { pq = m[1].trim(); continue; }
+    m = line.match(/^(?:о|a|ответ|answer)\s*[:：]\s*(.+)$/i); if (m && pq) { out.push([pq, m[1].trim()]); pq = null; continue; }
+    let i = line.indexOf('? = '); i = i >= 0 ? i + 1 : line.indexOf(' = ');
+    if (i > 0) { const q = line.slice(0, i).trim(), a = line.slice(i + 3).trim(); if (q && a) out.push([q, a]); }
+  }
+  return out;
+}
+const bkMineGet = () => { try { const a = JSON.parse(localStorage.getItem('jm_bookMine') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+const bkMineSet = a => { try { localStorage.setItem('jm_bookMine', JSON.stringify(a)); } catch (_) { status('⚠ ' + T('lsFull')); } };
+const bkScGet = () => { try { return JSON.parse(localStorage.getItem('jm_bookSc') || '{}'); } catch (_) { return {}; } };
+function bkChapters() {
+  const b = Array.isArray(window.JM_BOOK) ? window.JM_BOOK : [];
+  const sl = { id: 'slang', icon: '🗣', t: T('bkSlT'), d: T('bkSlD'), text: SLANG.map(([w, m]) => `Что значит «${w[0]}»? = «${w[0]}» — это ${m}`).join('\n') };
+  return [...b, sl, ...bkMineGet().map(c => ({ id: c.id, icon: '✍️', t: c.t, d: T('bkMineD'), text: c.text, mine: 1 }))].map(c => ({ ...c, qa: bkParse(c.text) }));
+}
+function bkLearn(chs) {
+  const ids = new Set(chs.map(c => c.id)), old = lsGet(), mineFix = new Set(old.filter(l => !l.ch && l.k === 'fix').map(l => norm(l.q))); // твои ✏️ исправления главнее книги
+  const qa = chs.flatMap(c => c.qa.map(x => [c.id, ...x])).filter(x => !mineFix.has(norm(x[1]))), set = new Set(qa.map(x => norm(x[1])));
+  const m = old.filter(l => !ids.has(l.ch) && !(set.has(norm(l.q)) && (l.ch || l.k === 'good'))), d = Date.now();
+  for (const [ch, q, a] of qa) m.push({ k: 'fix', q: q.slice(0, 500), a: a.slice(0, 4000), d, ch });
+  if (!lsOn) { lsOn = true; localStorage.setItem('jm_lsOn', '1'); }
+  lsSet(m); return qa.length;
+}
+function bkForget(ids) { ids = new Set(ids); lsSet(lsGet().filter(l => !ids.has(l.ch))); }
+// примерная проверка: числа из ответа должны быть; если чисел нет — хотя бы ~40% главных слов
+const BK_NUM = { ноль: 0, один: 1, одна: 1, два: 2, две: 2, три: 3, четыре: 4, пять: 5, шесть: 6, семь: 7, восемь: 8, девять: 9, десять: 10, одиннадцать: 11, двенадцать: 12, двадцать: 20, сто: 100, тысяча: 1000, zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const bkNums = t => t.toLowerCase().replace(/ё/g, 'е').replace(/(\d)[ \u00a0](?=\d{3}(?!\d))/g, '$1').replace(/[a-zа-я]+/g, w => w in BK_NUM ? ' ' + BK_NUM[w] + ' ' : w);
+function bkGrade(right, got) {
+  right = right.replace(/\([^)]*\)/g, ' '); const g = norm(got), gn = bkNums(got), gt = new Set(toks(got));
+  const nums = (bkNums(right).match(/\d+(?:[.,]\d+)?/g) || []).slice(0, 3);
+  for (const n of nums) if (!new RegExp('(^|[^\\d])' + n.replace(/[.,]/, '[.,]') + '($|[^\\d])').test(gn)) return false;
+  if (nums.length) return true;
+  const st = toks(right.split(/[.!?](?:\s|$)/)[0] || right).filter(w => !/^\d+$/.test(w)).slice(0, 6); if (!st.length) return g.length > 0;
+  const hit = st.filter(w => gt.has(w) || g.includes(w)).length;
+  return hit >= Math.max(1, Math.ceil(st.length * 0.4));
+}
+let bkRun = null;
+async function bkExam(c, box) {
+  if (!wl) { status(T('bkNeedBrain')); return; }
+  if (busy || abort) { status(T('bkBusy')); return; }
+  const pool = c.qa.slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const qs = pool.slice(0, Math.min(10, pool.length)); if (!qs.length) return;
+  const ctrl = new AbortController(); abort = ctrl; bkRun = c.id; $('bSend').textContent = '■'; $('bSend').disabled = false;
+  const qwen3 = loadedId === 'x' || loadedId === 't' || loadedId === 'own3';
+  box.hidden = false; box.innerHTML = `<div class="sub">${T('bkExStart', { n: qs.length })}</div>`;
+  const stop = document.createElement('button'); stop.className = 'ghost'; stop.textContent = T('bkStop'); stop.onclick = () => ctrl.abort(); box.appendChild(stop);
+  const sys = T('sys') + IDENT + ' Answer the question correctly and briefly, in one or two sentences.' + (lang === 'en' ? '' : ' Answer in Russian.') + (qwen3 ? ' /no_think' : '');
+  let ok = 0, done = 0, peek = 0;
+  for (const [q, a] of qs) {
+    if (ctrl.signal.aborted) break;
+    const row = document.createElement('div'); row.innerHTML = `❓ <b>${esc(q)}</b><br><span class="g">🤖 …</span>`; box.insertBefore(row, stop);
+    const ls = lsOn ? lsFind(q, 2) : []; if (ls.length) peek++;
+    const lp = lsPrompt(ls); let acc = '';
+    try {
+      await wl.createChatCompletion({ messages: [{ role: 'system', content: sys }, { role: 'user', content: lp ? lp + 'Message: ' + q : q }], max_tokens: 120, temperature: 0.2, top_p: 0.9, top_k: 40, cache_prompt: true,
+        ...(qwen3 ? { chat_template_kwargs: { enable_thinking: false } } : {}), stream: true, abortSignal: ctrl.signal,
+        onData: ch => { const t = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (t) { acc += t; row.lastChild.textContent = '🤖 ' + splitThink(acc).ans.slice(0, 300); } } });
+    } catch (e) { if (ctrl.signal.aborted || (e && (e.name === 'AbortError' || /abort/i.test(e.message)))) { row.remove(); break; } acc = '⚠ ' + (e.message || e); }
+    if (ctrl.signal.aborted) { row.remove(); break; }
+    const ans = splitThink(acc).ans.trim(), pass = bkGrade(a, ans); done++; if (pass) ok++;
+    row.className = pass ? 'y' : 'n'; row.innerHTML = `${pass ? '✅' : '❌'} <b>${esc(q)}</b><br>🤖 ${esc(ans.slice(0, 300) || '…')}${pass ? '' : `<br>📗 ${esc(a)}`}`;
+  }
+  abort = null; bkRun = null; $('bSend').textContent = '➤'; stop.remove();
+  if (done < qs.length) { const s = document.createElement('div'); s.className = 'sub'; s.textContent = T('bkStopped'); box.appendChild(s); }
+  if (done) {
+    const sc = bkScGet(), old = sc[c.id]; sc[c.id] = { s: ok, n: done, p: old ? old.s + '/' + old.n : '' }; localStorage.setItem('jm_bookSc', JSON.stringify(sc));
+    const learned = lsGet().some(l => l.ch === c.id);
+    const r = document.createElement('div'); r.className = 'sc'; r.textContent = T('bkScore', { s: ok, n: done }) + (peek ? T('bkScoreNb') : ''); box.appendChild(r);
+    const n2 = document.createElement('div'); n2.className = 'sub'; n2.textContent = (!learned && ok < done ? T('bkTryLearn') + ' ' : '') + T('bkExNote'); box.appendChild(n2);
+    status(r.textContent); drawBook();
+  }
+}
+let bkOpenRd = new Set();
+function drawBook() {
+  const chs = bkChapters(), m = lsGet(), sc = bkScGet(), cnt = {}; for (const l of m) if (l.ch) cnt[l.ch] = (cnt[l.ch] || 0) + 1;
+  $('bkChs').innerHTML = chs.map(c => `<span class="${cnt[c.id] ? 'ok' : ''}">${cnt[c.id] ? '✅' : c.icon} ${esc(c.t)}</span>`).join('') + (Array.isArray(window.JM_BOOK) ? '' : `<div class="sub">${T('bkNoFile')}</div>`);
+  if (!$('book').classList.contains('on')) return;
+  const tq = chs.reduce((s, c) => s + c.qa.length, 0), tk = chs.reduce((s, c) => s + (cnt[c.id] || 0), 0);
+  $('bkSum').innerHTML = `<b>${T('bkSum', { c: chs.length, q: tq, k: tk })}</b><div class="row2"><button id="bkAL">${T('bkAllLearn')}</button><button class="ghost" id="bkAF">${T('bkAllForget')}</button></div>` + (Array.isArray(window.JM_BOOK) ? '' : `<div class="sub">${T('bkNoFile')}</div>`);
+  $('bkAL').onclick = () => { const n = bkLearn(chs); status(T('bkLearnedAll', { n })); drawBook(); };
+  $('bkAF').onclick = () => { if (tk && confirm(T('bkAllForgetQ'))) { bkForget(chs.map(c => c.id)); drawBook(); } };
+  const keep = {}; for (const e of $('bkList').querySelectorAll('.bch')) keep[e.dataset.id] = e.querySelector('.ex');
+  $('bkList').innerHTML = '';
+  for (const c of chs) {
+    const k = cnt[c.id] || 0, s = sc[c.id], el = document.createElement('div'); el.className = 'bch' + (k ? ' ok' : ''); el.dataset.id = c.id;
+    el.innerHTML = `<h3>${c.icon} ${esc(c.t)}<small>${T('bkQn', { n: c.qa.length })}</small></h3><div class="d">${esc(c.d || '')}</div><div class="st">${k ? T('bkStYes', { k, n: c.qa.length }) : T('bkStNo')}${s ? T('bkSc', { s: s.s, n: s.n }) + (s.p ? T('bkScWas', { p: s.p }) : '') : ''}</div>
+      <div class="bt"><button class="ghost" data-a="rd">${bkOpenRd.has(c.id) ? T('bkHide') : T('bkRead')}</button><button data-a="ln">${T('bkLearn')}</button>${k ? `<button class="ghost" data-a="fg">${T('bkForget')}</button>` : ''}<button class="ghost" data-a="ex">${T('bkExam')}</button>${c.mine ? `<button class="ghost" data-a="del">${T('bkDel')}</button>` : ''}</div>
+      <div class="rd"${bkOpenRd.has(c.id) ? '' : ' hidden'}>${bkOpenRd.has(c.id) ? c.qa.map(([q, a]) => `<div><b>${esc(q)}</b><br>${esc(a)}</div>`).join('') : ''}</div><div class="ex" hidden></div>`;
+    if (keep[c.id] && !keep[c.id].hidden) el.replaceChild(keep[c.id], el.querySelector('.ex'));
+    el.querySelector('[data-a=rd]').onclick = () => { bkOpenRd.has(c.id) ? bkOpenRd.delete(c.id) : bkOpenRd.add(c.id); drawBook(); };
+    el.querySelector('[data-a=ln]').onclick = () => { const n = bkLearn([c]); status(T('bkLearned', { t: c.t, n })); drawBook(); };
+    const fg = el.querySelector('[data-a=fg]'); if (fg) fg.onclick = () => { bkForget([c.id]); status(T('bkForgot', { t: c.t })); drawBook(); };
+    el.querySelector('[data-a=ex]').onclick = () => { if (bkRun) { status(T('bkBusy')); return; } bkExam(c, el.querySelector('.ex')); };
+    const dl = el.querySelector('[data-a=del]'); if (dl) dl.onclick = () => { if (!confirm(T('bkMineDel', { t: c.t }))) return; bkMineSet(bkMineGet().filter(x => x.id !== c.id)); bkForget([c.id]); drawBook(); };
+    $('bkList').appendChild(el);
+  }
+  $('bkMineT').placeholder = T('bkMineTph'); $('bkMine').placeholder = T('bkMinePh'); bkPrev();
+  $('bkAll').value = bkFull(chs);
+}
+function bkFull(chs) {
+  return '# 📖 ' + T('bkT') + '\n# вопрос = ответ\n\n' + (chs || bkChapters()).map(c => `## ${c.icon} ${c.t}\n` + c.qa.map(([q, a]) => q + ' = ' + a).join('\n')).join('\n\n') + '\n';
+}
+function bkPrev() { const n = bkParse($('bkMine').value).length; $('bkPrev').textContent = n ? T('bkPrev', { n }) : $('bkMine').value.trim() ? T('bkPrev0') : ''; }
+$('bkMine').oninput = bkPrev;
+$('bkOpen').onclick = () => { $('book').classList.add('on'); document.body.style.overflow = 'hidden'; drawBook(); };
+$('bkX').onclick = () => { $('book').classList.remove('on'); document.body.style.overflow = ''; drawBook(); };
+for (const b of $('bkTabs').children) b.onclick = () => { for (const x of $('bkTabs').children) x.classList.toggle('on', x === b); for (const p of $('bkBody').children) p.classList.toggle('on', p.dataset.p === b.dataset.p); $('bkBody').scrollTop = 0; };
+$('bkMineEx').onclick = () => { $('bkMine').value = T('bkMinePh'); bkPrev(); };
+$('bkMineGo').onclick = () => {
+  const text = $('bkMine').value, qa = bkParse(text); if (!qa.length) { status(T('bkPrev0')); $('bkMine').focus(); return; }
+  const mine = bkMineGet(), t = $('bkMineT').value.trim() || T('bkMineDef', { n: mine.length + 1 }), ex = mine.find(x => x.t === t);
+  const c = ex || { id: 'm' + Date.now(), t, text: '' }; c.text = text; if (!ex) mine.push(c); bkMineSet(mine);
+  const n = bkLearn([{ id: c.id, qa }]); status(T('bkMineSaved', { t, n })); $('bkMine').value = $('bkMineT').value = ''; drawBook();
+  $('bkTabs').children[0].click();
+};
+$('bkCopy').onclick = async () => { const v = $('bkAll').value; try { await navigator.clipboard.writeText(v); } catch (_) { $('bkAll').select(); document.execCommand('copy'); } status(T('bkCopied', { n: bkParse(v).length })); };
+$('bkTxt').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('bkAll').value], { type: 'text/plain' })); a.download = 'kniga-malysha.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+$('bkToMine').onclick = () => { $('bkMine').value = $('bkAll').value; bkPrev(); $('bkTabs').children[1].click(); };
+window.jmBook = { bkParse, bkGrade, bkChapters };
+
 // ================= ЧАТ =================
 function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (text != null) d.textContent = text; $('chat').appendChild(d); if (cls === 'me') d.scrollIntoView({ block: 'center', behavior: 'smooth' }); return d; }
 const unthink = t => t.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g, '').replace(/^\s+/, '');
