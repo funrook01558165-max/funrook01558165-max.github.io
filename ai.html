@@ -1590,12 +1590,14 @@ async function engStart() {
 window.jmAppAsk = (id, text, extra) => { engQ = engQ.then(() => engAsk(id, text, extra)).catch(() => {}); };
 window.jmAppStop = () => { try { abort && abort.abort(); } catch (_) {} };
 window.jmAppForget = () => { engHist = []; };
+// в приложении нет красивых формул: LaTeX → обычные значки (±, √, ², дроби через /)
+const engClean = t => deTex(String(t).replace(/\\q?quad/g, ' ')).replace(/\*\*|__|`|^#+\s*/gm, '').replace(/[ \t]{2,}/g, ' ');
 async function engAsk(id, text, extra) {
   if (!wl) { engSay('stage', id, 'wake', ''); const ok = await engStart(); if (!ok) { engSay('fail', id, 'not loaded'); return; } }
   const qwen3 = /^[xtqu]$/.test(loadedId || '') || loadedId === 'own3', ru = lang !== 'en';
   // короткая подсказка = мозгу меньше читать = быстрее первое слово
   let sys = 'You are Jarvis (Джарвис), a friendly assistant for a teenager, running offline on their phone. Answer in ' + (ru ? 'Russian' : 'English') +
-    ', briefly: 1-3 sentences unless asked for more. Plain text only, no markdown, no LaTeX. Understand teen slang.' +
+    ', briefly: 1-3 sentences unless asked for more. Plain text only, no markdown. Never use LaTeX: write math like x², √14, ±, 7/2. For equations give the final roots clearly. Understand teen slang.' +
     (extra ? ' About the user: ' + String(extra).replace(/\s+/g, ' ').slice(0, 300) : '') + ' Today: ' + new Date().toISOString().slice(0, 10) + '.' + (qwen3 ? ' /no_think' : '');
   const tools = runTools(text); let ut = text;
   if (tools.length) ut = 'Tool results (100% correct, use these exact values):\n' + tools.map(t => '- ' + t.info).join('\n') + '\n\nMessage: ' + text;
@@ -1607,10 +1609,10 @@ async function engAsk(id, text, extra) {
   try {
     await wl.createChatCompletion({ messages: msgs, max_tokens: mathy ? 400 : 200, temperature: 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
       ...(qwen3 ? { chat_template_kwargs: { enable_thinking: false } } : {}), stream: true, abortSignal: abort.signal,
-      onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) engSay('stage', id, 'write', ''); n++; acc += c; const t = performance.now(); if (t - last > 150) { last = t; engSay('part', id, splitThink(acc).ans); } } } });
+      onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) engSay('stage', id, 'write', ''); n++; acc += c; const t = performance.now(); if (t - last > 150) { last = t; engSay('part', id, engClean(splitThink(acc).ans)); } } } });
   } catch (e) { if (!(e && (e.name === 'AbortError' || /abort/i.test(e.message)))) { abort = null; engSay('fail', id, e && e.message || e); return; } }
   abort = null;
-  const ans = splitThink(acc).ans.replace(/\*\*|__|`|^#+\s*/gm, '').trim();
+  const ans = engClean(splitThink(acc).ans).trim();
   if (!ans) { engSay('fail', id, 'empty'); return; }
   engHist.push({ role: 'user', content: text }, { role: 'assistant', content: ans });
   const sec = (performance.now() - t0) / 1000;
