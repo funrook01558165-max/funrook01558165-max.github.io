@@ -1,0 +1,18 @@
+{
+  "updated": "2026-12-21",
+  "items": {
+    "gpu16":   { "min": 750,  "max": 840,  "q": "RTX 5060 Ti 16GB" },
+    "gpu24":   { "min": 1500, "max": 1725, "q": "RTX 3090 24GB used" },
+    "gpu32":   { "min": 5900, "max": 6350, "q": "RTX 5090 32GB" },
+    "ram32d4": { "min": 178,  "max": 250,  "q": "32GB DDR4 RAM kit" },
+    "ram32d5": { "min": 370,  "max": 670,  "q": "32GB DDR5 RAM kit" },
+    "ram64d5": { "min": 740,  "max": 1300, "q": "64GB DDR5 RAM kit", "est": true },
+    "cpu":     { "min": 255,  "max": 270,  "q": "Ryzen 7 9700X" },
+    "mb":      { "min": 150,  "max": 250,  "q": "B650 motherboard", "est": true },
+    "ssd1":    { "min": 130,  "max": 200,  "q": "1TB NVMe SSD" },
+    "ssd2":    { "min": 280,  "max": 350,  "q": "2TB NVMe SSD" },
+    "psu850":  { "min": 80,   "max": 150,  "q": "850W ATX power supply gold" },
+    "psu1000": { "min": 150,  "max": 250,  "q": "1000W ATX power supply gold", "est": true },
+    "case":    { "min": 100,  "max": 150,  "q": "PC case airflow with fans", "est": true }
+  }
+}
