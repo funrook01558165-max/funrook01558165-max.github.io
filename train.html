@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06120d">
+<meta name="robots" content="noindex,nofollow">
+<title>🔒 Обучи свой мозг бесплатно</title>
+<style>
+*{box-sizing:border-box}
+:root{--c:#6dffb0;--c2:#ffd36b;--b:#7fd4ff;--bad:#ff7a8a;--txt:#eafff4;--mut:#9cc4b2;--card:rgba(12,34,26,.92);--line:rgba(109,255,176,.2)}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:#06120d;background-image:radial-gradient(ellipse at 0% -10%,rgba(109,255,176,.18),transparent 55%),radial-gradient(ellipse at 100% 40%,rgba(127,212,255,.12),transparent 50%);-webkit-tap-highlight-color:transparent}
+a{color:var(--b)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;color:#03241a;background:linear-gradient(135deg,#6dffb0,#2fd39a)}
+button.gh{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid var(--line)}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:clamp(26px,7vw,38px);line-height:1.1;margin:4px 0;background:linear-gradient(90deg,#6dffb0,#ffd36b,#7fd4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:20px;margin:26px 0 10px;display:flex;gap:8px;align-items:center}
+h2 .n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;background:linear-gradient(135deg,#6dffb0,#ffd36b);color:#03241a;flex:none}
+.mut{color:var(--mut);font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.warn{background:rgba(255,190,80,.1);border:1px solid rgba(255,190,80,.35);border-radius:14px;padding:10px 12px;font-size:14px;color:#ffe2a8;margin:10px 0}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;font-size:14px}
+.flow span{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:7px 10px;text-align:center}.flow b{color:var(--c2)}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.sizes label{border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;background:rgba(0,0,0,.2);font-size:13px}
+.sizes label b{display:block;font-size:17px}.sizes input{display:none}.sizes input:checked+span{color:var(--c)}
+.sizes label:has(input:checked){border-color:var(--c);background:rgba(109,255,176,.12)}
+.cell{margin:12px 0}
+.cell .h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.cell .h b{font-size:15.5px}
+pre{margin:0;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#02080a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#bfffe0;overflow-x:auto;white-space:pre}
+pre .cm{color:#6f9c88}
+.what{font-size:14px;color:#cfeee0;margin-top:6px}.what b{color:var(--c2)}
+.st{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid var(--line);margin:6px 0;cursor:pointer;font-size:15px}
+.st input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#6dffb0}
+.st.done{opacity:.6}.st.done .tx{text-decoration:line-through}
+.st .tip{display:block;font-size:13px;color:var(--mut);margin-top:3px}
+.progBar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}.progBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6dffb0,#ffd36b);transition:width .5s}
+.loss{width:100%;height:auto;display:block;margin-top:8px}
+.prob div{padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14.5px}.prob b{color:#ffc0c8}
+#lock{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 35%,#0d2a1f,#06120d 70%)}
+#lock .lk{width:100%;max-width:340px;text-align:center}#lock .ic{font-size:56px}
+#lock input{width:100%;font:18px system-ui;text-align:center;letter-spacing:3px;color:var(--txt);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 8px}
+.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.bad{color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#0f3a2c;border:1px solid var(--c);border-radius:14px;padding:9px 15px;z-index:60;transition:.3s;font-weight:600}#toast.on{opacity:1;transform:translate(-50%,0)}
+footer{color:#6f9c88;font-size:12.5px;margin-top:24px;text-align:center}
+</style>
+</head>
+<body>
+<div id="lock"><div class="lk" id="lk"><div class="ic">🎓🔒</div><div id="lBody" class="mut">Загрузка…</div><div id="lMsg" style="min-height:22px;margin-top:6px"></div></div></div>
+
+<div class="wrap" id="app" hidden>
+<header><div><div class="mut">🔐 Секретный раздел</div><h1>Обучи свой мозг бесплатно 🎓</h1></div><a href="learn.html" style="text-decoration:none"><button class="gh">🧠 ИИ</button></a></header>
+<p class="mut">Настоящее обучение ИИ — как у больших компаний, только поменьше. Бесплатно, на видеокарте Google. В конце твой мозг заработает в Джарвисе на телефоне 📱</p>
+
+<div class="box">
+ <div class="flow"><span>📓 <b>Твой датасет</b><br>из Джарвиса</span>➜<span>☁️ <b>Colab</b><br>бесплатная видеокарта</span>➜<span>🔥 <b>Обучение</b><br>15–40 минут</span>➜<span>🧠 <b>Твой мозг</b><br>файл .gguf</span>➜<span>🤖 <b>Джарвис</b><br>📂 Свой мозг</span></div>
+</div>
+<div class="warn">⚠ Нужен аккаунт Google — делай <b>вместе с родителями</b>. Удобнее на компьютере, но можно и на телефоне. Всё бесплатно: платить ничего не нужно, если Colab что-то предложит купить — просто закрой.</div>
+
+<div class="box"><b>Прогресс</b><div class="progBar"><i id="pb"></i></div><span class="mut" id="pbT"></span></div>
+
+<h2><span class="n">1</span>Подготовь датасет</h2>
+<div class="box" id="s1"></div>
+
+<h2><span class="n">2</span>Выбери размер мозга</h2>
+<div class="box">
+ <div class="sizes">
+  <label><input type="radio" name="sz" value="0.6B"><span><b>0.6B</b>⚡ быстрый<br>~0,4 ГБ</span></label>
+  <label><input type="radio" name="sz" value="1.7B" checked><span><b>1.7B</b>⭐ для телефона<br>~1,1 ГБ</span></label>
+  <label><input type="radio" name="sz" value="4B"><span><b>4B</b>💻 для ПК<br>~2,5 ГБ</span></label>
+ </div>
+ <div class="mut" style="margin-top:8px">Код ниже поменяется сам под выбранный размер. Для твоего Samsung лучше <b>1.7B</b>.</div>
+</div>
+
+<h2><span class="n">3</span>Открой Colab</h2>
+<div class="box" id="s3"></div>
+
+<h2><span class="n">4</span>Вставь код по клеткам и нажимай ▶</h2>
+<div class="box">
+ <div class="mut">В Colab каждая «клетка» — кусок кода. Нажми <b>📋</b>, в Colab нажми <b>+ Код</b>, вставь и нажми <b>▶</b> слева. Жди, пока закончится, потом следующая.</div>
+ <div id="cells"></div>
+</div>
+
+<h2><span class="n">5</span>Вставь мозг в Джарвиса</h2>
+<div class="box" id="s5"></div>
+
+<h2>🆘 Если что-то не так</h2>
+<div class="box prob">
+ <div><b>«No GPU» / очень медленно</b> → Среда выполнения → Сменить среду → <b>T4 GPU</b> → Сохранить, и запусти клетки заново.</div>
+ <div><b>Ошибка в клетке 1 (установка)</b> → Среда выполнения → Перезапустить сеанс, и запусти клетку 1 ещё раз.</div>
+ <div><b>«CUDA out of memory»</b> → выбери мозг поменьше (0.6B) и начни с клетки 2.</div>
+ <div><b>Сеанс отключился</b> → бесплатная видеокарта даётся на пару часов. Начни заново с клетки 1 или попробуй завтра.</div>
+ <div><b>Мозг отвечает странно</b> → мало уроков. Добавь ещё (лучше 100+) и обучи заново.</div>
+ <div><b>Джарвис не открывает файл</b> → имя должно кончаться на <b>.gguf</b>, а файл весить ~0,4–2,5 ГБ (если 0 КБ — скачай снова).</div>
+ <div><b>Другая ошибка</b> → сделай скрин и пришли Claude — разберёмся 🙂</div>
+</div>
+<footer>Код использует бесплатные Unsloth, Hugging Face и Google Colab. Программы иногда обновляются — если код сломается, напиши Claude.</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000); };
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lr_' + k)) ?? d; } catch (_) { return d; } }, set: (k, v) => localStorage.setItem('lr_' + k, JSON.stringify(v)) };
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// ===== замок =====
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hashPass(pass, saltHex, iter) {
+  const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+}
+function unlock() { $('lock').remove(); $('app').hidden = false; document.title = '🎓 Обучи свой мозг бесплатно'; start(); }
+(async () => {
+  let KEY = null; try { const r = await fetch('learn-key.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) KEY = await r.json(); } catch (_) {}
+  if (!KEY || !KEY.hash) { $('lBody').innerHTML = 'Сначала открой раздел <a href="learn.html">«Учимся делать ИИ»</a> и придумай там пароль 🔑'; return; }
+  if (store.get('dev') === KEY.hash) return unlock();
+  $('lBody').innerHTML = '<b style="font-size:19px;color:var(--txt)">Секретный раздел</b><br>Введи свой пароль<input type="password" id="pw" placeholder="••••"><button id="pGo">🔓 Открыть</button>';
+  const go = async () => { const p = $('pw').value; if (!p) return; $('pGo').disabled = true; const h = await hashPass(p, KEY.salt, KEY.iter || 150000); $('pGo').disabled = false;
+    if (h === KEY.hash) { store.set('dev', h); unlock(); } else { $('lMsg').innerHTML = '<span class="bad">❌ Неверный пароль</span>'; $('lk').classList.remove('shake'); void $('lk').offsetWidth; $('lk').classList.add('shake'); } };
+  $('pGo').onclick = go; $('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+})();
+
+// ===== шаги-галочки =====
+const CHECKS = {
+  s1: [['Открой Джарвиса → карточка «📓 Тетрадка уроков»', 'Ссылка: <a href="ai.html">ai.html</a>'], ['Научи его минимум 50 урокам (лучше 100+)', 'Вопрос → правильный ответ. Чем больше и разнообразнее, тем лучше. Можно своим стилем, шутками, характером 😎'], ['Нажми «📤 Скачать датасет»', 'Скачается файл <b>jarvis-dataset.jsonl</b> — это твои данные для обучения.']],
+  s3: [['Открой colab.research.google.com и войди в Google (с родителями)', '<a href="https://colab.research.google.com/" target="_blank" rel="noopener">Открыть Colab ↗</a>'], ['Нажми «Создать блокнот» (New notebook)', ''], ['Включи видеокарту: меню «Среда выполнения» → «Сменить среду выполнения» → T4 GPU → Сохранить', 'Без этого обучение будет идти часами.']],
+  s5: [['Скачанный файл найди в «Скачанных»', 'Он называется примерно <b>my-qwen3-1.7B-brain.Q4_K_M.gguf</b>. Если скачивал на ПК — перекинь на телефон.'], ['Открой Джарвиса и нажми «📂 Свой мозг (.gguf)»', 'Кнопка — рядом с «🗑 Удалить модели».'], ['Выбери свой файл и подожди загрузку', 'Каждый раз, когда открываешь страницу, файл нужно выбрать снова.'], ['Спроси его то, чему учил! 🎉', 'Например «Кто тебя создал?». Это ТВОЙ обученный ИИ 🧠🔥']],
+};
+const CELLS = sz => [
+  ['🧩 Клетка 1 — установить программы', `<span class="cm"># устанавливает Unsloth — программу для быстрого обучения (1–3 минуты)</span>
+!pip install -q unsloth`, 'Скачивает все нужные программы. Подожди, пока слева от клетки не появится ✓.'],
+  ['🧠 Клетка 2 — скачать готовый мозг', `from unsloth import FastLanguageModel
+
+<span class="cm"># берём готовый мозг ${sz} и сжимаем, чтобы влез в бесплатную видеокарту</span>
+model, tokenizer = FastLanguageModel.from_pretrained(
+    model_name = "unsloth/Qwen3-${sz}",
+    max_seq_length = 2048,
+    load_in_4bit = True,
+)
+<span class="cm"># LoRA: учим не весь мозг, а маленькие «наклейки» к нему — так в 10 раз быстрее</span>
+model = FastLanguageModel.get_peft_model(
+    model, r = 16, lora_alpha = 16, lora_dropout = 0,
+    target_modules = ["q_proj", "k_proj", "v_proj", "o_proj",
+                      "gate_proj", "up_proj", "down_proj"],
+    use_gradient_checkpointing = "unsloth",
+)`, '<b>LoRA</b> — хитрость: мозг не переписывают целиком, а добавляют маленькие «наклейки» с твоими знаниями.'],
+  ['📓 Клетка 3 — загрузить твой датасет', `from google.colab import files
+import glob
+files.upload()   <span class="cm"># появится кнопка — выбери jarvis-dataset.jsonl</span>
+
+from datasets import load_dataset
+name = sorted(glob.glob("*.jsonl"))[-1]
+data = load_dataset("json", data_files = name, split = "train")
+data = data.map(lambda x: {"text": tokenizer.apply_chat_template(x["messages"], tokenize = False)})
+print("Уроков:", len(data))
+print(data[0]["text"])`, 'Появится кнопка «Выбрать файлы» — выбери свой датасет. Внизу напечатается, сколько уроков и как выглядит первый.'],
+  ['🔥 Клетка 4 — ОБУЧЕНИЕ', `from trl import SFTTrainer, SFTConfig
+
+trainer = SFTTrainer(
+    model = model,
+    tokenizer = tokenizer,
+    train_dataset = data,
+    args = SFTConfig(
+        dataset_text_field = "text",
+        per_device_train_batch_size = 2,
+        gradient_accumulation_steps = 4,
+        num_train_epochs = 3,        <span class="cm"># сколько раз пройти все уроки</span>
+        learning_rate = 2e-4,        <span class="cm"># как сильно исправлять веса за раз</span>
+        warmup_steps = 5,
+        logging_steps = 1,
+        optim = "adamw_8bit",
+        output_dir = "out",
+        report_to = "none",
+    ),
+)
+trainer.train()`, 'Это и есть обучение! Будет таблица с колонкой <b>Training Loss</b> — это <b>ошибка</b>. Она должна <b>уменьшаться</b>, как в уроке «Как ИИ учится сам» 🧠👇', true],
+  ['💬 Клетка 5 — поговорить с обученным мозгом', `FastLanguageModel.for_inference(model)
+sys = data[0]["messages"][0]
+
+def ask(q):
+    msgs = [sys, {"role": "user", "content": q}]
+    ids = tokenizer.apply_chat_template(msgs, add_generation_prompt = True,
+            return_tensors = "pt", enable_thinking = False).to("cuda")
+    out = model.generate(input_ids = ids, max_new_tokens = 200, temperature = 0.7, do_sample = True)
+    print(tokenizer.decode(out[0][ids.shape[1]:], skip_special_tokens = True))
+
+ask("Кто тебя создал?")   <span class="cm"># поменяй на свой вопрос из уроков</span>`, 'Проверь, выучил ли он твои уроки. Можно запускать много раз с разными вопросами.'],
+  ['💾 Клетка 6 — сохранить мозг и скачать', `<span class="cm"># сжимаем в формат .gguf (как у мозгов Джарвиса) — 5–15 минут</span>
+model.save_pretrained_gguf("my_brain", tokenizer, quantization_method = "q4_k_m")
+
+import glob, shutil
+from google.colab import files
+gg = [f for f in glob.glob("**/*.gguf", recursive = True) if "q4_k_m" in f.lower()] or glob.glob("**/*.gguf", recursive = True)
+print(gg)
+shutil.copy(gg[0], "my-qwen3-${sz}-brain.Q4_K_M.gguf")
+files.download("my-qwen3-${sz}-brain.Q4_K_M.gguf")`, 'Браузер скачает файл мозга. Он большой — подожди. Если скачивание не началось: слева значок 📁 → найди файл → ⋮ → Скачать.'],
+];
+function drawChecks() {
+  const done = store.get('trDone', {}); let all = 0, ok = 0;
+  for (const [sec, list] of Object.entries(CHECKS)) {
+    $(sec).innerHTML = list.map(([t, tip], i) => { const id = sec + '_' + i, on = !!done[id]; all++; if (on) ok++;
+      return `<label class="st ${on ? 'done' : ''}"><input type="checkbox" data-id="${id}" ${on ? 'checked' : ''}><div><span class="tx">${t}</span>${tip ? `<span class="tip">${tip}</span>` : ''}</div></label>`; }).join('');
+  }
+  CELLS('').forEach((_, i) => { all++; if (done['c_' + i]) ok++; });
+  $('pb').style.width = (ok / all * 100) + '%'; $('pbT').textContent = ok === all ? '🏆 Готово! Ты обучил свой ИИ!' : `Сделано ${ok} из ${all}`;
+  for (const c of document.querySelectorAll('.st input')) c.onchange = () => { const d = store.get('trDone', {}); if (c.checked) d[c.dataset.id] = 1; else delete d[c.dataset.id]; store.set('trDone', d); drawChecks(); drawCells(); if (c.checked) toast('✅ Отлично!'); };
+}
+const lossSvg = () => { const pts = [2.9, 2.6, 2.3, 2.15, 1.9, 1.7, 1.55, 1.4, 1.3, 1.15, 1.05, .95, .9, .82, .78, .74, .7]; const W = 300, H = 110; const path = pts.map((v, i) => `${i ? 'L' : 'M'}${20 + i * (W - 30) / (pts.length - 1)} ${(22 + (1 - v / 3) * (H - 40)).toFixed(1)}`).join(' ');
+  return `<svg class="loss" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" rx="10" fill="rgba(0,0,0,.25)"/><path d="${path}" stroke="#ffd36b" stroke-width="3" fill="none"/><text x="24" y="18" fill="#ffd36b" font-size="11" font-family="system-ui" font-weight="700">Training Loss (ошибка) ↓</text><text x="${W - 10}" y="${H - 6}" fill="#9cc4b2" font-size="10" text-anchor="end" font-family="system-ui">шаги обучения →</text></svg><div class="mut">Примерно так должна падать ошибка. Если стала маленькой — мозг выучил уроки 🎉</div>`; };
+function drawCells() {
+  const sz = document.querySelector('input[name=sz]:checked').value, done = store.get('trDone', {});
+  $('cells').innerHTML = CELLS(sz).map(([t, code, what, loss], i) => `<div class="cell"><div class="h"><b>${t}</b><button class="gh" data-i="${i}">📋</button></div><pre>${code}</pre><div class="what">💡 ${what}</div>${loss ? lossSvg() : ''}<label class="st ${done['c_' + i] ? 'done' : ''}" style="margin-top:8px"><input type="checkbox" data-id="c_${i}" ${done['c_' + i] ? 'checked' : ''}><span class="tx">Клетка ${i + 1} выполнилась ✓</span></label></div>`).join('');
+  for (const b of $('cells').querySelectorAll('button[data-i]')) b.onclick = async () => { const tmp = document.createElement('div'); tmp.innerHTML = CELLS(sz)[+b.dataset.i][1]; const txt = tmp.textContent; try { await navigator.clipboard.writeText(txt); } catch (_) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } toast('📋 Код скопирован — вставь в Colab'); };
+  for (const c of $('cells').querySelectorAll('.st input')) c.onchange = () => { const d = store.get('trDone', {}); if (c.checked) d[c.dataset.id] = 1; else delete d[c.dataset.id]; store.set('trDone', d); drawChecks(); drawCells(); if (c.checked) toast('✅ Отлично!'); };
+}
+function start() {
+  const sz = store.get('trSz', '1.7B'); const r = document.querySelector(`input[name=sz][value="${sz}"]`); if (r) r.checked = true;
+  for (const x of document.querySelectorAll('input[name=sz]')) x.onchange = () => { store.set('trSz', x.value); drawCells(); toast('🧠 Размер: ' + x.value); };
+  drawChecks(); drawCells();
+}
+</script>
+</body>
+</html>

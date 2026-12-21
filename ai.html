@@ -185,6 +185,7 @@
     <div class="row">
       <button id="bLoad"></button>
       <button class="ghost" id="bDel" data-t="del"></button>
+      <button class="ghost" id="bOwn" data-t="ownB"></button><input type="file" id="ownFile" accept=".gguf" hidden>
     </div>
     <div class="prog" id="prog"><svg viewBox="0 0 54 54"><circle class="bg2" cx="27" cy="27" r="22"/><circle class="fg" id="ring" cx="27" cy="27" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2"/><text class="pc" id="pct" x="27" y="31" text-anchor="middle">0%</text></svg><div id="status2"></div></div>
     <div id="status"></div>
@@ -295,6 +296,8 @@ Object.assign(L2.ru, { tlT: 'Инструменты', tlNote: 'Мозг мале
 Object.assign(L2.en, { tlT: 'Tools', tlNote: 'A small brain can miscount. So exact things are done by the program, and Jarvis just explains. Works offline.', tl1: '🧮 Calculator — «what is 37*48», «15% of 200», «square root of 144»', tl2: '🕐 Clock and date — «what time is it?», «what\'s the date?»', tl3: '⏲ Timer — «set a timer for 5 minutes» (rings while the page is open)', tl4: '📏 Units — «70 °F to celsius», «10 miles to km», «5 feet in cm», «2 pounds to kg»', tl5: '🎲 Random — «roll a die», «flip a coin», «random number from 1 to 100»', tl6: '💸 Prices — «how much is a GPU for AI?» (December 2026 prices)', tlTry: 'Try it 👇', tlEx: 'What is 37*48?|What time is it?|Set a timer for 1 minute|70 °F to celsius|Roll a die|How much does a GPU for AI cost?', prT: '💸 AI hardware prices', tmDone: 'done!', tmEnd: 'Timer {t} — time is up!', uH: 'h', uM: 'min', uS: 'sec', heads: 'Heads', tails: 'Tails', div0: 'cannot divide by zero', tlOnS: '🛠 Tools on', tlOffS: '🛠 Tools off' });
 Object.assign(L2.ru, { lsT: 'Тетрадка уроков (самообучение)', lsNote: 'Так Джарвис учится: ставь 👍 хорошим ответам, а на 👎 пиши, как правильно. Когда похожий вопрос придёт снова — он вспомнит урок. Можно учить и вручную ниже. Хранится только на этом устройстве.', lsCnt: '📚 Уроков: {n} (✏️ исправлений: {f}, 👍 хороших: {g})', lsTeachT: '🎓 Научить вручную', lsQph: 'Вопрос, например: Кто тебя создал?', lsAph: 'Правильный ответ, например: Меня создал разработчик этого сайта 😎', lsAddB: '📓 Научить', lsSearch: '🔍 Поиск по урокам', lsEmpty: 'Тетрадка пустая. Поставь 👍 или 👎 под ответом — или научи вручную 🙂', lsExpB: '📤 Скачать датасет', lsImpB: '📥 Загрузить', lsClrB: '🗑 Стереть всё', lsClrQ: 'Стереть все уроки?', lsExpNote: '📤 Датасет — это файл jarvis-dataset.jsonl. Сохрани его: когда будешь обучать настоящий мозг в Colab (Unsloth / Hugging Face), это и будут твои данные. А ещё это резервная копия — её можно загрузить обратно 📥.', lsExpd: 'Скачано уроков: {n}', lsImpd: 'Загружено уроков: {n}', lsFix: 'Исправить', lsGood: 'Хороший ответ', lsFixPh: 'Напиши, как правильно ответить…', lsTeach: 'Запомнить урок', lsSavedG: 'Запомнил как хороший ответ 👍', lsSavedF: 'Урок записан в тетрадку 📓', lsUsed: '📓 вспомнил урок: {q}', lsNeed: 'Напиши и вопрос, и ответ', lsFull: 'Тетрадка переполнена — удали старые уроки' });
 Object.assign(L2.en, { lsT: 'Lesson notebook (self-learning)', lsNote: 'This is how Jarvis learns: give 👍 to good answers and on 👎 write the right one. When a similar question comes again, he remembers the lesson. You can also teach manually below. Stored only on this device.', lsCnt: '📚 Lessons: {n} (✏️ fixes: {f}, 👍 good: {g})', lsTeachT: '🎓 Teach manually', lsQph: 'Question, e.g.: Who made you?', lsAph: 'Correct answer', lsAddB: '📓 Teach', lsSearch: '🔍 Search lessons', lsEmpty: 'The notebook is empty. Tap 👍 or 👎 under an answer, or teach manually 🙂', lsExpB: '📤 Download dataset', lsImpB: '📥 Load', lsClrB: '🗑 Erase all', lsClrQ: 'Erase all lessons?', lsExpNote: '📤 The dataset is jarvis-dataset.jsonl. Keep it: when you train a real brain in Colab (Unsloth / Hugging Face), this is your data. It is also a backup you can load back 📥.', lsExpd: 'Lessons downloaded: {n}', lsImpd: 'Lessons loaded: {n}', lsFix: 'Fix', lsGood: 'Good answer', lsFixPh: 'Write the correct answer…', lsTeach: 'Save lesson', lsSavedG: 'Saved as a good answer 👍', lsSavedF: 'Lesson saved to the notebook 📓', lsUsed: '📓 remembered a lesson: {q}', lsNeed: 'Write both a question and an answer', lsFull: 'Notebook is full — delete old lessons' });
+Object.assign(L2.ru, { ownB: '📂 Свой мозг (.gguf)', ownBad: 'Нужен файл мозга с окончанием .gguf', ownLoading: '📂 Загружаю твой мозг «{n}» ({s} МБ)… не закрывай страницу', ownReady: '✅ Твой мозг «{n}» готов за {s} с · {dev}. Можно писать!' });
+Object.assign(L2.en, { ownB: '📂 My own brain (.gguf)', ownBad: 'Pick a brain file ending in .gguf', ownLoading: '📂 Loading your brain «{n}» ({s} MB)… keep this page open', ownReady: '✅ Your brain «{n}» is ready in {s} s · {dev}. Start chatting!' });
 Object.assign(L2.uk, { thinkT: '🤔 Думати', memT: 'Довга пам’ять', thLive: '💭 Думаю… {s} с', memClr: '🗑 Забути все' });
 Object.assign(L2.uk, { t_n: 'Титан', t_d: 'Найбільший мозок Джарвіса. Для ПК з 16 ГБ пам’яті та відеокартою.', noPc: 'Тільки для ПК — у телефон не влізе', slowCpu: 'без відеокарти думатиме повільно', think: 'думаю… {s} с', down: '⬇ Вниз' });
 for (const [k, v] of Object.entries({ es: 'Titán', de: 'Titan', fr: 'Titan', it: 'Titano', pt: 'Titã', pl: 'Tytan', tr: 'Titan', zh: '泰坦', ja: 'タイタン' })) L2[k].t_n = v;
@@ -784,6 +787,29 @@ async function load() {
   busy = false; drawModels(); updBtn();
 }
 
+// ===== 📂 свой мозг (.gguf, например обученный в Colab) =====
+async function loadOwn(f) {
+  if (!f || busy) return; if (!/\.gguf$/i.test(f.name)) { status('⚠ ' + T('ownBad')); return; }
+  busy = true; updBtn();
+  try {
+    if (wl) { status(T('unload')); await wl.exit(); wl = null; loadedId = null; }
+    status(T('ownLoading', { n: f.name, s: mb(f.size) })); ring(0, f.name);
+    const t0 = performance.now(), tries = [...(gpuOK ? [{}] : []), { n_gpu_layers: 0 }, ...(crossOriginIsolated ? [{ n_gpu_layers: 0, n_threads: 1 }] : [])]; let ok = false, lastErr = null;
+    for (const tr of tries) { wl = new Wllama(WASM, { suppressNativeLog: true });
+      try { await wl.loadModel([f], { n_ctx: isPhone ? 3072 : 8192, ...tr }); ok = true; gpuUsed = tr.n_gpu_layers !== 0; break; }
+      catch (e) { lastErr = e; console.error(e); try { await wl.exit(); } catch (_) {} wl = null; if (/memory|alloc|OOM/i.test(String(e && e.message))) break; } }
+    if (!ok) throw lastErr;
+    loadedId = 'own' + (/qwen.?3/i.test(f.name) ? '3' : ''); history = []; ring(null);
+    status(T('ownReady', { n: f.name, s: ((performance.now() - t0) / 1000).toFixed(1), dev: gpuUsed ? T('gpu') : T('cpu') }));
+    $('q').disabled = false; $('bSend').disabled = false; $('q').focus(); burst = 1; $('hintT').textContent = T('hintReady');
+  } catch (e) {
+    ring(null); loadedId = null; wl = null; const s = String(e && e.message || e) || 'unknown';
+    status(`<span class="warn">${T('fail')} ${T('ru_' + errKind(s))}</span><br><small class="er">${s.replace(/</g, '&lt;').slice(0, 300)}</small>`);
+  }
+  busy = false; drawModels(); updBtn();
+}
+$('bOwn').onclick = () => $('ownFile').click();
+$('ownFile').onchange = () => { const f = $('ownFile').files[0]; $('ownFile').value = ''; loadOwn(f); };
 const errKind = s => /fetch|network|NetworkError|Failed to fetch|DownloadHttp|Incomplete|load failed|HF API|ERR_/i.test(s) ? 'net' : /memory|Memory|alloc|OOM|out of/i.test(s) ? 'mem' : /storage|Quota|OPFS|backend/i.test(s) ? 'disk' : /SIMD|exception handling|WebAssembly/i.test(s) ? 'old' : 'other';
 // ================= ЧАТ =================
 function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (text != null) d.textContent = text; $('chat').appendChild(d); if (cls === 'me') d.scrollIntoView({ block: 'center', behavior: 'smooth' }); return d; }
@@ -830,7 +856,7 @@ async function send(text) {
   abort = new AbortController(); $('bSend').textContent = '■'; $('bSend').disabled = false; talking = 1;
   let sys = T('sys') + (lang === 'en' ? '' : ` Always answer in ${L[lang]._ai === 'русском' ? 'Russian' : L[lang]._ai === 'українській' ? 'Ukrainian' : L[lang]._ai === 'polsku' ? 'Polish' : L[lang]._ai}.`);
   const teach = $('teach').checked, hits = a && a.kind === 'text' ? [] : kbFind(text + ' ' + (teach && history.length > 2 ? history[history.length - 3].content : ''), isPhone ? 1 : 2);
-  const code = loadedId && loadedId.endsWith('c'), qwen3 = loadedId === 'x' || loadedId === 't';
+  const code = loadedId && loadedId.endsWith('c'), qwen3 = loadedId === 'x' || loadedId === 't' || loadedId === 'own3';
   sys += IDENT + ' The user is a teenager and may write in modern slang: understand it and reply naturally.' + PERS[pers].p + (pers === 'cool' ? ' You may use teen slang like имба, кринж, вайб, база, рофл.' : '') + (visLoaded ? ' You can see images and videos the user sends; describe what you actually see, do not invent details.' : '');
   sys += memPrompt() + ' Today is ' + new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '.';
   const think = thinkOn;
