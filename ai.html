@@ -146,6 +146,9 @@
   .pers span.on{border-color:var(--c);background:linear-gradient(135deg,rgba(58,216,255,.3),rgba(138,123,255,.3));transform:scale(1.04)}
   .visNote{font-size:12.5px;color:#9fffd8;margin:-4px 0 10px;display:none}.vis .visNote{display:block}
   #bCam{width:48px;padding:0;font-size:20px;flex:none;background:rgba(58,216,255,.12);color:var(--txt);border:1px solid var(--line);box-shadow:none;display:none}body.vis #bCam{display:block}
+  #bDraw{width:48px;padding:0;font-size:20px;flex:none;background:rgba(58,216,255,.12);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+  .msg.gen .genimg{display:block;width:100%;max-width:420px;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#0a1a2a;margin:4px 0}.genimg.live{opacity:.85}
+  .gcap{font-size:13px;color:var(--mut);margin:4px 0}.gbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.gbar button{padding:7px 11px;font-size:13px}.gnote{font-size:12px;color:var(--mut);margin-bottom:6px}
   #cam{position:fixed;inset:0;z-index:70;background:#000;display:none;flex-direction:column}#cam.on{display:flex}#cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
   #cam .cb2{display:flex;gap:14px;justify-content:center;align-items:center;padding:14px 10px calc(14px + env(safe-area-inset-bottom))}#cam .cb2 button{padding:12px 16px}#camShot{width:74px;height:74px;border-radius:50%!important;font-size:30px!important;padding:0!important}
   #cam .ct{color:#cfefff;text-align:center;font-size:13px;padding:8px}
@@ -228,7 +231,7 @@
   <div class="card" id="chatCard">
     <h2><span class="n">2</span><span data-t="step2"></span><label class="tg" title=""><input type="checkbox" id="teach"><i></i><span data-t="teach"></span></label></h2>
     <div id="bigSt" class="sub"></div>
-    <div class="ctb"><button id="bBig"></button><button class="ghost" id="fsM">A−</button><button class="ghost" id="fsP">A+</button><button class="ghost" id="bNotif"></button><button class="ghost" id="bClr" data-t="clrB"></button></div>
+    <div class="ctb"><button id="bBig"></button><button class="ghost" id="fsM">A−</button><button class="ghost" id="fsP">A+</button><button class="ghost" id="bNotif"></button><button class="ghost" id="bBg"></button><button class="ghost" id="bClr" data-t="clrB"></button></div>
     <div class="tools"><label class="tg th"><input type="checkbox" id="thinkT"><i></i><span data-t="thinkT"></span></label><button class="ghost" id="bMem"></button></div>
     <div class="pers" id="pers"></div>
     <div id="chat"><div class="hint" id="hint"><span id="hintT" data-t="hintStart"></span><div class="chips" id="chips"></div></div></div>
@@ -302,7 +305,7 @@
 <div id="pv"><div class="bar"><span data-t="pvT"></span><button id="pvX" data-t="close"></button></div><iframe id="pvF" sandbox="allow-scripts allow-modals"></iframe></div>
 <button id="down" data-t="down"></button>
 <div class="inp"><div id="att"></div><div class="in">
-  <button id="bCam" title="📷">📷</button><button id="bAtt" title="📎">📎</button><input type="file" id="file" hidden accept="image/*,video/*,.pdf,.txt,.md,.csv,.json,.xml,.html,.htm,.css,.js,.ts,.py,.java,.kt,.c,.cpp,.h,.hpp,.cs,.go,.rs,.swift,.php,.rb,.lua,.sql,.sh,.yml,.yaml,.ini,.log,.srt">
+  <button id="bCam" title="📷">📷</button><button id="bAtt" title="📎">📎</button><button id="bDraw" title="🎨">🎨</button><input type="file" id="file" hidden accept="image/*,video/*,.pdf,.txt,.md,.csv,.json,.xml,.html,.htm,.css,.js,.ts,.py,.java,.kt,.c,.cpp,.h,.hpp,.cs,.go,.rs,.swift,.php,.rb,.lua,.sql,.sh,.yml,.yaml,.ini,.log,.srt">
   <textarea id="q" disabled></textarea>
   <button id="bSend" disabled>➤</button>
 </div></div>
@@ -423,7 +426,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
   $('q').placeholder = T('ph'); if (loadedId && !history.length) $('hintT').textContent = T('hintReady');
   $('chips').innerHTML = (mode === 'code' ? (L[lang].cc || L.en.cc) : [...L[lang].c, T('quiz')]).map((t, i) => `<span style="--i:${i}">${t}</span>`).join(''); for (const c of $('chips').children) c.onclick = () => send(c.textContent);
-  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools(); drawLessons(); drawBook(); if (typeof drawNotif === 'function') { drawNotif(); $('bBig').textContent = big ? T('bigOff') : T('bigOn'); }
+  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools(); drawLessons(); drawBook(); if (typeof drawNotif === 'function') { drawNotif(); drawBg(); $('bBig').textContent = big ? T('bigOff') : T('bigOn'); }
 }
 function drawSeg() { document.body.classList.toggle('coder', mode === 'code'); document.body.classList.toggle('vis', mode === 'vision'); for (const b of $('seg').children) b.classList.toggle('on', b.dataset.mode === mode); }
 for (const b of $('seg').children) b.onclick = () => { if (busy || abort || mode === b.dataset.mode) return; mode = b.dataset.mode; localStorage.setItem('jm_mode', mode); if (mode === 'code') status(T('codeReady')); if (mode === 'vision') status(T('visReady')); applyLang(); $('chat').appendChild($('hint')); $('hint').style.display = ''; };
@@ -910,7 +913,10 @@ async function brainInCache(m) {
 async function autoStart() {
   if (!autoOn || wl || busy) return; const m = MODELS.find(x => x.id === sel); if (!m || isOff(m) || !have[key(m.id)]) return;
   if (!(await brainInCache(m))) { if (big) setBig(false); delete have[key(m.id)]; localStorage.setItem('jm_have', JSON.stringify(have)); drawModels(); updBtn(); status(T('autoGone')); return; }
-  if (wl || busy) return; status(T('autoGo')); keepStore(); load();
+  if (wl || busy) return;
+  const gb = (typeof mode !== 'undefined' && mode === 'vision' ? m.vgb : m.gb) || m.gb;
+  if (isPhone && gb > 0.6) { status(T('autoLazy')); keepStore(); const row = $('q').parentElement, go = () => { row.removeEventListener('pointerdown', go); if (!wl && !busy) { status(T('autoGo')); load(); } }; row.addEventListener('pointerdown', go); return; }
+  status(T('autoGo')); keepStore(); load();
 }
 if (Object.keys(have).length) keepStore();
 
@@ -1084,6 +1090,7 @@ function chatRestore() {
   for (const e of chatLog) {
     if (e.c === 'me') { const d = document.createElement('div'); d.className = 'msg me'; d.textContent = e.t; $('chat').appendChild(d); continue; }
     const o = document.createElement('div'); o.className = 'msg ai'; $('chat').appendChild(o);
+    if (e.img || e.svg) { drawShow(o, e); continue; }
     if (e.t) { md(o, e.t); codeBtns(o); } if (e.x) { const s = document.createElement('span'); s.className = 'sp'; s.textContent = e.x; o.appendChild(s); }
     if (e.p) cutNote(o, e.q || '', e);
   }
@@ -1102,7 +1109,24 @@ const setFs = v => { fs = Math.max(13, Math.min(24, v)); localStorage.setItem('j
 $('fsM').onclick = () => setFs(fs - 1); $('fsP').onclick = () => setFs(fs + 1); setFs(fs);
 // экран не гаснет, пока Джарвис думает
 let wakeL = null;
+// 🎵 думать в фоне: телефон думает, что играет музыка, и не усыпляет вкладку (звук почти нулевой, 30 Гц — динамик его не играет)
+Object.assign(L.ru, { bgOn: '🎵 Фон вкл', bgOff: '🎵 Фон выкл', bgT: '🤖 Джарвис думает…', bgA: 'Джарвис Мини · ⏸ = остановить', bgOnS: '🎵 Фон включён: можно выключить экран или выйти на главный экран — Джарвис будет думать дальше. Видео со звуком (ТикТок) может его остановить.', bgOffS: '🎵 Фон выключен', heavyTip: '💡 Сейчас запущен мозг-зрение 👁 {b} — он тяжёлый и греет телефон. Для обычных вопросов выбери «Малыш 0.5B» без 👁: будет в 5–10 раз быстрее. 👁 включай только для фото.', autoLazy: '🧠 Мозг большой — чтобы сайт не лагал при входе, запущу его, когда нажмёшь на поле ввода внизу.' });
+Object.assign(L.en, { bgOn: '🎵 Bg on', bgOff: '🎵 Bg off', bgT: '🤖 Jarvis is thinking…', bgA: 'Jarvis Mini · ⏸ = stop', bgOnS: '🎵 Background on: you can turn the screen off or go home — Jarvis keeps thinking. Videos with sound (TikTok) may stop it.', bgOffS: '🎵 Background off', heavyTip: '💡 The vision brain 👁 {b} is heavy and heats the phone. For normal questions pick "Baby 0.5B" without 👁: 5–10× faster. Use 👁 only for photos.', autoLazy: '🧠 Big brain — to avoid lag on open, it starts when you tap the input box.' });
+let bgOn = localStorage.getItem('jm_bg') ? localStorage.getItem('jm_bg') === '1' : isPhone, bgAud = null;
+function bgWav() { const sr = 8000, n = sr, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(60 * Math.sin(2 * Math.PI * 30 * i / sr)), true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
+function bgStart() {
+  if (!bgOn) return; try {
+    if (!bgAud) { bgAud = new Audio(bgWav()); bgAud.loop = true; }
+    const p = bgAud.play(); if (p) p.catch(() => {});
+    if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: T('bgT'), artist: T('bgA'), artwork: [{ src: 'jarvis-192.png', sizes: '192x192', type: 'image/png' }] });
+      const stop = () => { if (abort) abort.abort(); bgStop(); }; for (const a of ['pause', 'stop']) try { navigator.mediaSession.setActionHandler(a, stop); } catch (_) {} navigator.mediaSession.playbackState = 'playing'; }
+  } catch (_) {} }
+window.jmBg = () => [bgAud && !bgAud.paused, navigator.mediaSession && navigator.mediaSession.playbackState, navigator.mediaSession && navigator.mediaSession.metadata && navigator.mediaSession.metadata.title];
+function bgStop() { try { if (bgAud) bgAud.pause(); if ('mediaSession' in navigator) { navigator.mediaSession.playbackState = 'none'; navigator.mediaSession.metadata = null; } } catch (_) {} }
 async function keepAwake(on) {
+  if (on) bgStart(); else bgStop();
   try { if (on && 'wakeLock' in navigator && !wakeL) { wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); } if (!on && wakeL) { await wakeL.release(); wakeL = null; } } catch (_) {}
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && abort) keepAwake(true); if (document.visibilityState === 'hidden' && abort) chatSave(); });
@@ -1114,6 +1138,8 @@ $('bNotif').onclick = async () => {
   if (!notifOn) { const p = await Notification.requestPermission().catch(() => 'denied'); if (p !== 'granted') { status(T('notifNo')); return; } notifOn = true; } else notifOn = false;
   localStorage.setItem('jm_notif', notifOn ? '1' : '0'); drawNotif();
 };
+const drawBg = () => { $('bBg').textContent = bgOn ? T('bgOn') : T('bgOff'); };
+$('bBg').onclick = () => { bgOn = !bgOn; localStorage.setItem('jm_bg', bgOn ? '1' : '0'); drawBg(); status(T(bgOn ? 'bgOnS' : 'bgOffS')); if (abort) { if (bgOn) bgStart(); else bgStop(); } };
 function doneNotify(text) {
   if (!notifOn || document.visibilityState === 'visible') return;
   try { navigator.serviceWorker.ready.then(r => r.showNotification(T('notifT'), { body: text.replace(/\s+/g, ' ').slice(0, 140), tag: 'jm-answer', icon: 'jarvis-192.png' })).catch(() => {}); } catch (_) {}
@@ -1122,6 +1148,108 @@ let tipShown = localStorage.getItem('jm_tip') === '1';
 setInterval(() => { if (abort && !tipShown && !bkRun) { const o = [...document.querySelectorAll('.msg.ai')].pop(); if (o && o.querySelector('.dots') && document.visibilityState === 'visible') { tipShown = true; localStorage.setItem('jm_tip', '1'); status(T('awayTip')); setTimeout(() => { if ($('status').textContent === T('awayTip')) status(''); }, 15000); } } }, 12000);
 
 // ================= ЧАТ =================
+// ================= 🎨 КАРТИНКИ: через сайт (нужен интернет) или Джарвис рисует сам кодом SVG (без интернета) =================
+Object.assign(L.ru, { drHint: 'Напиши, что нарисовать, и нажми 🎨', drTr: '🌐 Перевожу описание', drWait: '🌐 Сайт рисует', drSelf: '✏️ Рисую сам', drFail: '⚠ Сайт не нарисовал (нет интернета, он занят или стал платным). Рисую сам…', drFail2: '⚠ Не получилось нарисовать. Попробуй описать проще: «кот на крыше».', drAgain: '🔄 Ещё вариант', drSave: '💾 Скачать', drToSelf: '✏️ Нарисуй сам', drToNet: '🌐 Через сайт', drNoBrain: 'Чтобы Джарвис рисовал сам, сначала запусти мозг.', drPriv: 'ℹ Описание уходит на сайт pollinations.ai. Не пиши туда имя, адрес и личное.', drBad: '🙅 Такое я рисовать не буду. Давай что-нибудь другое!', drCool: '⏳ Сайт разрешает примерно 1 картинку в 20 с. Жду {s} с…', drBySite: '🎨 Нарисовал сайт pollinations.ai', drByMe: '✏️ Нарисовал Джарвис сам (без интернета)', drSaved: 'Картинка скачана' });
+Object.assign(L.en, { drHint: 'Type what to draw and tap 🎨', drTr: '🌐 Translating the prompt', drWait: '🌐 The site is drawing', drSelf: '✏️ Drawing it myself', drFail: '⚠ The site didn\'t draw it (no internet, busy, or paid now). Drawing it myself…', drFail2: '⚠ Couldn\'t draw it. Try a simpler description: "a cat on a roof".', drAgain: '🔄 Another one', drSave: '💾 Download', drToSelf: '✏️ Draw it yourself', drToNet: '🌐 Use the site', drNoBrain: 'Start a brain first so Jarvis can draw by himself.', drPriv: 'ℹ The description goes to pollinations.ai. Don\'t put your name, address or private info in it.', drBad: '🙅 I won\'t draw that. Let\'s try something else!', drCool: '⏳ The site allows about 1 picture per 20 s. Waiting {s} s…', drBySite: '🎨 Drawn by pollinations.ai', drByMe: '✏️ Drawn by Jarvis himself (offline)', drSaved: 'Picture downloaded' });
+const DR_HEAD = /^\s*(?:джарвис[,!]?\s+|jarvis[,!]?\s+)?(?:пожалуйста\s+|please\s+)?/i;
+function drawWant(t) { const l = t.toLowerCase().replace(/ё/g, 'е').replace(DR_HEAD, '');
+  return /^(?:нарисуй|нарисовать|изобрази|draw|paint)(?![a-zа-я])/.test(l) || /^(?:сгенерируй|создай|сделай|придумай|generate|create|make)\s+(?:мне\s+|me\s+)?(?:\S+\s+){0,2}?(?:картинк|изображен|рисун|арт(?![a-zа-я])|image|picture|drawing|art(?![a-z]))/.test(l); }
+function drawClean(t) { const r = t.replace(DR_HEAD, '').replace(/^(?:нарисуй|нарисовать|изобрази|draw|paint|сгенерируй|создай|сделай|придумай|generate|create|make)(?:\s+(?:мне|me|пожалуйста|please))?(?:\s+(?:красивую|красивый|красивое|an?|the|a nice))?(?:\s+(?:картинк[ауие]?|изображение|рисунок|арт|image|picture|drawing|art))?(?:\s+(?:of|with))?(?=\s|$)\s*[:,—-]?\s*/i, '').trim(); return r || t.trim(); }
+const DR_BAD = /(голая|голый|голые|голой|обнаж|секс|порн|эрот|nude|naked|sex|porn|nsfw|hentai|erotic|кровищ|расчлен|труп|gore|corpse|свастик|swastika)/i;
+let drLast = 0;
+const drSleep = ms => new Promise(r => setTimeout(r, ms));
+function drStage(out, txt, t0) { let e = out.querySelector('.thk'); if (!e) { out.innerHTML = '<span class="dots"><i></i><i></i><i></i></span><span class="thk"></span>'; e = out.querySelector('.thk'); }
+  if (e.dataset.t !== txt) { e.dataset.t = txt; e.innerHTML = ' <span class="shim"></span> <span class="sec"></span>'; e.firstElementChild.textContent = txt; }
+  e.lastElementChild.textContent = '· ' + Math.round((performance.now() - t0) / 1000) + (lang === 'en' ? ' s' : ' с'); }
+async function llmOnce(sys, user, max, ms, onTok) {
+  const qwen3 = loadedId === 'x' || loadedId === 't' || loadedId === 'own3'; let acc = ''; const to = setTimeout(() => abort && abort.abort(), ms);
+  try { await wl.createChatCompletion({ messages: [{ role: 'system', content: sys + (qwen3 ? ' /no_think' : '') }, { role: 'user', content: user }], max_tokens: max, temperature: 0.5, top_p: 0.9, top_k: 40, cache_prompt: false,
+    ...(qwen3 ? { chat_template_kwargs: { enable_thinking: false } } : {}), stream: true, abortSignal: abort.signal,
+    onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { acc += c; onTok && onTok(acc); } } }); } catch (_) {}
+  clearTimeout(to); return splitThink(acc).ans.trim();
+}
+// чистим SVG: только простые фигуры, никаких скриптов и ссылок
+const SVG_OK = new Set(['svg', 'g', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'defs', 'lineargradient', 'radialgradient', 'stop']);
+function svgSafe(src, partial) {
+  let s = (src.match(/<svg[\s\S]*/i) || [''])[0]; if (!s) return '';
+  const end = s.search(/<\/svg>/i); if (end >= 0) s = s.slice(0, end + 6); else if (partial) { s = s.slice(0, s.lastIndexOf('>') + 1) + '</svg>'; } else s += '</svg>';
+  let doc; try { doc = new DOMParser().parseFromString(s, 'image/svg+xml'); } catch (_) { return ''; }
+  const root = doc.documentElement; if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return '';
+  const walk = el => { for (const c of [...el.children]) { if (!SVG_OK.has(c.nodeName.toLowerCase())) { c.remove(); continue; } clean(c); walk(c); } };
+  const clean = el => { for (const a of [...el.attributes]) { const n = a.name.toLowerCase(), v = a.value; if (n.startsWith('on') || n.includes('href') || n === 'style' && /url|expression|import/i.test(v) || /javascript:|url\(\s*['"]?(?!#)/i.test(v)) el.removeAttribute(a.name); } };
+  clean(root); walk(root);
+  if (!root.getAttribute('viewBox')) root.setAttribute('viewBox', '0 0 200 200');
+  root.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); root.setAttribute('width', '512'); root.setAttribute('height', '512');
+  if (root.children.length < 1) return '';
+  return new XMLSerializer().serializeToString(root);
+}
+const svgUrl = svg => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+function drawShow(out, e, again) {
+  out.innerHTML = ''; out.classList.add('gen');
+  const img = document.createElement('img'); img.className = 'genimg'; img.alt = e.d || ''; img.src = e.img || svgUrl(e.svg); out.appendChild(img);
+  const cap = document.createElement('div'); cap.className = 'gcap'; cap.textContent = '«' + (e.d || '') + '»'; out.appendChild(cap);
+  const bar = document.createElement('div'); bar.className = 'gbar';
+  const mk = (t, f) => { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = T(t); b.onclick = f; bar.appendChild(b); };
+  mk('drSave', () => drawSave(e));
+  if (again !== false) { mk('drAgain', () => drawReq(e.d, e.img ? 'net' : 'self', true)); mk(e.img ? 'drToSelf' : 'drToNet', () => drawReq(e.d, e.img ? 'self' : 'net', true)); }
+  out.appendChild(bar);
+  const sp = document.createElement('span'); sp.className = 'sp'; sp.textContent = T(e.img ? 'drBySite' : 'drByMe') + (e.x ? ' · ' + e.x : ''); out.appendChild(sp);
+}
+async function drawSave(e) {
+  const name = 'jarvis-' + (e.d || 'art').replace(/[^\wа-яё]+/gi, '-').slice(0, 30) + '-' + Date.now() % 100000;
+  const dl = (blob, ext) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + ext; document.body.appendChild(a); a.click(); a.remove(); status(T('drSaved')); };
+  try {
+    if (e.img) { const r = await fetch(e.img); if (!r.ok) throw 0; dl(await r.blob(), '.jpg'); return; }
+    const im = new Image(); im.src = svgUrl(e.svg); await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(im, 0, 0, 512, 512);
+    c.toBlob(b => dl(b, '.png'), 'image/png');
+  } catch (_) { if (e.img) open(e.img, '_blank'); }
+}
+async function drawReq(text, mode, again) {
+  if (busy || abort) return;
+  const d = drawClean(text); mode = mode || (navigator.onLine ? 'net' : 'self');
+  $('hint').style.display = 'none';
+  if (!again) { bubble('me', text); chatPush({ c: 'me', t: text }); }
+  const out = bubble('ai'), t0 = performance.now();
+  if (DR_BAD.test(d) || DR_BAD.test(text)) { out.textContent = T('drBad'); chatPush({ c: 'ai', t: T('drBad') }); return; }
+  abort = new AbortController(); $('bSend').textContent = '■'; $('bSend').disabled = false; keepAwake(true);
+  let tick = 0, res = null, note = '';
+  const stage = txt => { clearInterval(tick); drStage(out, txt, t0); tick = setInterval(() => drStage(out, out.querySelector('.thk') ? out.querySelector('.thk').dataset.t : txt, t0), 500); };
+  try {
+    if (mode === 'net') {
+      if (!localStorage.getItem('jm_drPriv')) { localStorage.setItem('jm_drPriv', '1'); note = T('drPriv'); }
+      let p = d;
+      if (/[а-яёіїєґ]/i.test(d) && wl) { stage(T('drTr')); const tr = await llmOnce('Translate the user\'s picture description to English. Reply with ONLY the English translation, one line, no quotes.', d, 60, isPhone ? 30000 : 15000); if (tr && !/[а-яё]/i.test(tr) && tr.length < 300) p = tr.split('\n')[0].replace(/^["«']|["»']$/g, ''); }
+      const wait = 20000 - (Date.now() - drLast);
+      if (wait > 0) { for (let s = Math.ceil(wait / 1000); s > 0 && !abort.signal.aborted; s--) { stage(T('drCool', { s })); await drSleep(1000); } }
+      if (abort.signal.aborted) throw 0;
+      stage(T('drWait')); drLast = Date.now();
+      const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p.slice(0, 400)) + '?width=512&height=512&nologo=true&safe=true&seed=' + (crypto.getRandomValues(new Uint32Array(1))[0] % 1e6);
+      const ok = await new Promise(r => { const im = new Image(); const tt = setTimeout(() => r(false), 90000); im.onload = () => { clearTimeout(tt); r(im.naturalWidth > 16); }; im.onerror = () => { clearTimeout(tt); r(false); }; abort.signal.addEventListener('abort', () => { clearTimeout(tt); r(false); }); im.src = url; });
+      if (ok) res = { c: 'ai', t: '', img: url, d, x: ((performance.now() - t0) / 1000).toFixed(0) + (lang === 'en' ? ' s' : ' с') };
+      else if (!abort.signal.aborted && wl) { mode = 'self'; note = T('drFail'); }
+      else if (!abort.signal.aborted) throw 0;
+    }
+    if (mode === 'self' && !res) {
+      if (!wl) { clearInterval(tick); out.textContent = T('drNoBrain'); abort = null; $('bSend').textContent = '➤'; keepAwake(false); return; }
+      stage(T('drSelf'));
+      let pv = null, lastPv = 0;
+      const sys = 'You are an artist who draws with SVG code. Reply with ONLY one <svg viewBox="0 0 200 200"> element and nothing else. Start with a full-size background rect, then draw the main object big in the center with simple shapes: rect, circle, ellipse, polygon, path. Use bright fill colors. No text, no scripts, no images, no comments, no explanations.';
+      const raw = await llmOnce(sys, 'Draw: ' + d, isPhone ? 700 : 1200, isPhone ? 240000 : 120000, acc => {
+        if (performance.now() - lastPv < 900) return; lastPv = performance.now(); const sv = svgSafe(acc, true); if (!sv) return;
+        if (!pv) { pv = document.createElement('img'); pv.className = 'genimg live'; out.appendChild(pv); } const old = pv.src; pv.src = svgUrl(sv); if (old) setTimeout(() => URL.revokeObjectURL(old), 2000); });
+      const sv = svgSafe(raw, false);
+      if (sv) res = { c: 'ai', t: '', svg: sv, d, x: ((performance.now() - t0) / 1000).toFixed(0) + (lang === 'en' ? ' s' : ' с') };
+    }
+  } catch (_) {}
+  clearInterval(tick);
+  if (res) { drawShow(out, res); if (note) { const n = document.createElement('div'); n.className = 'gnote'; n.textContent = note; out.insertBefore(n, out.firstChild); } chatPush(res); doneNotify('🎨 ' + d); }
+  else if (abort && abort.signal.aborted) { out.textContent = '⏹'; }
+  else { out.textContent = T('drFail2'); chatPush({ c: 'ai', t: T('drFail2') }); }
+  abort = null; $('bSend').textContent = '➤'; keepAwake(false);
+  if (big) $('chat').scrollTop = 1e9; else out.scrollIntoView({ block: 'end', behavior: 'smooth' });
+}
+$('bDraw').onclick = () => { const t = $('q').value.trim(); if (!t) { status(T('drHint')); $('q').focus(); return; } if (busy || abort) return; $('q').value = ''; $('q').style.height = '48px'; drawReq(t); };
+
 function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (text != null) d.textContent = text; $('chat').appendChild(d); if (cls === 'me') d.scrollIntoView({ block: 'center', behavior: 'smooth' }); return d; }
 const unthink = t => t.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g, '').replace(/^\s+/, '');
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1164,6 +1292,7 @@ window.jmTest = { md, codeBtns };
 $('pvX').onclick = () => { $('pv').classList.remove('on'); $('pvF').srcdoc = ''; };
 async function send(text) {
   text = (text ?? $('q').value).trim(); const a = text === $('q').value.trim() || !text ? att : null;
+  if (!a && text && drawWant(text) && !busy && !abort) { $('q').value = ''; $('q').style.height = '48px'; return drawReq(text); }
   if ((!text && !a) || !wl || busy || abort) return;
   const visLoaded = loadedId && loadedId.endsWith('v');
   if (a && (a.kind === 'image' || a.kind === 'video') && !visLoaded) { status(T('needVis')); return; }
@@ -1251,6 +1380,7 @@ async function send(text) {
   logA.t = acc; logA.x = s.textContent; delete logA.p; if (!n || /^⚠/.test(acc)) logA.p = 1; chatSave(); keepAwake(false); if (acc) doneNotify(acc);
   if (acc && !/^⚠/.test(acc)) fbBar(out, text, acc);
   if (n >= maxT - 2 && !abort.signal.aborted) { const cb = document.createElement('button'); cb.className = 'ghost'; cb.style.cssText = 'margin-top:8px;padding:7px 12px;font-size:13px'; cb.textContent = T('contB'); cb.onclick = () => { if (busy || abort) return; cb.remove(); send(T('contQ')); }; out.appendChild(cb); }
+  if (isPhone && loadedId && loadedId.endsWith('v') && !(a && (a.kind === 'image' || a.kind === 'video')) && !sessionStorage.getItem('jm_ht')) { sessionStorage.setItem('jm_ht', '1'); const m = MODELS.find(x => x.id === loadedId[0]); if (m) status(T('heavyTip', { b: mB(m) })); }
   abort = null; talking = 0; $('bSend').textContent = '➤';
 }
 $('down').onclick = () => { $('down').classList.remove('on'); if (big) $('chat').scrollTo({ top: $('chat').scrollHeight, behavior: 'smooth' }); else scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); };
