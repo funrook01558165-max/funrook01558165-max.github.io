@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071410">
+<meta name="robots" content="noindex,nofollow">
+<title>🔒 Уроки Python</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--c:#4dffa6;--c2:#ffd84d;--b:#5fb8ff;--bg:#06110e;--card:rgba(12,34,28,.9);--line:rgba(77,255,166,.2);--txt:#e9fff5;--mut:#93b8a8;--bad:#ff7a8a}
+  html{scroll-behavior:smooth}
+  body{margin:0;min-height:100vh;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:var(--bg);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+  .bgl{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 0% -10%,rgba(77,255,166,.18),transparent 55%),radial-gradient(ellipse at 100% 30%,rgba(255,216,77,.12),transparent 50%),radial-gradient(ellipse at 40% 110%,rgba(95,184,255,.14),transparent 55%)}
+  button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;color:#052016;background:linear-gradient(135deg,var(--c),#2fd3a0);box-shadow:0 6px 18px rgba(77,255,166,.25);transition:transform .15s}
+  button:active{transform:scale(.96)}button:disabled{filter:grayscale(1) brightness(.6)}
+  button.gh{background:rgba(255,255,255,.07);color:var(--txt);box-shadow:none;border:1px solid var(--line)}
+  a{color:var(--b)}
+  .wrap{max-width:820px;margin:0 auto;padding:16px 14px 60px}
+  h1{font-size:clamp(28px,8vw,42px);margin:4px 0 2px;line-height:1.05;background:linear-gradient(90deg,var(--c),var(--c2),var(--b),var(--c));background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+  @keyframes sh{to{background-position:250% 0}}
+  header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .mut{color:var(--mut);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+  h2{margin:0 0 8px;font-size:20px;display:flex;gap:8px;align-items:center}h2 .n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;background:linear-gradient(135deg,var(--c),var(--c2));color:#052016;flex:none}
+  .toc{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .toc a{font-size:13px;text-decoration:none;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:rgba(0,0,0,.25)}
+  .toc a.done{border-color:var(--c);color:var(--c)}.toc a.cur{background:rgba(77,255,166,.18);border-color:var(--c2)}
+  .prog{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--c2));transition:width .8s}
+  .ex p{margin:0 0 9px}
+  code{font:14px ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px;color:#bfffe0}
+  .task{background:rgba(255,216,77,.08);border-left:3px solid var(--c2);padding:9px 12px;border-radius:9px;margin:10px 0}
+  textarea#ed{width:100%;min-height:190px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#e9fff5;background:#03100b;border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical;tab-size:4;white-space:pre;overflow:auto}
+  textarea#ed:focus{outline:none;border-color:var(--c)}
+  .keys{display:flex;gap:5px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.keys::-webkit-scrollbar{display:none}
+  .keys button{flex:none;padding:7px 11px;font:600 14px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.08);color:var(--txt);box-shadow:none;border:1px solid var(--line)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #out{margin-top:10px;min-height:70px;max-height:320px;overflow:auto;background:#000;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+  #out .err{color:var(--bad)}#out .hint{color:var(--c2);font-family:system-ui;font-size:14.5px}#out .sys{color:var(--mut);font-family:system-ui;font-size:13px}
+  #res{margin-top:8px;font-weight:700}.ok{color:var(--c)}.bad{color:var(--bad)}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.nav .nx{margin-left:auto}
+  .hintBox{margin-top:8px;background:rgba(95,184,255,.08);border:1px solid rgba(95,184,255,.3);border-radius:12px;padding:9px 12px;font-size:15px}
+  #lock{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 35%,#0d2a20,#06110e 70%)}
+  #lock .lk{width:100%;max-width:340px;text-align:center}#lock .ic{font-size:56px}
+  #lock input{width:100%;font:18px system-ui;text-align:center;letter-spacing:3px;color:var(--txt);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 8px}
+  .shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#0f3a2c;border:1px solid var(--c);border-radius:14px;padding:10px 16px;z-index:60;transition:.3s;font-weight:600;max-width:90vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
+  .confetti{position:fixed;top:-10px;font-size:22px;z-index:70;pointer-events:none;animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.3}}
+</style>
+</head>
+<body>
+<div class="bgl"></div>
+<div id="lock"><div class="lk" id="lk"><div class="ic">🐍🔒</div><div id="lBody" class="mut">Загрузка…</div><div id="lMsg" style="min-height:22px;margin-top:6px"></div></div></div>
+
+<div class="wrap" id="app" hidden>
+  <header><div><div class="mut">🔐 Секретный раздел</div><h1>Уроки Python 🐍</h1></div><a href="learn.html" style="text-decoration:none"><button class="gh">🧠 ИИ</button></a></header>
+  <div class="row" style="justify-content:space-between;margin-top:6px"><b id="stars"></b><span class="mut" id="cnt"></span></div>
+  <div class="prog"><i id="progI"></i></div>
+  <div class="toc" id="toc"></div>
+
+  <div class="card">
+    <h2><span class="n" id="lnum">1</span><span id="ltitle"></span></h2>
+    <div class="ex" id="lex"></div>
+    <div class="task" id="ltask"></div>
+    <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <div class="keys" id="keys"></div>
+    <div class="row"><button id="run">▶ Запустить</button><button class="gh" id="reset">↺ Сначала</button><button class="gh" id="hintB">💡 Подсказка</button><button class="gh" id="ansB">👀 Ответ</button></div>
+    <div id="hintBox" class="hintBox" hidden></div>
+    <div id="out"><span class="sys">Здесь появится то, что напечатает твоя программа 👆</span></div>
+    <div id="res"></div>
+    <div class="nav"><button class="gh" id="prev">← Назад</button><button class="nx" id="next">Дальше →</button></div>
+  </div>
+  <p class="mut" style="text-align:center">Python запускается прямо в браузере — ничего устанавливать не нужно. · <a href="index.html">← на сайт</a></p>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const toast = (t, ms = 2600) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); };
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lr_' + k)) ?? d; } catch (_) { return d; } }, set: (k, v) => localStorage.setItem('lr_' + k, JSON.stringify(v)) };
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// ===== замок: тот же пароль, что и в «Учимся делать ИИ» (файл learn-key.json) =====
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hashPass(pass, saltHex, iter) {
+  const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+}
+function unlock() { $('lock').remove(); $('app').hidden = false; document.title = '🐍 Уроки Python'; start(); }
+(async () => {
+  let KEY = null; try { const r = await fetch('learn-key.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) KEY = await r.json(); } catch (_) {}
+  if (!KEY || !KEY.hash) { $('lBody').innerHTML = 'Сначала открой раздел <a href="learn.html">«Учимся делать ИИ»</a> и придумай там пароль 🔑'; return; }
+  if (store.get('dev') === KEY.hash) return unlock();
+  $('lBody').innerHTML = '<b style="font-size:19px;color:var(--txt)">Секретный раздел</b><br>Введи свой пароль<input type="password" id="pw" placeholder="••••"><button id="pGo">🔓 Открыть</button>';
+  const go = async () => { const p = $('pw').value; if (!p) return; $('pGo').disabled = true; const h = await hashPass(p, KEY.salt, KEY.iter || 150000); $('pGo').disabled = false;
+    if (h === KEY.hash) { store.set('dev', h); unlock(); } else { $('lMsg').innerHTML = '<span class="bad">❌ Неверный пароль</span>'; $('lk').classList.remove('shake'); void $('lk').offsetWidth; $('lk').classList.add('shake'); } };
+  $('pGo').onclick = go; $('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+})();
+
+// ===== уроки =====
+const lines = o => o.split('\n').map(s => s.trim()).filter(Boolean);
+const L = [
+ { t: 'Привет, Python! 👋',
+   ex: `<p>Программа — это <b>список команд</b> для компьютера. Он выполняет их сверху вниз, по одной строчке.</p><p>Команда <code>print(...)</code> значит «напечатай». Текст пишут в <b>кавычках</b>: <code>"вот так"</code>.</p><p>Нажми <b>▶ Запустить</b> и посмотри, что получится!</p>`,
+   task: '🎯 Измени программу: пусть она напечатает <b>3 строчки</b> — твоё имя, сколько тебе лет и любимую игру.',
+   code: 'print("Привет!")\nprint("Я учу Python 🐍")',
+   hint: 'Просто сделай три строчки, каждая начинается с print( и текст в кавычках. Например: print("Меня зовут ...")',
+   ans: 'print("Меня зовут Тони")\nprint("Мне 13 лет")\nprint("Люблю Майнкрафт")',
+   check: (o, c) => lines(o).length >= 3 && !/Я учу Python/.test(o) },
+ { t: 'Компьютер-калькулятор 🧮',
+   ex: `<p>Python умеет считать! Числа пишут <b>без кавычек</b>.</p><p><code>+</code> плюс, <code>-</code> минус, <code>*</code> умножить, <code>/</code> разделить.</p>`,
+   task: '🎯 Посчитай, сколько <b>минут в сутках</b>: 24 часа умножить на 60 минут.',
+   code: 'print(2 + 2)\nprint(10 * 5)\nprint(100 / 4)',
+   hint: 'Умножение — это звёздочка *. Напиши print(24 * 60)',
+   ans: 'print(24 * 60)',
+   check: o => /\b1440\b/.test(o) },
+ { t: 'Переменные — коробочки 📦',
+   ex: `<p><b>Переменная</b> — это коробочка с названием. Кладёшь в неё что-то знаком <code>=</code>, а потом используешь по названию.</p><p><code>монеты = 10</code> — положили 10 в коробочку «монеты».</p>`,
+   task: '🎯 Создай переменную <code>монеты = 50</code>, потом добавь к ней 25 и напечатай результат.',
+   code: 'имя = "Джарвис"\nуровень = 1\nprint(имя)\nprint(уровень + 1)',
+   hint: 'Две строчки: монеты = 50, а потом print(монеты + 25). Можно и так: монеты = монеты + 25',
+   ans: 'монеты = 50\nмонеты = монеты + 25\nprint(монеты)',
+   check: (o, c) => /\b75\b/.test(o) && /=/.test(c) },
+ { t: 'Склеиваем текст ✂️',
+   ex: `<p>Текст можно склеивать плюсом: <code>"Привет, " + имя</code>.</p><p>Но число и текст сразу склеить нельзя! Число надо превратить в текст: <code>str(5)</code>.</p>`,
+   task: '🎯 Сделай переменную <code>жизни = 5</code> и напечатай <b>«У меня 5 жизней ❤️»</b>, используя <code>str(жизни)</code>.',
+   code: 'имя = "Тони"\nprint("Привет, " + имя + "!")',
+   hint: 'print("У меня " + str(жизни) + " жизней ❤️")',
+   ans: 'жизни = 5\nprint("У меня " + str(жизни) + " жизней ❤️")',
+   check: (o, c) => /У меня 5 жизн/.test(o) && /str\s*\(/.test(c) },
+ { t: 'Программа задаёт вопрос ❓',
+   ex: `<p><code>input("вопрос")</code> — спрашивает тебя и ждёт ответ. Появится окошко — напиши ответ и нажми OK.</p><p>Ответ можно положить в переменную.</p>`,
+   task: '🎯 Спроси любимую еду и ответь: <b>«Ммм, (еда) — вкусно! 😋»</b>',
+   code: 'имя = input("Как тебя зовут? ")\nprint("Привет, " + имя + "! 👋")',
+   hint: 'еда = input("Твоя любимая еда? ")  а потом  print("Ммм, " + еда + " — вкусно! 😋")',
+   ans: 'еда = input("Твоя любимая еда? ")\nprint("Ммм, " + еда + " — вкусно! 😋")',
+   check: (o, c) => /input\s*\(/.test(c) && /вкусно/i.test(o) },
+ { t: 'Если… то… (if) 🔀',
+   ex: `<p><code>if</code> — значит «если». После условия ставят <b>двоеточие</b> <code>:</code>, а следующую строчку сдвигают на <b>4 пробела</b> (кнопка ⇥).</p><p><code>else:</code> — «иначе». Сравнения: <code>&gt;</code> больше, <code>&lt;</code> меньше, <code>&gt;=</code> больше или равно, <code>==</code> равно.</p>`,
+   task: '🎯 Сделай <code>возраст = 13</code>. Если возраст <code>&gt;= 12</code> — печатай <b>«Можно играть 🎮»</b>, иначе — <b>«Ещё рано»</b>.',
+   code: 'число = 7\nif число > 5:\n    print("Больше пяти!")\nelse:\n    print("Пять или меньше")',
+   hint: 'Возьми пример и поменяй: число → возраст, 5 → 12, а > на >=. И тексты внутри print.',
+   ans: 'возраст = 13\nif возраст >= 12:\n    print("Можно играть 🎮")\nelse:\n    print("Ещё рано")',
+   check: (o, c) => /Можно играть/.test(o) && /\bif\b/.test(c) },
+ { t: 'И / ИЛИ (and, or) 🤝',
+   ex: `<p><code>and</code> — «и»: нужно, чтобы было <b>и то, и другое</b>.<br><code>or</code> — «или»: хватит <b>чего-то одного</b>.</p><p><code>True</code> — да, <code>False</code> — нет.</p>`,
+   task: '🎯 Сейчас человек гуляет, только если И солнце, И друг. Поменяй <code>and</code> на <code>or</code> и сделай <code>друг = False</code> — он всё равно пойдёт гулять!',
+   code: 'солнце = True\nдруг = True\n\nif солнце and друг:\n    print("Иду гулять! 🚶")\nelse:\n    print("Сижу дома 🏠")',
+   hint: 'Во второй строчке напиши False, а в строчке с if замени and на or.',
+   ans: 'солнце = True\nдруг = False\n\nif солнце or друг:\n    print("Иду гулять! 🚶")\nelse:\n    print("Сижу дома 🏠")',
+   check: (o, c) => /\bor\b/.test(c) && /друг\s*=\s*False/.test(c) && /гулять/.test(o) },
+ { t: 'Повтори много раз (for) 🔁',
+   ex: `<p><code>for i in range(5):</code> — повтори 5 раз. В <code>i</code> по очереди будут числа 0, 1, 2, 3, 4.</p><p><code>range(1, 11)</code> — числа от 1 до 10 (последнее не входит!).</p>`,
+   task: '🎯 Напечатай все числа <b>от 1 до 10</b>.',
+   code: 'for i in range(5):\n    print("Привет", i)',
+   hint: 'for i in range(1, 11):  и внутри  print(i)',
+   ans: 'for i in range(1, 11):\n    print(i)',
+   check: o => { const l = lines(o); return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every(n => l.includes(String(n))); } },
+ { t: 'Списки 📋',
+   ex: `<p><b>Список</b> — много вещей в одной коробке, в квадратных скобках: <code>["А", "Б", "В"]</code>.</p><p><code>for вещь in список:</code> — пройтись по каждой. <code>.append(...)</code> — добавить, <code>len(...)</code> — сколько всего.</p>`,
+   task: '🎯 Сделай список из <b>3 любимых вещей</b> и напечатай каждую с ❤️.',
+   code: 'игры = ["Майнкрафт", "Роблокс", "Дикая ночь"]\nfor игра in игры:\n    print("Я играю в", игра)\n\nигры.append("Тетрис")\nprint("Всего игр:", len(игры))',
+   hint: 'любимое = ["пицца", "кошки", "игры"]  потом  for x in любимое:  и внутри  print(x, "❤️")',
+   ans: 'любимое = ["пицца", "кошки", "игры"]\nfor x in любимое:\n    print(x, "❤️")',
+   check: o => (o.match(/❤️/g) || []).length >= 3 },
+ { t: 'Случайность 🎲',
+   ex: `<p><code>import random</code> — подключаем «модуль случайностей».</p><p><code>random.randint(1, 6)</code> — случайное число от 1 до 6, как кубик.<br><code>random.choice(список)</code> — случайная вещь из списка.</p>`,
+   task: '🎯 Сделай <b>монетку</b>: пусть печатает случайно «Орёл» или «Решка». Запусти несколько раз!',
+   code: 'import random\n\nкубик = random.randint(1, 6)\nprint("Выпало:", кубик)',
+   hint: 'print(random.choice(["Орёл", "Решка"]))',
+   ans: 'import random\n\nprint(random.choice(["Орёл", "Решка"]))',
+   check: (o, c) => /random\.choice/.test(c) && /Орёл|Решка/.test(o) },
+ { t: 'Игра «Угадай число» 🎮',
+   ex: `<p>Это уже <b>настоящая игра</b>! <code>while True:</code> — повторять, пока не скажем <code>break</code> (стоп).</p><p><code>int(...)</code> превращает ответ-текст в число. <code>elif</code> — «а если…».</p>`,
+   task: '🎯 Поиграй и выиграй! А потом сделай сложнее: числа <b>от 1 до 100</b>.',
+   code: 'import random\n\nсекрет = random.randint(1, 10)\nпопытки = 0\n\nwhile True:\n    ответ = int(input("Угадай число от 1 до 10: "))\n    попытки = попытки + 1\n    if ответ == секрет:\n        print("🎉 Угадал за", попытки, "попыток!")\n        break\n    elif ответ < секрет:\n        print("Больше ⬆")\n    else:\n        print("Меньше ⬇")',
+   hint: 'Чтобы было до 100 — поменяй randint(1, 10) на randint(1, 100) и текст вопроса.',
+   ans: null,
+   check: o => /Угадал/.test(o) },
+ { t: 'Свои команды (def) 🛠',
+   ex: `<p><code>def</code> — создать свою команду (её называют <b>функция</b>). Внутри — что она делает.</p><p><code>return</code> — что команда отдаёт обратно.</p>`,
+   task: '🎯 Сделай команду <code>удвоить(x)</code>, которая возвращает <code>x * 2</code>, и напечатай <code>удвоить(21)</code>.',
+   code: 'def привет(имя):\n    print("Привет,", имя, "👋")\n\nпривет("Аня")\nпривет("Макс")',
+   hint: 'def удвоить(x):\n    return x * 2\n\nprint(удвоить(21))',
+   ans: 'def удвоить(x):\n    return x * 2\n\nprint(удвоить(21))',
+   check: (o, c) => /\b42\b/.test(o) && /\bdef\b/.test(c) },
+ { t: '🧠 Твой нейрон на Python',
+   ex: `<p>Помнишь нейрон «идти гулять?» из урока ИИ? Вот он — <b>настоящим кодом</b>! Веса — это числа в строчке <code>сумма = ...</code>, а <code>- 0</code> в конце — это лень.</p>`,
+   task: '🎯 Поменяй числа так, чтобы гулять — <b>только если И солнце, И друг</b> (а если что-то одно — дома).',
+   code: 'def нейрон(солнце, друг):\n    сумма = солнце * 1 + друг * 1 - 0\n    if сумма > 0:\n        return "🚶 гулять"\n    return "🏠 дома"\n\nprint("ничего:", нейрон(0, 0))\nprint("солнце:", нейрон(1, 0))\nprint("друг:", нейрон(0, 1))\nprint("оба:", нейрон(1, 1))',
+   hint: 'Добавь лень: в конце вместо - 0 напиши - 1. Тогда одно = 1 − 1 = 0 (не больше 0 — дома), а оба = 2 − 1 = 1 — гулять!',
+   ans: 'def нейрон(солнце, друг):\n    сумма = солнце * 1 + друг * 1 - 1\n    if сумма > 0:\n        return "🚶 гулять"\n    return "🏠 дома"\n\nprint("ничего:", нейрон(0, 0))\nprint("солнце:", нейрон(1, 0))\nprint("друг:", нейрон(0, 1))\nprint("оба:", нейрон(1, 1))',
+   check: o => /ничего:\s*🏠/.test(o) && /солнце:\s*🏠/.test(o) && /друг:\s*🏠/.test(o) && /оба:\s*🚶/.test(o) },
+ { t: '🏆 Финал: ИИ, который учится сам',
+   ex: `<p>Это <b>настоящий маленький ИИ</b>! Ему дают <b>примеры</b>, а он сам подбирает веса, исправляясь после каждой ошибки — как в уроке «Как ИИ учится сам».</p><p>Сейчас он учит правило: «гулять, если солнце и нет дождя». Запусти и посмотри, как он учится по кругам!</p>`,
+   task: '🎯 Придумай <b>своё правило</b>: поменяй ответы (последние 0 и 1) в примерах. Например «гулять, когда дождь» 😄 — и запусти. ИИ сам его выучит. Это <b>твой первый ИИ</b>!',
+   code: '# примеры: (солнце, дождь) -> гулять? 1 = да, 0 = нет\nпримеры = [\n    ((1, 0), 1),\n    ((1, 1), 0),\n    ((0, 0), 0),\n    ((0, 1), 0),\n]\nвеса = [0, 0]\nлень = 0\n\ndef угадать(x):\n    сумма = x[0] * веса[0] + x[1] * веса[1] + лень\n    return 1 if сумма > 0 else 0\n\nfor круг in range(10):\n    ошибок = 0\n    for x, ответ in примеры:\n        ошибка = ответ - угадать(x)   # 0 = угадал, +1 или -1 = ошибся\n        if ошибка != 0:\n            ошибок = ошибок + 1\n            веса[0] = веса[0] + ошибка * x[0]   # исправляем веса\n            веса[1] = веса[1] + ошибка * x[1]\n            лень = лень + ошибка\n    print("Круг", круг + 1, "| ошибок:", ошибок, "| веса:", веса, "| лень:", лень)\n    if ошибок == 0:\n        print("🎉 ИИ выучил правило!")\n        break',
+   hint: 'Для «гулять, когда дождь»: ((0, 1), 1) и ((1, 1), 1), а остальные — 0. Запусти и смотри, какие веса он себе поставит!',
+   ans: null,
+   check: (o, c) => /выучил/.test(o) && !/\(\(1, 0\), 1\),\s*\(\(1, 1\), 0\),\s*\(\(0, 0\), 0\),\s*\(\(0, 1\), 0\)/.test(c) },
+];
+
+// ===== Python в браузере (Pyodide) =====
+const PY = 'https://cdn.jsdelivr.net/npm/pyodide@0.27.7/';
+let py = null, pyLoading = null, outEl = $('out');
+const print = (t, cls) => { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = t; outEl.appendChild(s); outEl.scrollTop = 1e9; };
+function loadPy() {
+  if (pyLoading) return pyLoading;
+  pyLoading = (async () => {
+    outEl.innerHTML = ''; print('⏳ Загружаю Python (~10 МБ, только первый раз)…\n', 'sys');
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = PY + 'pyodide.js'; s.onload = ok; s.onerror = () => no(new Error('Не загрузился Python — проверь интернет')); document.head.appendChild(s); });
+    py = await loadPyodide({ indexURL: PY });
+    py.setStdout({ batched: t => print(t + '\n') }); py.setStderr({ batched: t => print(t + '\n', 'err') });
+    py.runPython(`
+import sys, builtins, js
+class _TooLong(Exception): pass
+def _input(p=''):
+    p = str(p)
+    v = js.prompt(p if p else 'Ввод:')
+    v = '' if v is None else str(v)
+    print(p + v)
+    return v
+builtins.input = _input
+def _run(src):
+    n = [0]
+    def tr(frame, ev, arg):
+        if ev == 'line':
+            n[0] += 1
+            if n[0] > 300000: raise _TooLong('loop')
+        return tr
+    g = {'__name__': '__main__'}
+    sys.settrace(tr)
+    try:
+        exec(compile(src, 'prog', 'exec'), g)
+    finally:
+        sys.settrace(None)
+`);
+    return py;
+  })();
+  pyLoading.catch(() => { pyLoading = null; });
+  return pyLoading;
+}
+function explain(msg) {
+  const m = msg.match(/File "prog", line (\d+)/g), line = m ? m[m.length - 1].match(/\d+/)[0] : null, last = msg.trim().split('\n').pop();
+  let h = '🤔 Что-то пошло не так.';
+  if (/_TooLong/.test(last)) h = '♾ Программа повторяется бесконечно! Я её остановила. Проверь цикл while — есть ли break?';
+  else if (/IndentationError|unexpected indent|expected an indented block/.test(msg)) h = '↔️ Проблема с отступами: после строки с двоеточием : следующую строчку надо сдвинуть на 4 пробела (кнопка ⇥). А лишние пробелы в начале — убрать.';
+  else if (/SyntaxError/.test(msg)) h = /never closed|was never closed|EOL|unterminated string/.test(msg) ? '✏️ Не закрыта скобка ) или кавычка ". Каждая открытая должна закрыться!' : /expected ':'/.test(msg) ? '✏️ Забыто двоеточие : в конце строки с if / for / while / def / else.' : '✏️ Ошибка в написании: проверь скобки ( ), кавычки " " и двоеточия :';
+  else if (/NameError/.test(msg)) { const n = (msg.match(/name '([^']+)'/) || [])[1]; h = `❓ Python не знает слово «${n}». Проверь, правильно ли оно написано (большие/маленькие буквы важны!) и создал ли ты такую переменную. Текст должен быть в кавычках.`; }
+  else if (/can only concatenate str|unsupported operand type.*str/.test(msg)) h = '🔢 Нельзя склеить текст и число. Оберни число в str(...), например: "Мне " + str(13)';
+  else if (/invalid literal for int/.test(msg)) h = '🔢 int() получил не число. В ответ на вопрос нужно написать цифры.';
+  else if (/ZeroDivisionError/.test(msg)) h = '➗ На ноль делить нельзя!';
+  else if (/TypeError/.test(msg)) h = '🧩 Не тот тип: например, команде дали не то, что она ждёт. Проверь скобки и что внутри.';
+  else if (/IndexError/.test(msg)) h = '📋 Ты попросил элемент списка, которого нет. Нумерация начинается с 0!';
+  print('\n❌ ' + last.replace(/^_TooLong.*/, 'Слишком долго').replace(/\. Did you mean.*$/, '') + (line ? ' (строка ' + line + ')' : '') + '\n', 'err');
+  print(h + '\n', 'hint');
+}
+let cur = Math.min(L.length - 1, store.get('pyCur', 0));
+const done = () => store.get('pyDone', {});
+async function run() {
+  $('run').disabled = true; $('res').textContent = '';
+  try {
+    await loadPy(); outEl.innerHTML = '';
+    const code = $('ed').value; store.set('pyCode' + cur, code);
+    try { py.globals.get('_run')(code); }
+    catch (e) { explain(String(e.message || e)); }
+    if (!outEl.textContent.trim()) print('(программа ничего не напечатала — добавь print)', 'sys');
+    const o = [...outEl.childNodes].filter(n => !n.className || n.className === '').map(n => n.textContent).join('');
+    if (L[cur].check(o, code)) {
+      const d = done(), first = !d[cur]; d[cur] = 1; store.set('pyDone', d);
+      $('res').innerHTML = '<span class="ok">🎉 Задание выполнено!' + (first ? ' +⭐' : '') + '</span>'; if (first) { confetti(); toast('⭐ Отлично! Задание ' + (cur + 1) + ' выполнено'); }
+      drawTop();
+    } else $('res').innerHTML = '<span class="mut">Программа работает 👍 Теперь выполни задание 🎯 (если что — 💡 Подсказка)</span>';
+  } catch (e) { print('\n' + (e.message || e) + '\n', 'err'); }
+  $('run').disabled = false;
+}
+function confetti() { for (let i = 0; i < 18; i++) { const s = document.createElement('div'); s.className = 'confetti'; s.textContent = ['🎉', '⭐', '🐍', '✨'][i % 4]; s.style.left = Math.random() * 100 + 'vw'; s.style.animationDelay = Math.random() * .5 + 's'; document.body.appendChild(s); setTimeout(() => s.remove(), 2600); } }
+function drawTop() {
+  const d = done(), n = Object.keys(d).length;
+  $('stars').textContent = '⭐ ' + n + ' из ' + L.length; $('cnt').textContent = n === L.length ? '🏆 Ты прошёл все уроки!' : n >= 13 ? '🧠 Почти программист ИИ!' : n >= 6 ? '🔥 Хорошо идёшь!' : '🐣 Начинаем';
+  $('progI').style.width = (n / L.length * 100) + '%';
+  $('toc').innerHTML = L.map((l, i) => `<a href="#" data-i="${i}" class="${d[i] ? 'done' : ''}${i === cur ? ' cur' : ''}">${d[i] ? '⭐' : i + 1 + '.'} ${l.t.replace(/\s*[^\s\wа-яё().,!?«»—-]+$/i, '').slice(0, 22)}</a>`).join('');
+  for (const a of $('toc').children) a.onclick = e => { e.preventDefault(); open(+a.dataset.i); };
+}
+function open(i) {
+  cur = i; store.set('pyCur', i); const l = L[i];
+  $('lnum').textContent = i + 1; $('ltitle').textContent = l.t; $('lex').innerHTML = l.ex; $('ltask').innerHTML = l.task;
+  $('ed').value = store.get('pyCode' + i, null) ?? l.code; $('hintBox').hidden = true; $('res').textContent = '';
+  outEl.innerHTML = '<span class="sys">Здесь появится то, что напечатает твоя программа 👆</span>';
+  $('ansB').style.display = l.ans ? '' : 'none'; $('prev').disabled = i === 0; $('next').textContent = i === L.length - 1 ? '🏆 Конец' : 'Дальше →';
+  drawTop(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+// кнопки-помощники для клавиатуры телефона
+const KEYS = [['⇥', '    '], [':', ':'], ['( )', '()', 1], ['" "', '""', 1], ['=', ' = '], ['[ ]', '[]', 1], ['print()', 'print()', 1], ['if', 'if '], ['else:', 'else:'], ['for', 'for i in range():', 2], ['+', ' + '], ['==', ' == '], ['#', '# ']];
+$('keys').innerHTML = KEYS.map((k, i) => `<button data-i="${i}">${k[0]}</button>`).join('');
+for (const b of $('keys').children) { b.onmousedown = e => e.preventDefault(); b.onclick = () => { const [, t, back = 0] = KEYS[b.dataset.i], ed = $('ed'), s = ed.selectionStart, e = ed.selectionEnd; ed.setRangeText(t, s, e, 'end'); ed.selectionStart = ed.selectionEnd = s + t.length - back; ed.focus(); store.set('pyCode' + cur, ed.value); }; }
+$('ed').addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const ed = $('ed'); ed.setRangeText('    ', ed.selectionStart, ed.selectionEnd, 'end'); } });
+$('ed').addEventListener('input', () => store.set('pyCode' + cur, $('ed').value));
+$('run').onclick = run;
+$('reset').onclick = () => { if (!confirm('Вернуть пример как было?')) return; $('ed').value = L[cur].code; store.set('pyCode' + cur, null); };
+$('hintB').onclick = () => { $('hintBox').hidden = !$('hintBox').hidden; $('hintBox').textContent = '💡 ' + L[cur].hint; };
+$('ansB').onclick = () => { if (!confirm('Показать готовый ответ? Лучше сначала попробуй сам 😉')) return; $('ed').value = L[cur].ans; store.set('pyCode' + cur, $('ed').value); };
+$('prev').onclick = () => cur > 0 && open(cur - 1);
+$('next').onclick = () => { if (cur < L.length - 1) open(cur + 1); else toast(Object.keys(done()).length === L.length ? '🏆 Ты прошёл все уроки! Ты — программист!' : 'Выполни все задания, чтобы получить все ⭐'); };
+function start() { open(cur); }
+</script>
+</body>
+</html>

@@ -118,7 +118,7 @@
 <div class="wrap" id="app" hidden>
   <header>
     <div><div class="mut">🔐 Секретный раздел</div><h1>Учимся делать ИИ</h1></div>
-    <button class="gh" id="bMenu" title="Секретное меню">⚙️</button>
+    <a href="python.html" style="text-decoration:none"><button class="gh" title="Уроки Python">🐍</button></a> <button class="gh" id="bMenu" title="Секретное меню">⚙️</button>
   </header>
   <div id="xpBox"><div class="row" style="justify-content:space-between"><b id="lvl"></b><span class="mut" id="xpT"></span></div><div class="xpb"><i id="xpI"></i></div></div>
   <div class="toc" id="toc"></div>
@@ -249,7 +249,7 @@ else:                  # иначе
     print("Сижу дома 🏠")</pre>
       <p>Видишь? Ты уже понимаешь, что тут происходит! 😎</p>
       <button class="gh cp" data-p="py1">📋 Копировать</button>
-      <div class="tip">▶ Запустить можно бесплатно на сайте <b>Google Colab</b> (colab.research.google.com) — лучше вместе с родителями, там нужен аккаунт Google.</div></div>
+      <div class="tip">▶ Запусти прямо здесь, в своём секретном разделе: <a href="python.html"><b>🐍 Уроки Python</b></a> — 14 маленьких заданий, от print до своего ИИ!</div></div>
     <div class="nav"></div>
     <div class="easy" hidden>🤔 <b>Ещё проще:</b> программа — это список команд для компьютера, по одной на строчке. Он выполняет их сверху вниз.</div>
   </div>
@@ -457,7 +457,7 @@ for (const q of document.querySelectorAll('.quiz')) [...q.children].forEach((b, 
   const ok = i === +q.dataset.ok, r = q.nextElementSibling; for (const x of q.children) x.classList.remove('right', 'wrong');
   b.classList.add(ok ? 'right' : 'wrong'); r.innerHTML = ok ? '<span class="ok">🎉 Правильно!</span>' : '<span class="bad">Не совсем 🙂 Попробуй ещё!</span>';
 });
-const ROAD = ['Пройти уроки 1–3 здесь 🧠', 'Пройти уроки 4–8 здесь 🎨', 'Попросить Джарвиса (режим 👨‍💻 Код) написать простую программу и прочитать её', 'Запустить свою первую строчку print("Привет!") в Google Colab', 'Научиться в Python: переменные, if, циклы', 'Написать игру «Угадай число» на Python', 'Обучить ИИ из урока 5 узнавать 3 разных рисунка (по-своему!)', 'Пройти бесплатный курс по Python для начинающих', 'Узнать, что такое PyTorch, и запустить пример', 'Сделать своего ИИ со своим характером — настоящего Джарвиса 😎'];
+const ROAD = ['Пройти уроки 1–3 здесь 🧠', 'Пройти уроки 4–8 здесь 🎨', 'Попросить Джарвиса (режим 👨‍💻 Код) написать простую программу и прочитать её', 'Запустить свою первую строчку print("Привет!") в 🐍 Уроках Python', 'Научиться в Python: переменные, if, циклы', 'Написать игру «Угадай число» на Python', 'Обучить ИИ из урока 5 узнавать 3 разных рисунка (по-своему!)', 'Пройти бесплатный курс по Python для начинающих', 'Узнать, что такое PyTorch, и запустить пример', 'Сделать своего ИИ со своим характером — настоящего Джарвиса 😎'];
 function drawRoad() {
   const r = store.get('road', {});
   $('road').innerHTML = ROAD.map((t, i) => `<label class="${r[i] ? 'done' : ''}"><input type="checkbox" data-i="${i}" ${r[i] ? 'checked' : ''}><span>${i + 1}. ${t}</span></label>`).join('');
