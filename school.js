@@ -417,4 +417,188 @@ What is the energy of a photon? = E = hf, where h ≈ 6.63 × 10⁻³⁴ J·s.
 What is E = mc²? = Einstein's formula: mass and energy are equivalent; a small mass holds a huge amount of energy.
 What is half-life? = The time for half of a radioactive sample to decay.
 ` },
+// ===================== 🇷🇺 ХИМИЯ И БИОЛОГИЯ 10–11 =====================
+{ id: 'ru_chem', grp: '🇷🇺 Школа · 10–11 класс', icon: '🧪', t: 'Химия', d: 'Атом, таблица Менделеева, реакции, органика', text: `
+Что такое химический элемент? = Вид атомов с одинаковым зарядом ядра (одинаковым числом протонов).
+Что показывает порядковый номер элемента? = Заряд ядра — число протонов, а у нейтрального атома и число электронов.
+Как найти число нейтронов в атоме? = Вычесть порядковый номер из массового числа: N = A − Z.
+Что показывает номер периода в таблице Менделеева? = Число электронных слоёв (энергетических уровней) атома.
+Что показывает номер группы (для главных подгрупп)? = Число электронов на внешнем слое и обычно высшую валентность.
+Как меняются металлические свойства в периоде слева направо? = Ослабевают, а неметаллические усиливаются.
+Как меняются металлические свойства в группе сверху вниз? = Усиливаются, потому что растёт радиус атома.
+Что такое электроотрицательность? = Способность атома притягивать к себе электроны. Самый электроотрицательный элемент — фтор.
+Что такое валентность? = Число химических связей, которые атом образует с другими атомами.
+Что такое степень окисления? = Условный заряд атома, если считать все связи ионными. У кислорода обычно −2, у водорода +1.
+Что такое ковалентная неполярная связь? = Связь между одинаковыми атомами неметаллов через общие электроны: H₂, O₂, Cl₂.
+Что такое ковалентная полярная связь? = Связь между разными неметаллами, общая пара смещена к более электроотрицательному: HCl, H₂O.
+Что такое ионная связь? = Связь между ионами металла и неметалла: NaCl.
+Что такое металлическая связь? = Связь в металлах за счёт свободных («обобществлённых») электронов.
+Что такое моль? = Количество вещества, в котором 6,02 · 10²³ частиц (число Авогадро).
+Как найти количество вещества? = n = m / M, где M — молярная масса (г/моль).
+Какой объём занимает 1 моль газа при н.у.? = 22,4 литра.
+Что такое молярная масса воды? = 18 г/моль (2 · 1 + 16).
+Что такое оксиды? = Соединения элемента с кислородом: CO₂, CaO, Fe₂O₃.
+Что такое кислоты? = Вещества, которые в растворе отщепляют ионы H⁺: HCl, H₂SO₄, HNO₃.
+Что такое основания? = Вещества с гидроксид-ионами OH⁻: NaOH, Ca(OH)₂.
+Что такое соли? = Соединения из ионов металла и кислотного остатка: NaCl, CaCO₃, CuSO₄.
+Что такое реакция нейтрализации? = Кислота + основание = соль + вода. Например, HCl + NaOH = NaCl + H₂O.
+Что такое pH? = Показатель кислотности: pH < 7 — кислая среда, 7 — нейтральная, > 7 — щелочная.
+Какой цвет у лакмуса в кислоте и щёлочи? = В кислоте красный, в щёлочи синий.
+Какой цвет у фенолфталеина в щёлочи? = Малиновый. В кислоте и нейтральной среде бесцветный.
+Какие бывают типы химических реакций? = Соединения, разложения, замещения и обмена.
+Что такое окислительно-восстановительная реакция? = Реакция, в которой меняются степени окисления. Окислитель принимает электроны, восстановитель отдаёт.
+Что такое катализатор? = Вещество, которое ускоряет реакцию, но само в ней не расходуется.
+Что влияет на скорость реакции? = Температура, концентрация, площадь поверхности, катализатор и природа веществ.
+Что такое принцип Ле Шателье? = Если на равновесную систему воздействовать, равновесие сместится в сторону, ослабляющую это воздействие.
+Что такое электролиты? = Вещества, растворы или расплавы которых проводят ток: кислоты, щёлочи, соли.
+Что такое закон сохранения массы? = Масса веществ до реакции равна массе веществ после реакции.
+Что такое массовая доля вещества в растворе? = ω = m(вещества) / m(раствора) · 100%.
+Что изучает органическая химия? = Соединения углерода (кроме CO, CO₂, карбонатов и некоторых других).
+Какая валентность углерода в органических веществах? = Четыре.
+Что такое алканы? = Предельные углеводороды с одинарными связями, общая формула CₙH₂ₙ₊₂: метан CH₄, этан C₂H₆.
+Что такое алкены? = Углеводороды с одной двойной связью, формула CₙH₂ₙ: этилен C₂H₄.
+Что такое алкины? = Углеводороды с тройной связью, формула CₙH₂ₙ₋₂: ацетилен C₂H₂.
+Что такое бензол? = Ароматический углеводород C₆H₆ с кольцом из шести атомов углерода.
+Что такое спирты? = Органические вещества с группой −OH: метанол CH₃OH, этанол C₂H₅OH.
+Что такое карбоновые кислоты? = Вещества с группой −COOH: уксусная кислота CH₃COOH.
+Что такое изомеры? = Вещества с одинаковой формулой, но разным строением и свойствами.
+Что такое гомологи? = Вещества одного класса, отличающиеся на группу CH₂.
+Что такое полимеры? = Огромные молекулы из повторяющихся звеньев: полиэтилен, белки, крахмал.
+Что такое реакция горения метана? = CH₄ + 2O₂ = CO₂ + 2H₂O.
+` },
+{ id: 'ru_bio', grp: '🇷🇺 Школа · 10–11 класс', icon: '🧬', t: 'Биология', d: 'Клетка, генетика, эволюция, экология, человек', text: `
+Что такое клетка? = Наименьшая единица строения и жизни всех живых организмов.
+Что такое клеточная теория? = Все организмы состоят из клеток; клетки сходны по строению; новая клетка возникает только делением старой.
+Чем отличаются прокариоты и эукариоты? = У прокариот (бактерий) нет ядра, у эукариот (растений, животных, грибов) есть ядро.
+Что делает ядро клетки? = Хранит наследственную информацию (ДНК) и управляет жизнью клетки.
+Что делают митохондрии? = Производят энергию (АТФ) — это «электростанции» клетки.
+Что делают хлоропласты? = В них идёт фотосинтез. Они есть у растений.
+Что делают рибосомы? = Собирают белки.
+Что такое клеточная мембрана? = Оболочка, которая отделяет клетку от среды и пропускает нужные вещества.
+Что такое АТФ? = Молекула-«батарейка», в которой клетка запасает энергию.
+Что такое фотосинтез? = Образование глюкозы из CO₂ и воды на свету с выделением кислорода: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.
+Что такое клеточное дыхание? = Расщепление глюкозы с кислородом для получения энергии (АТФ), выделяются CO₂ и вода.
+Из чего состоят белки? = Из аминокислот. В белках человека 20 видов аминокислот.
+Что такое ферменты? = Белки-катализаторы, которые ускоряют реакции в организме.
+Что такое ДНК? = Молекула-двойная спираль, хранящая наследственную информацию. Состоит из нуклеотидов A, T, G, C.
+Какое правило комплементарности в ДНК? = A соединяется с T, G соединяется с C.
+Чем РНК отличается от ДНК? = РНК обычно одноцепочечная, в ней сахар рибоза и вместо T — урацил U.
+Что такое ген? = Участок ДНК, в котором записана информация об одном белке или признаке.
+Что такое генетический код? = Способ записи белка в ДНК: три нуклеотида (триплет, кодон) кодируют одну аминокислоту.
+Что такое транскрипция? = Переписывание информации с ДНК на иРНК.
+Что такое трансляция? = Сборка белка на рибосоме по информации иРНК.
+Что такое митоз? = Деление клетки, при котором получаются две одинаковые клетки с тем же набором хромосом.
+Что такое мейоз? = Деление, при котором образуются половые клетки с половинным набором хромосом.
+Сколько хромосом у человека? = 46 (23 пары) в обычных клетках и 23 в половых клетках.
+Что такое генотип и фенотип? = Генотип — набор генов, фенотип — внешние признаки организма.
+Что такое доминантный и рецессивный признак? = Доминантный проявляется всегда (A), рецессивный — только если оба гена рецессивные (aa).
+Что такое гомозигота и гетерозигота? = Гомозигота — одинаковые гены (AA или aa), гетерозигота — разные (Aa).
+Первый закон Менделя? = Закон единообразия: при скрещивании двух чистых линий (AA × aa) все потомки одинаковые (Aa).
+Второй закон Менделя? = Закон расщепления: при скрещивании гибридов Aa × Aa потомство делится по фенотипу 3 : 1, по генотипу 1 : 2 : 1.
+Что такое мутация? = Случайное изменение в ДНК, которое может передаваться по наследству.
+Как определяется пол у человека? = XX — женский, XY — мужской. Пол ребёнка зависит от хромосомы отца.
+Кто создал теорию эволюции путём естественного отбора? = Чарльз Дарвин.
+Что такое естественный отбор? = Выживание и размножение организмов, лучше приспособленных к среде.
+Что такое вид? = Группа особей, похожих по строению, которые скрещиваются и дают плодовитое потомство.
+Что такое экосистема? = Сообщество живых организмов вместе с неживой средой, в которой они живут.
+Что такое цепь питания? = Последовательность «кто кого ест»: растения → травоядные → хищники.
+Кто такие продуценты, консументы и редуценты? = Продуценты создают органику (растения), консументы её едят (животные), редуценты разлагают остатки (бактерии, грибы).
+Что такое правило 10 процентов? = На следующий уровень цепи питания переходит примерно 10% энергии.
+Что такое биосфера? = Оболочка Земли, населённая живыми организмами.
+Что такое иммунитет? = Способность организма защищаться от инфекций и чужеродных веществ.
+Чем вакцина отличается от лечебной сыворотки? = Вакцина учит организм делать свои антитела (активный иммунитет), сыворотка даёт готовые антитела.
+Чем вирусы отличаются от бактерий? = Вирусы не имеют клеточного строения и размножаются только внутри клеток. Антибиотики на вирусы не действуют.
+Какие группы крови бывают у человека? = Четыре группы системы AB0: I (0), II (A), III (B), IV (AB), и резус-фактор + или −.
+Что делают эритроциты? = Переносят кислород с помощью гемоглобина.
+Что делают лейкоциты? = Защищают организм от микробов.
+Что делают тромбоциты? = Участвуют в свёртывании крови.
+Что делает инсулин? = Гормон поджелудочной железы, снижает уровень сахара в крови.
+` },
+// ===================== 🇺🇸 HIGH SCHOOL CHEMISTRY & BIOLOGY =====================
+{ id: 'us_chem', grp: '🇺🇸 High School · 9–12', lang: 'en', icon: '🧪', t: 'Chemistry', d: 'Atoms, periodic table, bonds, reactions, moles', text: `
+What are the three subatomic particles? = Protons (+), neutrons (no charge) and electrons (−).
+What does the atomic number tell you? = The number of protons in the nucleus.
+What is the mass number? = Protons plus neutrons.
+What is an isotope? = Atoms of the same element with different numbers of neutrons.
+What is an ion? = An atom with a charge because it gained or lost electrons. Cation is positive, anion is negative.
+What are valence electrons? = Electrons in the outer shell. They decide how an atom bonds.
+What is the octet rule? = Atoms tend to gain, lose or share electrons to have 8 electrons in their outer shell.
+How is the periodic table organized? = By increasing atomic number. Rows are periods, columns are groups with similar properties.
+What are the noble gases? = Group 18 (He, Ne, Ar…). They have full outer shells and are very unreactive.
+What are the alkali metals? = Group 1 (Li, Na, K…). Very reactive metals with one valence electron.
+What are the halogens? = Group 17 (F, Cl, Br, I). Very reactive nonmetals with seven valence electrons.
+What is electronegativity? = How strongly an atom pulls shared electrons. Fluorine is the most electronegative.
+What is an ionic bond? = A bond formed when electrons are transferred from a metal to a nonmetal, like NaCl.
+What is a covalent bond? = A bond where nonmetal atoms share electrons, like H₂O.
+What is a polar covalent bond? = A covalent bond where electrons are shared unequally.
+What is a mole? = 6.022 × 10²³ particles (Avogadro's number).
+How do you find moles from mass? = moles = mass / molar mass.
+What is molar mass? = The mass of one mole of a substance in grams per mole. Water is about 18 g/mol.
+What is the molar volume of a gas at STP? = About 22.4 L per mole.
+What is the law of conservation of mass? = Mass is not created or destroyed in a chemical reaction, so equations must be balanced.
+What are the main types of chemical reactions? = Synthesis, decomposition, single replacement, double replacement and combustion.
+What are the products of complete combustion of a hydrocarbon? = Carbon dioxide and water.
+What is a catalyst? = A substance that speeds up a reaction without being used up.
+What affects reaction rate? = Temperature, concentration, surface area, catalysts and the nature of the reactants.
+What is an exothermic reaction? = A reaction that releases heat.
+What is an endothermic reaction? = A reaction that absorbs heat.
+What is an acid? = A substance that donates H⁺ ions (or makes H₃O⁺ in water). pH below 7.
+What is a base? = A substance that accepts H⁺ or makes OH⁻ in water. pH above 7.
+What is the pH scale? = A scale from 0 to 14: below 7 is acidic, 7 is neutral, above 7 is basic.
+What is neutralization? = Acid + base → salt + water.
+What is molarity? = Moles of solute per liter of solution (mol/L, M).
+What is oxidation and reduction? = Oxidation is losing electrons, reduction is gaining electrons ("OIL RIG").
+What are the gas laws? = Boyle: P₁V₁ = P₂V₂; Charles: V₁/T₁ = V₂/T₂; ideal gas law: PV = nRT (T in kelvin).
+What is the difference between a physical and a chemical change? = A physical change keeps the substance the same (melting); a chemical change makes new substances (burning).
+What is a limiting reactant? = The reactant that runs out first and limits how much product forms.
+What is percent yield? = Actual yield / theoretical yield × 100%.
+What is organic chemistry? = The chemistry of carbon compounds.
+What is a hydrocarbon? = A compound made only of hydrogen and carbon, like methane CH₄.
+` },
+{ id: 'us_bio', grp: '🇺🇸 High School · 9–12', lang: 'en', icon: '🧬', t: 'Biology', d: 'Cells, DNA, genetics, evolution, ecology, body', text: `
+What are the characteristics of life? = Made of cells, use energy, grow, reproduce, respond to the environment, keep homeostasis and evolve.
+What is cell theory? = All living things are made of cells, the cell is the basic unit of life, and cells come from existing cells.
+What is the difference between prokaryotes and eukaryotes? = Prokaryotes (bacteria) have no nucleus; eukaryotes (plants, animals, fungi) have a nucleus and organelles.
+What does the nucleus do? = It holds DNA and controls the cell.
+What is the mitochondria? = The powerhouse of the cell — it makes ATP through cellular respiration.
+What do chloroplasts do? = They carry out photosynthesis in plant cells.
+What do ribosomes do? = They make proteins.
+What does the cell membrane do? = It controls what enters and leaves the cell (selectively permeable).
+What is the difference between plant and animal cells? = Plant cells have a cell wall, chloroplasts and a large central vacuole.
+What is diffusion? = Movement of particles from high concentration to low concentration.
+What is osmosis? = Diffusion of water across a membrane.
+What is active transport? = Moving substances against the concentration gradient, using energy (ATP).
+What is the equation for photosynthesis? = 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂.
+What is the equation for cellular respiration? = C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + energy (ATP).
+What is ATP? = The energy molecule cells use to power their work.
+What are enzymes? = Proteins that speed up chemical reactions in living things.
+What are the four main macromolecules? = Carbohydrates, lipids, proteins and nucleic acids.
+What is DNA? = A double helix molecule that stores genetic information, made of nucleotides A, T, G and C.
+What are the base-pairing rules in DNA? = A pairs with T, and G pairs with C.
+How is RNA different from DNA? = RNA is single-stranded, has the sugar ribose and uses uracil (U) instead of thymine (T).
+What is transcription? = Copying DNA into messenger RNA (mRNA) in the nucleus.
+What is translation? = Building a protein from mRNA at the ribosome.
+What is a codon? = A group of three nucleotides in mRNA that codes for one amino acid.
+What is mitosis? = Cell division that makes two identical cells with the same number of chromosomes.
+What is meiosis? = Cell division that makes gametes (sex cells) with half the chromosomes.
+How many chromosomes do humans have? = 46 chromosomes (23 pairs) in body cells.
+What is a gene? = A section of DNA that codes for a protein or trait.
+What is the difference between genotype and phenotype? = Genotype is the genes (like Aa); phenotype is the visible trait.
+What is a dominant allele? = An allele that shows its trait even with one copy (A).
+What is a recessive allele? = An allele that shows only with two copies (aa).
+What is a Punnett square? = A grid used to predict the offspring of a genetic cross.
+What is the ratio from a cross Aa × Aa? = 3 : 1 by phenotype and 1 : 2 : 1 by genotype.
+What is a mutation? = A change in the DNA sequence.
+What is natural selection? = Organisms better adapted to their environment survive and reproduce more, so their traits become common.
+Who proposed the theory of evolution by natural selection? = Charles Darwin.
+What is an ecosystem? = All the living things in an area together with their nonliving environment.
+What are producers, consumers and decomposers? = Producers make food (plants), consumers eat other organisms (animals), decomposers break down dead matter (bacteria, fungi).
+What is the 10 percent rule? = Only about 10% of energy passes to the next level of a food chain.
+What is homeostasis? = Keeping a stable internal environment, like body temperature.
+What is the difference between viruses and bacteria? = Bacteria are living cells; viruses are not cells and can only reproduce inside host cells. Antibiotics do not work on viruses.
+What do red blood cells do? = They carry oxygen using hemoglobin.
+What do white blood cells do? = They fight infections.
+What does a vaccine do? = It trains the immune system to recognize a germ without causing the disease.
+What does insulin do? = It lowers blood sugar by helping cells take in glucose.
+` },
 ];
