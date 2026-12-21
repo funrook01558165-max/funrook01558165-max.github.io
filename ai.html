@@ -110,7 +110,7 @@
   .kbm h4{margin:0 0 6px;color:#ffd38a;font-size:15px}
   .kbm button{margin-top:8px;padding:7px 12px;font-size:13px}
   .seg{display:flex;gap:6px;margin:0 0 12px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:4px}
-  .seg button{flex:1;background:transparent;border:0;box-shadow:none;color:var(--mut);padding:9px 6px;font-size:14px;border-radius:10px;animation:none}
+  .seg button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:3px!important;padding-right:3px!important;font-size:clamp(11.5px,3.3vw,14px)!important;background:transparent;border:0;box-shadow:none;color:var(--mut);padding:9px 6px;font-size:14px;border-radius:10px;animation:none}
   .seg button.on{background:linear-gradient(135deg,var(--c),#8a7bff);color:#041018}
   .codeNote{font-size:12.5px;color:#ffd38a;margin:-4px 0 10px;display:none}.coder .codeNote{display:block}
   .ai pre{white-space:pre;overflow-x:auto;background:#050d16;border:1px solid rgba(58,216,255,.25);border-radius:10px;padding:9px 10px;margin:6px 0 2px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#cfefff;max-width:100%}
@@ -124,11 +124,21 @@
   #pv.on{display:flex}#pv .bar{display:flex;gap:8px;align-items:center;color:#cfefff;font-weight:700}#pv .bar button{margin-left:auto}
   #pv iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
   #down{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:20;padding:8px 16px;font-size:13px;border-radius:999px;transition:.25s;animation:none}
-  #down.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #down.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.hasAtt #down{bottom:150px}
   .ai .thk{font-size:12px;color:var(--mut)}
   .pers{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.pers::-webkit-scrollbar{display:none}
   .pers span{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;background:rgba(10,30,48,.7);transition:.2s;white-space:nowrap}
   .pers span.on{border-color:var(--c);background:linear-gradient(135deg,rgba(58,216,255,.3),rgba(138,123,255,.3));transform:scale(1.04)}
+  .visNote{font-size:12.5px;color:#9fffd8;margin:-4px 0 10px;display:none}.vis .visNote{display:block}
+  #bAtt{width:48px;padding:0;font-size:20px;flex:none;background:rgba(58,216,255,.12);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+  #att{max-width:960px;margin:0 auto 8px;display:none;align-items:center;gap:10px;background:rgba(10,40,62,.95);border:1px solid var(--line);border-radius:14px;padding:6px 8px;font-size:13px}
+  #att.on{display:flex}#att img{width:44px;height:44px;object-fit:cover;border-radius:9px}#att .ic{font-size:26px}#att .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #att button{padding:6px 10px;font-size:13px;animation:none;background:rgba(255,255,255,.1);color:var(--txt);box-shadow:none}
+  .me img.ph{display:block;max-width:220px;max-height:220px;border-radius:12px;margin-bottom:6px}
+  .me .fl{display:inline-block;font-size:12.5px;background:rgba(0,0,0,.25);border-radius:8px;padding:3px 8px;margin-bottom:5px}
+  #slangCard .add{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#slangCard input{flex:1;min-width:110px;font:14px system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+  #slangCard .sw{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.07);font-size:13.5px}#slangCard .sw b{color:var(--c2);flex:none}#slangCard .sw span{flex:1;color:var(--mut)}#slangCard .sw i{cursor:pointer;font-style:normal}
+  #slangList{max-height:320px;overflow:auto}
   .ai .src{display:inline-block;margin-top:5px;font-size:11px;color:#ffd38a;opacity:.85}
   @media(max-width:520px){h1{font-size:20px}#orb{width:58px;height:58px}.m .d{min-height:0}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -146,7 +156,8 @@
 
   <div class="card">
     <h2><span class="n">1</span><span data-t="step1"></span></h2>
-    <div class="seg" id="seg"><button data-mode="chat" data-t="mChat"></button><button data-mode="code" data-t="mCode"></button></div>
+    <div class="seg" id="seg"><button data-mode="chat" data-t="mChat"></button><button data-mode="code" data-t="mCode"></button><button data-mode="vision" data-t="mVis"></button></div>
+    <div class="visNote" data-t="visNote"></div>
     <div class="codeNote" data-t="codeNote"></div>
     <div class="models" id="models"></div>
     <div class="row">
@@ -163,6 +174,13 @@
     <div class="pers" id="pers"></div>
     <div id="chat"><div class="hint" id="hint"><span id="hintT" data-t="hintStart"></span><div class="chips" id="chips"></div></div></div>
   </div>
+  <div class="card" id="slangCard">
+    <h2><span class="n">4</span><span data-t="slT"></span></h2>
+    <div class="sub" data-t="slNote"></div>
+    <div class="add"><input id="slW" maxlength="40"><input id="slM" maxlength="120"><button id="slAdd">➕</button></div>
+    <input id="slQ" style="width:100%">
+    <div id="slangList"></div>
+  </div>
   <div class="card" id="kbCard">
     <h2><span class="n">3</span><span data-t="kbT"></span></h2>
     <div class="sub" data-t="kbNote"></div>
@@ -171,13 +189,15 @@
 </div>
 <div id="pv"><div class="bar"><span data-t="pvT"></span><button id="pvX" data-t="close"></button></div><iframe id="pvF" sandbox="allow-scripts allow-modals"></iframe></div>
 <button id="down" data-t="down"></button>
-<div class="inp"><div class="in">
+<div class="inp"><div id="att"></div><div class="in">
+  <button id="bAtt" title="📎">📎</button><input type="file" id="file" hidden accept="image/*,video/*,.pdf,.txt,.md,.csv,.json,.xml,.html,.htm,.css,.js,.ts,.py,.java,.kt,.c,.cpp,.h,.hpp,.cs,.go,.rs,.swift,.php,.rb,.lua,.sql,.sh,.yml,.yaml,.ini,.log,.srt">
   <textarea id="q" disabled></textarea>
   <button id="bSend" disabled>➤</button>
 </div></div>
 
 <script type="module">
 import { Wllama } from 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
+const WL_URL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
 const WASM = { default: 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm/wllama.wasm' };
 const $ = id => document.getElementById(id);
 
@@ -198,9 +218,9 @@ ja: { kbT: '情報の教科書', teach: '🎓 情報の先生', explain: '「{t}
 };
 // ===== УЧЕБНИК ИНФОРМАТИКИ (встроенный, работает без интернета) =====
 const L2 = {
-ru: { mChat: '💬 Обычный', mCode: '👨‍💻 Программист', codeNote: '👨‍💻 Мозги-программисты: пишут код на C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL и других языках. Приложения на HTML можно сразу запустить ▶.', pvT: '▶ Твоё приложение', close: '✕ Закрыть', copy: '📋 Копировать', copied: '✓ Скопировано', save: '💾 Скачать', runC: '▶ Запустить', runTip: 'Этот язык нельзя запустить в браузере — скопируй код в компилятор (C++ и Python — онлайн-компилятор, Java/Kotlin — CodeOnTheGo).', codeReady: '👨‍💻 Режим программиста. Напиши, какое приложение сделать!', cc: ['Сделай калькулятор на HTML', 'Игра «Змейка» на HTML', 'Hello world на C++', 'Объясни указатели в C++', 'Список дел на Python'] },
-en: { mChat: '💬 Normal', mCode: '👨‍💻 Programmer', codeNote: '👨‍💻 Programmer brains: write code in C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL and more. HTML apps can be run right away ▶.', pvT: '▶ Your app', close: '✕ Close', copy: '📋 Copy', copied: '✓ Copied', save: '💾 Download', runC: '▶ Run', runTip: 'This language can\'t run in the browser — paste the code into a compiler.', codeReady: '👨‍💻 Programmer mode. Tell me what app to build!', cc: ['Make a calculator in HTML', 'Snake game in HTML', 'Hello world in C++', 'Explain pointers in C++', 'To-do list in Python'] },
-uk: { mChat: '💬 Звичайний', mCode: '👨‍💻 Програміст', codeNote: '👨‍💻 Мізки-програмісти: пишуть код на C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL та інших мовах. HTML-застосунки можна одразу запустити ▶.', pvT: '▶ Твій застосунок', close: '✕ Закрити', copy: '📋 Копіювати', copied: '✓ Скопійовано', save: '💾 Завантажити', runC: '▶ Запустити', runTip: 'Цю мову не запустити в браузері — скопіюй код у компілятор.', codeReady: '👨‍💻 Режим програміста. Напиши, який застосунок зробити!', cc: ['Зроби калькулятор на HTML', 'Гра «Змійка» на HTML', 'Hello world на C++', 'Поясни вказівники в C++', 'Список справ на Python'] },
+ru: { mChat: '💬 Чат', mCode: '👨‍💻 Код', codeNote: '👨‍💻 Мозги-программисты: пишут код на C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL и других языках. Приложения на HTML можно сразу запустить ▶.', pvT: '▶ Твоё приложение', close: '✕ Закрыть', copy: '📋 Копировать', copied: '✓ Скопировано', save: '💾 Скачать', runC: '▶ Запустить', runTip: 'Этот язык нельзя запустить в браузере — скопируй код в компилятор (C++ и Python — онлайн-компилятор, Java/Kotlin — CodeOnTheGo).', codeReady: '👨‍💻 Режим программиста. Напиши, какое приложение сделать!', cc: ['Сделай калькулятор на HTML', 'Игра «Змейка» на HTML', 'Hello world на C++', 'Объясни указатели в C++', 'Список дел на Python'] },
+en: { mChat: '💬 Chat', mCode: '👨‍💻 Code', codeNote: '👨‍💻 Programmer brains: write code in C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL and more. HTML apps can be run right away ▶.', pvT: '▶ Your app', close: '✕ Close', copy: '📋 Copy', copied: '✓ Copied', save: '💾 Download', runC: '▶ Run', runTip: 'This language can\'t run in the browser — paste the code into a compiler.', codeReady: '👨‍💻 Programmer mode. Tell me what app to build!', cc: ['Make a calculator in HTML', 'Snake game in HTML', 'Hello world in C++', 'Explain pointers in C++', 'To-do list in Python'] },
+uk: { mChat: '💬 Чат', mCode: '👨‍💻 Код', codeNote: '👨‍💻 Мізки-програмісти: пишуть код на C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL та інших мовах. HTML-застосунки можна одразу запустити ▶.', pvT: '▶ Твій застосунок', close: '✕ Закрити', copy: '📋 Копіювати', copied: '✓ Скопійовано', save: '💾 Завантажити', runC: '▶ Запустити', runTip: 'Цю мову не запустити в браузері — скопіюй код у компілятор.', codeReady: '👨‍💻 Режим програміста. Напиши, який застосунок зробити!', cc: ['Зроби калькулятор на HTML', 'Гра «Змійка» на HTML', 'Hello world на C++', 'Поясни вказівники в C++', 'Список справ на Python'] },
 es: { mChat: '💬 Normal', mCode: '👨‍💻 Programador', codeNote: '👨‍💻 Cerebros programadores: escriben código en C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL y más. Las apps HTML se pueden ejecutar ▶.', pvT: '▶ Tu app', close: '✕ Cerrar', copy: '📋 Copiar', copied: '✓ Copiado', save: '💾 Descargar', runC: '▶ Ejecutar', runTip: 'Este lenguaje no se ejecuta en el navegador — pega el código en un compilador.', codeReady: '👨‍💻 Modo programador. ¡Dime qué app crear!', cc: ['Haz una calculadora en HTML', 'Juego de la serpiente en HTML', 'Hello world en C++', 'Explica los punteros en C++', 'Lista de tareas en Python'] },
 de: { mChat: '💬 Normal', mCode: '👨‍💻 Programmierer', codeNote: '👨‍💻 Programmierer-Gehirne: schreiben Code in C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL und mehr. HTML-Apps kann man sofort starten ▶.', pvT: '▶ Deine App', close: '✕ Schließen', copy: '📋 Kopieren', copied: '✓ Kopiert', save: '💾 Herunterladen', runC: '▶ Starten', runTip: 'Diese Sprache läuft nicht im Browser — kopiere den Code in einen Compiler.', codeReady: '👨‍💻 Programmierer-Modus. Sag mir, welche App ich bauen soll!', cc: ['Taschenrechner in HTML', 'Snake-Spiel in HTML', 'Hello world in C++', 'Erkläre Zeiger in C++', 'To-do-Liste in Python'] },
 fr: { mChat: '💬 Normal', mCode: '👨‍💻 Programmeur', codeNote: '👨‍💻 Cerveaux programmeurs : écrivent du code en C++, Python, Java, Kotlin, JavaScript, C#, Go, Rust, Swift, PHP, SQL et plus. Les apps HTML se lancent tout de suite ▶.', pvT: '▶ Ton app', close: '✕ Fermer', copy: '📋 Copier', copied: '✓ Copié', save: '💾 Télécharger', runC: '▶ Lancer', runTip: 'Ce langage ne tourne pas dans le navigateur — colle le code dans un compilateur.', codeReady: '👨‍💻 Mode programmeur. Dis-moi quelle app créer !', cc: ['Fais une calculatrice en HTML', 'Jeu du serpent en HTML', 'Hello world en C++', 'Explique les pointeurs en C++', 'Liste de tâches en Python'] },
@@ -211,6 +231,10 @@ tr: { mChat: '💬 Normal', mCode: '👨‍💻 Programcı', codeNote: '👨‍�
 zh: { mChat: '💬 普通', mCode: '👨‍💻 程序员', codeNote: '👨‍💻 程序员大脑：会写 C++、Python、Java、Kotlin、JavaScript、C#、Go、Rust、Swift、PHP、SQL 等代码。HTML 应用可直接运行 ▶。', pvT: '▶ 你的应用', close: '✕ 关闭', copy: '📋 复制', copied: '✓ 已复制', save: '💾 下载', runC: '▶ 运行', runTip: '这种语言不能在浏览器里运行——请把代码复制到编译器。', codeReady: '👨‍💻 程序员模式。告诉我要做什么应用！', cc: ['用 HTML 做一个计算器', '用 HTML 做贪吃蛇', 'C++ 的 Hello world', '讲解 C++ 指针', '用 Python 做待办清单'] },
 ja: { mChat: '💬 ふつう', mCode: '👨‍💻 プログラマー', codeNote: '👨‍💻 プログラマー脳：C++、Python、Java、Kotlin、JavaScript、C#、Go、Rust、Swift、PHP、SQL などでコードを書きます。HTML アプリはすぐ実行できます ▶。', pvT: '▶ きみのアプリ', close: '✕ 閉じる', copy: '📋 コピー', copied: '✓ コピーしました', save: '💾 ダウンロード', runC: '▶ 実行', runTip: 'この言語はブラウザで動かせません — コンパイラにコードを貼ってね。', codeReady: '👨‍💻 プログラマーモード。作りたいアプリを教えて！', cc: ['HTML で電卓を作って', 'HTML でヘビゲーム', 'C++ で Hello world', 'C++ のポインタを説明して', 'Python で ToDo リスト'] },
 };
+Object.assign(L2.ru, { mVis: '👁 Зрение', visNote: '👁 Мозги-глаза: понимают фото и видео. Загрузи мозг, потом нажми 📎 у поля ввода и выбери фото или видео.', visReady: '👁 Режим зрения: скачай мозг-глаза, и он будет видеть твои фото и видео!', needVis: '👁 Чтобы смотреть фото и видео, включи режим «👁 Зрение» и загрузи мозг-глаза.', attAsk: 'Что здесь? Опиши и объясни.', attBig: 'Файл слишком большой или не текстовый 😕', attCut: '(файл длинный — ИИ прочитал только начало)', attRead: '📄 Читаю файл…', attVid: '🎬 Смотрю видео…', slT: '😎 Словарь сленга', slNote: 'Джарвис понимает {n} сленговых слов. Не нашёл своё? Добавь — и он поймёт!', slW: 'слово', slM: 'что значит', slQ: '🔎 поиск…', slAdded: '✅ Добавлено: {w}', slMine: '⭐ мои слова' });
+Object.assign(L2.en, { mVis: '👁 Vision', visNote: '👁 Eye-brains understand photos and videos. Load a brain, then tap 📎 next to the input.', visReady: '👁 Vision mode: download an eye-brain and it will see your photos and videos!', needVis: '👁 To look at photos and videos, switch to «👁 Vision» and load an eye-brain.', attAsk: 'What is this? Describe and explain.', attBig: 'The file is too big or not text 😕', attCut: '(long file — the AI read only the beginning)', attRead: '📄 Reading the file…', attVid: '🎬 Watching the video…', slT: '😎 Slang dictionary', slNote: 'Jarvis knows {n} slang words. Missing yours? Add it!', slW: 'word', slM: 'meaning', slQ: '🔎 search…', slAdded: '✅ Added: {w}', slMine: '⭐ my words' });
+Object.assign(L2.uk, { mVis: '👁 Зір', visReady: '👁 Режим зору: завантаж мозок-очі, і він бачитиме твої фото та відео!', slT: '😎 Словник сленгу' });
+for (const [k, v] of Object.entries({ es: '👁 Visión', de: '👁 Sehen', fr: '👁 Vision', it: '👁 Vista', pt: '👁 Visão', pl: '👁 Wzrok', tr: '👁 Görme', zh: '👁 视觉', ja: '👁 視覚' })) L2[k].mVis = v;
 Object.assign(L2.ru, { thr: 'потоков: {n}', cpuRetry: '⚙️ Не вышло — пробую другой способ запуска…', ru_net: 'не получилось скачать модель. Проверь интернет и попробуй ещё раз (скачивание продолжится).', ru_mem: 'телефону не хватило памяти. Закрой другие вкладки и приложения или выбери мозг поменьше.', ru_disk: 'в браузере не хватает места или он не даёт сохранить файл. Освободи память телефона и не используй режим инкогнито.', ru_old: 'браузер устарел. Обнови Chrome в Play Маркете.', ru_other: 'что-то пошло не так. Нажми «🗑 Удалить модели» и скачай мозг заново.', errHelp: '📸 Сделай скриншот этого сообщения и пришли мне — я пойму, что исправить.' });
 Object.assign(L2.en, { thr: 'threads: {n}', cpuRetry: '⚙️ Didn\'t work — trying another way to start…', ru_net: 'could not download the model. Check the internet and try again (the download resumes).', ru_mem: 'not enough memory. Close other tabs/apps or pick a smaller brain.', ru_disk: 'the browser has no space or blocks saving. Free up storage and don\'t use incognito.', ru_old: 'the browser is too old. Update Chrome.', ru_other: 'something went wrong. Tap «🗑 Delete models» and download again.', errHelp: '📸 Take a screenshot of this message and send it to the developer.' });
 Object.assign(L2.ru, { t_n: 'Титан', t_d: 'Самый большой мозг Джарвиса. Для ПК с 16 ГБ памяти и видеокартой.', tRAM: '🧠 16 ГБ ОЗУ', noPc: 'Только для ПК — в телефон не влезет', slowCpu: 'без видеокарты будет думать медленно', think: 'думаю… {s} с', down: '⬇ Вниз' });
@@ -276,10 +300,10 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
   $('q').placeholder = T('ph'); if (loadedId && !history.length) $('hintT').textContent = T('hintReady');
   $('chips').innerHTML = (mode === 'code' ? (L[lang].cc || L.en.cc) : [...L[lang].c, T('quiz')]).map((t, i) => `<span style="--i:${i}">${t}</span>`).join(''); for (const c of $('chips').children) c.onclick = () => send(c.textContent);
-  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers();
+  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang();
 }
-function drawSeg() { document.body.classList.toggle('coder', mode === 'code'); for (const b of $('seg').children) b.classList.toggle('on', b.dataset.mode === mode); }
-for (const b of $('seg').children) b.onclick = () => { if (busy || abort || mode === b.dataset.mode) return; mode = b.dataset.mode; localStorage.setItem('jm_mode', mode); if (mode === 'code') status(T('codeReady')); applyLang(); $('chat').appendChild($('hint')); $('hint').style.display = ''; };
+function drawSeg() { document.body.classList.toggle('coder', mode === 'code'); document.body.classList.toggle('vis', mode === 'vision'); for (const b of $('seg').children) b.classList.toggle('on', b.dataset.mode === mode); }
+for (const b of $('seg').children) b.onclick = () => { if (busy || abort || mode === b.dataset.mode) return; mode = b.dataset.mode; localStorage.setItem('jm_mode', mode); if (mode === 'code') status(T('codeReady')); if (mode === 'vision') status(T('visReady')); applyLang(); $('chat').appendChild($('hint')); $('hint').style.display = ''; };
 $('lang').innerHTML = Object.entries(L).map(([k, v]) => `<option value="${k}">${v._n}</option>`).join(''); $('lang').value = lang;
 $('lang').onchange = () => { lang = $('lang').value; localStorage.setItem('jm_lang', lang); applyLang(); };
 
@@ -325,36 +349,101 @@ function drawPers() { $('pers').innerHTML = Object.entries(PERS).map(([k, v]) =>
   for (const el of $('pers').children) el.onclick = () => { if (abort) return; pers = el.dataset.p; localStorage.setItem('jm_pers', pers); drawPers(); status(PERS[pers].e + ' ' + T('persT', { n: T('p_' + pers) })); }; }
 const IDENT = ' Your name is Jarvis Mini (Джарвис Мини). You were made by the creator of this website. If asked what model is inside, say you run on a small open-source neural network on the user\'s own device. Never call yourself Qwen.';
 
+// ================= СЛЕНГ =================
+const SLANG_RAW = `имба,имбов,имбу=очень сильный, крутой, «читерский» (из игр)|нерф=ослабить|бафф,бафн=усилить|кринж=стыдно, неловко, позорно|рофл=шутка, прикол|рофлить,рофлиш,рофлю=шутить, прикалываться|рофлан=шуточный, прикольный|ору,орнул,оруу=очень смешно|краш=человек, который очень нравится|вайб=атмосфера, настроение|чилить,чилю,чиллю,чил=отдыхать, расслабляться|флекс,флексить,флексит=хвастаться; или танцевать|агриться,агрится,агришься=злиться|хайп=шумиха, популярность|зашквар=позор|изи=легко|го,гоу=давай, пошли|кек,лол=смешно|пруф=доказательство|нуб=новичок, неумеха|тащить,тащит,тащу=играть лучше всех и вести команду к победе|гг=good game, хорошая игра (или «всё, конец»)|жиза=жизненно, у меня так же|база,базу=правильно, согласен, «по фактам»|рил,реально=правда, по-настоящему|скуф=шутливо: неухоженный ленивый взрослый мужчина|альтушка=девушка в альтернативном стиле (тёмная одежда, цветные волосы)|пикми=человек, который выделывается, чтобы понравиться|сигма=мем: независимый крутой одиночка|тильт=злость после проигрыша|токсик=грубый, злой человек|ливнуть,ливнул,ливай=выйти, уйти|рандом=случайность|ауф=мем-восторг, «сильно»|шеймить=стыдить|донатить,донат=платить деньги в игре или стримеру|душнила=зануда|душно=занудно|абуз,абузить=использовать баг или слабое место игры|гриндить,гринд=долго и упорно прокачиваться|фармить,фарм=собирать ресурсы/опыт|апнуть,апнул=повысить (уровень, ранг)|скилл,скиловый=умение, умелый|лаги,лагает=тормозит|мид=средне, так себе (от mid)|слэй,слей=выглядеть или сделать очень круто|сус,сасный=подозрительный (от sus)|нпс=человек, который ведёт себя как бот в игре|пон=понятно|лан=ладно|мб=может быть|хз=не знаю|спс=спасибо|пж,плз=пожалуйста|кста=кстати|имхо=по-моему|шарить,шарю,шаришь=разбираться в чём-то|запарился=устал, задолбался|чсв=чувство собственной важности, зазнайство|лс=личные сообщения|тт=ТикТок|реки,рек=рекомендации в ТикТоке|бэнгер=очень крутая песня, хит|отлетел=ушёл в себя, устал, «отключился»|аура=крутость (мем «+1000 ауры»)|мьюинг=мем про красивую линию челюсти|скибиди=мем из Skibidi Toilet, ничего не значит|сикс севен,67=мем «six seven», ничего не значит|бро=друг, брат|сис=подруга, сестра|хейтер=тот, кто всех ненавидит и критикует|треш=жесть, ужас|жесть,капец=ужас или «очень сильно»|топ,топчик=лучший|сорян=извини|войс=голосовое сообщение|стрим=прямая трансляция|стэн,стэнить=быть большим фанатом|шипперить=мечтать, чтобы двое были парой|вписка=тусовка, вечеринка дома|ласт=последний|изичный=очень лёгкий|вин=победа|лузер=проигравший|бан,забанить=заблокировать|кд,кулдаун=время ожидания способности|рил ток=честно говоря|по фактам=правда, верно|не душни=не занудствуй|кринжатина=очень кринжово|чел=человек, парень|тюбик=шутливое оскорбление, «лошара»|нормис=обычный человек не в теме|вайбик,вайбово=приятная атмосфера|рил,рилл=правда|rizz=харизма, умение флиртовать|sus=подозрительный|no cap,ноу кэп=без вранья, честно|cap,кэп=враньё|bet=договорились, ок|slay=круто, огонь|mid=средне, так себе|bussin=очень вкусно, очень круто|delulu=живёт в фантазиях|aura=крутость|cooked=всё, ему конец, попал|lowkey=немного, втайне|highkey=очень, открыто|fr=for real, правда|ngl=not gonna lie, честно|tbh=to be honest, честно говоря|glazing=перехваливать|goat=величайший всех времён|npc=человек как бот|ratio=твой комментарий набрал больше лайков|based=смело и честно|w,l=победа (W) или поражение (L)|fire,lit=огонь, круто|vibe=атмосфера|ick=то, что резко отталкивает|touch grass=выйди на улицу, отдохни от интернета|ohio=мем: что-то очень странное|fanum tax=мем: стащить кусочек чужой еды|yap,yapping=болтать без умолку|ong=клянусь|salty=обиженный|ghost=перестать отвечать|bruh=эх, ну что такое|afk=отошёл от компьютера|brb=скоро вернусь|idk=не знаю|imo=по-моему|smh=качаю головой, разочарован`;
+const SLANG = SLANG_RAW.split('|').map(x => { const [w, m] = x.split('='); return [w.split(','), m]; });
+const slMine = () => { try { return JSON.parse(localStorage.getItem('jm_slang') || '{}'); } catch (_) { return {}; } };
+function findSlang(text) {
+  const t = ' ' + text.toLowerCase().replace(/ё/g, 'е') + ' ', ws = t.match(/[a-zа-я0-9]+/g) || [], hit = [];
+  const test = w => w.includes(' ') ? t.includes(' ' + w + ' ') || t.includes(' ' + w) : ws.some(x => x === w || (w.length >= 4 && x.startsWith(w)));
+  for (const [w, m] of Object.entries(slMine())) if (test(w.toLowerCase())) hit.push([w, m]);
+  for (const [vs, m] of SLANG) { const v = vs.find(test); if (v && !hit.some(h => h[1] === m)) hit.push([v, m]); }
+  return hit.slice(0, 8);
+}
+function drawSlang() {
+  const mine = Object.entries(slMine()), q = ($('slQ').value || '').toLowerCase();
+  $('slW').placeholder = T('slW'); $('slM').placeholder = T('slM'); $('slQ').placeholder = T('slQ');
+  document.querySelector('[data-t=slNote]').textContent = T('slNote', { n: SLANG.length + mine.length });
+  const row = (w, m, my) => `<div class="sw"><b>${esc(w)}</b><span>${esc(m)}</span>${my ? `<i data-w="${esc(w)}">✕</i>` : ''}</div>`;
+  $('slangList').innerHTML = (mine.length ? `<div class="sub">${T('slMine')}</div>` : '') + mine.filter(([w, m]) => !q || (w + m).toLowerCase().includes(q)).map(([w, m]) => row(w, m, 1)).join('') + SLANG.filter(([w, m]) => !q || (w.join(' ') + m).toLowerCase().includes(q)).map(([w, m]) => row(w.join(', '), m)).join('');
+  for (const i of $('slangList').querySelectorAll('i[data-w]')) i.onclick = () => { const d = slMine(); delete d[i.dataset.w]; localStorage.setItem('jm_slang', JSON.stringify(d)); drawSlang(); };
+}
+$('slAdd').onclick = () => { const w = $('slW').value.trim(), m = $('slM').value.trim(); if (!w || !m) return; const d = slMine(); d[w] = m; localStorage.setItem('jm_slang', JSON.stringify(d)); $('slW').value = $('slM').value = ''; drawSlang(); status(T('slAdded', { w: esc(w) })); };
+$('slQ').oninput = drawSlang;
+
+// ================= ВЛОЖЕНИЯ: фото, видео, файлы =================
+let att = null;
+function showAtt() {
+  if (!att) { document.body.classList.remove('hasAtt'); $('att').classList.remove('on'); $('att').innerHTML = ''; return; }
+  $('att').innerHTML = (att.url ? `<img src="${att.url}">` : `<span class="ic">${att.icon}</span>`) + `<span class="nm">${esc(att.name)}${att.note ? ' · ' + att.note : ''}</span><button id="attX">✕</button>`;
+  $('att').classList.add('on'); document.body.classList.add('hasAtt'); $('attX').onclick = () => { if (att && att.url) URL.revokeObjectURL(att.url); att = null; showAtt(); };
+}
+async function shrinkImage(file) {
+  const bmp = await createImageBitmap(file), max = isPhone ? 512 : 896, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); return { data: await blob.arrayBuffer(), url: URL.createObjectURL(blob) };
+}
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+async function pdfText(file, max) {
+  const pdfjs = await import(PDFJS + 'pdf.min.mjs');
+  try { const src = await (await fetch(PDFJS + 'pdf.worker.min.mjs')).text(); pdfjs.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), { type: 'module' }); } catch (_) { pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; }
+  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise; let out = '';
+  for (let i = 1; i <= Math.min(doc.numPages, 30) && out.length < max; i++) { const tc = await (await doc.getPage(i)).getTextContent(); out += tc.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('') + '\n\n'; }
+  return out;
+}
+const fileMax = () => isPhone ? 3500 : 12000;
+$('bAtt').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = ''; if (!f) return;
+  try {
+    if (att && att.url) URL.revokeObjectURL(att.url);
+    if (f.type.startsWith('image/')) { const r = await shrinkImage(f); att = { kind: 'image', name: f.name, icon: '🖼', ...r }; }
+    else if (f.type.startsWith('video/')) att = { kind: 'video', name: f.name, icon: '🎬', file: f, note: (f.size / 1048576).toFixed(1) + ' ' + T('mb') };
+    else {
+      status(T('attRead')); let t;
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') t = await pdfText(f, fileMax() + 1);
+      else { if (f.size > 3e6) throw new Error('big'); t = await f.text(); if (/\u0000/.test(t.slice(0, 4000))) throw new Error('binary'); }
+      t = t.trim(); if (!t) throw new Error('empty');
+      const cut = t.length > fileMax(); att = { kind: 'text', name: f.name, icon: /\.pdf$/i.test(f.name) ? '📕' : '📄', text: t.slice(0, fileMax()), cut, note: cut ? '✂' : '' }; status('');
+    }
+    if ((att.kind === 'image' || att.kind === 'video') && !(loadedId && loadedId.endsWith('v'))) status(T('needVis'));
+    showAtt();
+  } catch (e) { console.warn(e); att = null; showAtt(); status('<span class="warn">' + T('attBig') + '</span>'); }
+};
+
 // ================= МОДЕЛИ =================
 const MODELS = [
   { id: 's', b: '0.5B', gb: 0.4, sp: 5, sm: 1, col: '#5ff0c0', tags: ['tPhone', 'tFast'], src: [['Qwen/Qwen2.5-0.5B-Instruct-GGUF', 'qwen2.5-0.5b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-0.5B-Instruct-GGUF', 'Qwen2.5-0.5B-Instruct-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF", "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF", "Qwen2.5-Coder-0.5B-Instruct-Q4_K_M.gguf"]] },
-  { id: 'm', b: '1.5B', gb: 1.1, sp: 4, sm: 2, col: '#3ad8ff', tags: ['tRec', 'tPhone', 'tPC'], src: [['Qwen/Qwen2.5-1.5B-Instruct-GGUF', 'qwen2.5-1.5b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-1.5B-Instruct-GGUF', 'Qwen2.5-1.5B-Instruct-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF", "Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf"]] },
-  { id: 'l', b: '3B', gb: 2.0, sp: 3, sm: 3, col: '#8a7bff', tags: ['tPC'], src: [['Qwen/Qwen2.5-3B-Instruct-GGUF', 'qwen2.5-3b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-3B-Instruct-GGUF', 'Qwen2.5-3B-Instruct-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-3B-Instruct-GGUF", "qwen2.5-coder-3b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-3B-Instruct-GGUF", "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf"]] },
-  { id: 'x', b: '8B', gb: 5.0, sp: 2, sm: 4, col: '#ff8a4a', tags: ['tPC', 'tGPU'], gpu: true, src: [['Qwen/Qwen3-8B-GGUF', 'Qwen3-8B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-8B-GGUF', 'Qwen_Qwen3-8B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-7B-Instruct-GGUF', 'Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf']], cb: '7B' },
+  { id: 'm', b: '1.5B', gb: 1.1, sp: 4, sm: 2, col: '#3ad8ff', tags: ['tRec', 'tPhone', 'tPC'], src: [['Qwen/Qwen2.5-1.5B-Instruct-GGUF', 'qwen2.5-1.5b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-1.5B-Instruct-GGUF', 'Qwen2.5-1.5B-Instruct-Q4_K_M.gguf']], vsrc: ['Qwen/Qwen3-VL-2B-Instruct-GGUF', 'ggml-org/Qwen3-VL-2B-Instruct-GGUF', 'unsloth/Qwen3-VL-2B-Instruct-GGUF'], vb: '2B', vgb: 1.6, csrc: [["Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF", "Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf"]] },
+  { id: 'l', b: '3B', gb: 2.0, sp: 3, sm: 3, col: '#8a7bff', tags: ['tPC'], src: [['Qwen/Qwen2.5-3B-Instruct-GGUF', 'qwen2.5-3b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-3B-Instruct-GGUF', 'Qwen2.5-3B-Instruct-Q4_K_M.gguf']], vsrc: ['Qwen/Qwen3-VL-4B-Instruct-GGUF', 'ggml-org/Qwen3-VL-4B-Instruct-GGUF', 'unsloth/Qwen3-VL-4B-Instruct-GGUF'], vb: '4B', vgb: 3.2, csrc: [["Qwen/Qwen2.5-Coder-3B-Instruct-GGUF", "qwen2.5-coder-3b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-3B-Instruct-GGUF", "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf"]] },
+  { id: 'x', b: '8B', gb: 5.0, sp: 2, sm: 4, col: '#ff8a4a', tags: ['tPC', 'tGPU'], gpu: true, vsrc: ['Qwen/Qwen3-VL-8B-Instruct-GGUF', 'ggml-org/Qwen3-VL-8B-Instruct-GGUF', 'unsloth/Qwen3-VL-8B-Instruct-GGUF'], vb: '8B', vgb: 6.0, src: [['Qwen/Qwen3-8B-GGUF', 'Qwen3-8B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-8B-GGUF', 'Qwen_Qwen3-8B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-7B-Instruct-GGUF', 'Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf']], cb: '7B' },
   { id: 't', b: '14B', gb: 9.0, sp: 1, sm: 5, col: '#ff4a8a', tags: ['tTop', 'tPC', 'tRAM'], gpu: true, src: [['Qwen/Qwen3-14B-GGUF', 'Qwen3-14B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-14B-GGUF', 'Qwen_Qwen3-14B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-14B-Instruct-GGUF', 'Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf']], cb: '14B' },
 ];
 const have = JSON.parse(localStorage.getItem('jm_have') || '{}');
 const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth < 700;
 let gpuOK = false, gpuUsed = false, usedThreads = 0; let sel = localStorage.getItem('jm_sel') || (isPhone ? 's' : 'm');
 let wl = null, loadedId = null, busy = false, abort = null, history = [];
-let mode = localStorage.getItem('jm_mode') === 'code' ? 'code' : 'chat';
-const key = id => id + (mode === 'code' ? 'c' : '');
+let mode = ['code', 'vision'].includes(localStorage.getItem('jm_mode')) ? localStorage.getItem('jm_mode') : 'chat';
+const key = id => id + (mode === 'code' ? 'c' : mode === 'vision' ? 'v' : '');
+const shown = () => MODELS.filter(m => mode !== 'vision' || m.vsrc);
 const isOff = m => !!m.gpu && isPhone;
-const mName = m => T(m.id + '_n') + (mode === 'code' ? ' Coder' : '');
-const mB = m => mode === 'code' && m.cb ? m.cb : m.b;
+const mName = m => T(m.id + '_n') + (mode === 'code' ? ' Coder' : mode === 'vision' ? ' 👁' : '');
+const mB = m => mode === 'vision' && m.vb ? m.vb : mode === 'code' && m.cb ? m.cb : m.b;
+const mGB = m => mode === 'vision' && m.vgb ? m.vgb : m.gb;
 const fmtGB = g => `~${String(g).replace('.', lang === 'ru' || lang === 'uk' || lang === 'de' || lang === 'fr' || lang === 'it' || lang === 'es' || lang === 'pt' || lang === 'pl' || lang === 'tr' ? ',' : '.')} ${T('gb')}`;
 function drawModels() {
-  $('models').innerHTML = MODELS.map((m, i) => { const off = isOff(m), bars = n => Array.from({ length: 5 }, (_, k) => `<u class="${k < n ? 'on' : ''}"></u>`).join('');
+  if (!shown().some(m => m.id === sel)) sel = 'm';
+  $('models').innerHTML = shown().map((m, i) => { const off = isOff(m), bars = n => Array.from({ length: 5 }, (_, k) => `<u class="${k < n ? 'on' : ''}"></u>`).join('');
     return `<div class="m${m.id === sel ? ' sel' : ''}${have[key(m.id)] ? ' have' : ''}${off ? ' off' : ''}" data-id="${m.id}" style="--mc:${m.col};--i:${i}"><div class="in">
     <div class="brain" style="--s:${14 + m.sm * 5}px"><i></i><i></i><i></i><b></b></div>
     <div class="t">${mName(m)}<span class="b">${mB(m)}</span></div>
     <div class="d">${off ? '🔒 ' + T('noPc') : T(m.id + '_d') + (m.gpu && !gpuOK ? '<br><span class="warn">🐢 ' + T('slowCpu') + '</span>' : '')}</div>
     <div class="tags">${m.tags.map(t => `<span class="${t === 'tRec' || t === 'tTop' ? 'hot' : ''}">${T(t)}</span>`).join('')}</div>
     <div class="meter"><span>${T('speed')}</span><div class="bars">${bars(m.sp)}</div><span>${T('smart')}</span><div class="bars">${bars(m.sm)}</div></div>
-    <div class="sz"><span>💾 ${fmtGB(m.gb)}</span><span class="ok">${T('have')}</span></div></div></div>`; }).join('');
+    <div class="sz"><span>💾 ${fmtGB(mGB(m))}</span><span class="ok">${T('have')}</span></div></div></div>`; }).join('');
   for (const el of document.querySelectorAll('.m')) el.onclick = () => { if (busy || el.classList.contains('off')) return; sel = el.dataset.id; localStorage.setItem('jm_sel', sel); drawModels(); updBtn(); };
 }
-function updBtn() { const m = MODELS.find(x => x.id === sel) || MODELS[0]; $('bLoad').textContent = loadedId === key(sel) ? T('working') : have[key(sel)] ? T('run', { b: mB(m) }) : '⬇ ' + T('dl', { b: mB(m), s: fmtGB(m.gb) }); $('bLoad').disabled = busy || loadedId === key(sel) || isOff(m); }
+function updBtn() { const m = MODELS.find(x => x.id === sel) || MODELS[0]; $('bLoad').textContent = loadedId === key(sel) ? T('working') : have[key(sel)] ? T('run', { b: mB(m) }) : '⬇ ' + T('dl', { b: mB(m), s: fmtGB(mGB(m)) }); $('bLoad').disabled = busy || loadedId === key(sel) || isOff(m); }
 const status = t => { $('status').innerHTML = t; };
 function ring(p, text) { $('prog').style.display = p == null ? 'none' : 'flex'; if (p == null) return; $('ring').style.strokeDashoffset = 138.2 * (1 - p / 100); $('pct').textContent = p + '%'; $('status2').textContent = text || ''; }
 const mb = x => (x / 1048576).toFixed(0);
@@ -363,21 +452,22 @@ async function load() {
   const m = MODELS.find(x => x.id === sel); if (!m) return; busy = true; updBtn();
   try {
     if (wl) { status(T('unload')); await wl.exit(); wl = null; loadedId = null; }
-    const K = key(m.id), srcs = mode === 'code' ? m.csrc : m.src;
+    const K = key(m.id), vis = mode === 'vision', srcs = vis ? m.vsrc.map(repo => ({ repo, quant: 'Q4_K_M', mmprojQuant: '' })) : (mode === 'code' ? m.csrc : m.src).map(([repo, file]) => ({ repo, file }));
     status(have[K] ? T('fromMem') : T('dling', { n: mName(m), b: mB(m) })); ring(0, '');
     const t0 = performance.now(); let lastErr = null, ok = false;
-    for (const [repo, file] of srcs) {
+    for (const hf of srcs) {
       // попытки: видеокарта (если есть) → процессор в несколько потоков → процессор в 1 поток
       const tries = [...(gpuOK ? [{}] : []), { n_gpu_layers: 0 }, ...(crossOriginIsolated ? [{ n_gpu_layers: 0, n_threads: 1 }] : [])];
       let missing = false;
       for (let ti = 0; ti < tries.length; ti++) {
         wl = new Wllama(WASM, { suppressNativeLog: true });
         try {
-          await wl.loadModelFromHF({ repo, file }, { n_ctx: mode === 'code' ? 4096 : isPhone ? 2048 : 3072, ...tries[ti], progressCallback: ({ loaded, total }) => { if (total) { const p = Math.round(loaded / total * 100); ring(p, T('prog', { n: mName(m), b: mB(m), a: mb(loaded), t: mb(total) })); } } });
+          await wl.loadModelFromHF(hf, { n_ctx: isPhone ? (mode === 'chat' ? 3072 : 4096) : 8192, ...tries[ti], progressCallback: ({ loaded, total }) => { if (total) { const p = Math.round(loaded / total * 100); ring(p, T('prog', { n: mName(m), b: mB(m), a: mb(loaded), t: mb(total) })); } } });
+          if (vis && !wl.supportInputModality('image')) { missing = true; throw new Error('vision part (mmproj) not found'); }
           ok = true; gpuUsed = tries[ti].n_gpu_layers !== 0; usedThreads = tries[ti].n_threads || 0; break;
         } catch (e) { lastErr = e; console.error(e); try { await wl.exit(); } catch (_) {} wl = null;
           const es = String(e && e.message || e);
-          if (/404|not found|HF API|No GGUF/i.test(es)) { missing = true; break; }
+          if (missing || /404|not found|HF API|No GGUF|JSON/i.test(es)) { missing = true; break; }
           if (/fetch|network|Incomplete|abort|Quota|storage/i.test(es)) break;
           if (ti + 1 < tries.length) status(T('cpuRetry')); }
       }
@@ -426,22 +516,36 @@ function runCode(html) { $('pvF').srcdoc = /<meta[^>]+viewport/i.test(html) ? ht
 window.jmTest = { md, codeBtns };
 $('pvX').onclick = () => { $('pv').classList.remove('on'); $('pvF').srcdoc = ''; };
 async function send(text) {
-  text = (text ?? $('q').value).trim(); if (!text || !wl || busy || abort) return;
-  $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px'; bubble('me', text);
+  text = (text ?? $('q').value).trim(); const a = text === $('q').value.trim() || !text ? att : null;
+  if ((!text && !a) || !wl || busy || abort) return;
+  const visLoaded = loadedId && loadedId.endsWith('v');
+  if (a && (a.kind === 'image' || a.kind === 'video') && !visLoaded) { status(T('needVis')); return; }
+  if (!text) text = T('attAsk');
+  $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px';
+  const me = bubble('me', text);
+  if (a) { const h = a.kind === 'image' ? Object.assign(document.createElement('img'), { className: 'ph', src: a.url }) : Object.assign(document.createElement('span'), { className: 'fl', textContent: a.icon + ' ' + a.name }); me.prepend(h); if (a.kind !== 'image') me.insertBefore(document.createElement('br'), h.nextSibling); att = null; showAtt(); }
   if (history.length > 10) history.splice(0, history.length - 4); // редко и сразу много — чтобы начало разговора оставалось в памяти движка
-  history.push({ role: 'user', content: text });
+  history.push({ role: 'user', content: a ? `[${a.icon} ${a.name}] ${text}` : text });
   const out = bubble('ai'); out.innerHTML = '<span class="dots"><i></i><i></i><i></i></span><span class="thk"></span>'; let acc = '', n = 0, t0 = 0, raf = 0; const tq = performance.now();
   const tick = setInterval(() => { const e = out.querySelector('.thk'); if (e && !n) e.textContent = ' ' + T('think', { s: Math.round((performance.now() - tq) / 1000) }); }, 1000);
   abort = new AbortController(); $('bSend').textContent = '■'; $('bSend').disabled = false; talking = 1;
   let sys = T('sys') + (lang === 'en' ? '' : ` Always answer in ${L[lang]._ai === 'русском' ? 'Russian' : L[lang]._ai === 'українській' ? 'Ukrainian' : L[lang]._ai === 'polsku' ? 'Polish' : L[lang]._ai}.`);
-  const teach = $('teach').checked, hits = kbFind(text + ' ' + (teach && history.length > 2 ? history[history.length - 3].content : ''), isPhone ? 1 : 2);
+  const teach = $('teach').checked, hits = a && a.kind === 'text' ? [] : kbFind(text + ' ' + (teach && history.length > 2 ? history[history.length - 3].content : ''), isPhone ? 1 : 2);
   const code = loadedId && loadedId.endsWith('c'), qwen3 = loadedId === 'x' || loadedId === 't';
-  sys += IDENT + PERS[pers].p;
+  sys += IDENT + ' The user is a teenager and may write in modern slang: understand it and reply naturally.' + PERS[pers].p + (pers === 'cool' ? ' You may use teen slang like имба, кринж, вайб, база, рофл.' : '') + (visLoaded ? ' You can see images and videos the user sends; describe what you actually see, do not invent details.' : '');
   if (qwen3) sys += ' /no_think';
   const sysX = (code ? SYS_CODE + sys.replace(T('sys'), '') : sys) + (teach ? ' You are a computer science teacher for a school student: explain step by step, give a simple example (code in Python if useful), and finish with ONE short question to check understanding.' : '');
   // справка из учебника идёт в последнее сообщение, а не в системное: так начало разговора не меняется и движок не пересчитывает его заново (быстрее)
   const msgs = history.map(h => ({ ...h }));
-  if (hits.length) msgs[msgs.length - 1].content = 'Reference from the textbook (correct, use it if relevant):\n' + hits.map(a => '### ' + a[1] + '\n' + (isPhone ? a[3].slice(0, 700) : a[3])).join('\n') + '\n\nQuestion: ' + text;
+  const sl = findSlang(text); let pre = '';
+  if (hits.length) pre += 'Reference from the textbook (correct, use it if relevant):\n' + hits.map(x => '### ' + x[1] + '\n' + (isPhone ? x[3].slice(0, 700) : x[3])).join('\n') + '\n\n';
+  if (sl.length) pre += 'Slang in the message (meanings): ' + sl.map(([w, m]) => w + ' = ' + m).join('; ') + '\n\n';
+  if (a && a.kind === 'text') pre += `The user attached the file "${a.name}"${a.cut ? ' (only the beginning is shown)' : ''}:\n\`\`\`\n${a.text}\n\`\`\`\n\n`;
+  let ut = pre ? pre + 'Message: ' + text : text;
+  if (a && a.kind === 'image') msgs[msgs.length - 1].content = [{ type: 'image', data: a.data }, { type: 'text', text: ut }];
+  else if (a && a.kind === 'video') { out.querySelector('.thk').textContent = ' ' + T('attVid'); try { const { sampleVideo } = await import(WL_URL); msgs[msgs.length - 1].content = [{ type: 'video', data: await sampleVideo(a.file, { maxFrames: isPhone ? 4 : 8, maxEdge: isPhone ? 384 : 512 }) }, { type: 'text', text: ut }]; } catch (e) { console.warn(e); msgs[msgs.length - 1].content = ut; } }
+  else msgs[msgs.length - 1].content = ut;
+  window.jmLast = msgs;
   const paint = () => { raf = 0; md(out, unthink(acc)); if (out.getBoundingClientRect().bottom > innerHeight - 80) $('down').classList.add('on'); };
   try {
     await wl.createChatCompletion({
