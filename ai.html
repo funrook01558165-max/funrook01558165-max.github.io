@@ -261,6 +261,13 @@
     <div class="chs" id="bkChs"></div>
     <button id="bkOpen" data-t="bkOpen"></button>
   </div>
+  <div class="card" id="sdCard">
+    <h2><span class="n">🎨</span><span data-t="sdT"></span></h2>
+    <div class="sub" data-t="sdNote"></div>
+    <div class="sub" id="sdSt" style="margin-top:6px"></div>
+    <div id="sdBarW" style="display:none;height:8px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;margin:8px 0"><div id="sdBar" style="height:100%;width:0;background:var(--c2);transition:width .3s"></div></div>
+    <button id="sdBtn" style="margin-top:8px"></button>
+  </div>
   <div class="card" id="toolsCard">
     <h2><span class="n">🛠</span><span data-t="tlT"></span><label class="tg"><input type="checkbox" id="toolsOn"><i></i></label></h2>
     <div class="sub" data-t="tlNote"></div>
@@ -311,7 +318,7 @@
 </div></div>
 
 <script src="book.js?v=1"></script>
-<script src="school.js?v=1"></script>
+<script src="school.js?v=1"></script><script src="art.js?v=1"></script>
 <script type="module">
 import { Wllama } from 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
 const WL_URL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
@@ -426,7 +433,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
   $('q').placeholder = T('ph'); if (loadedId && !history.length) $('hintT').textContent = T('hintReady');
   $('chips').innerHTML = (mode === 'code' ? (L[lang].cc || L.en.cc) : [...L[lang].c, T('quiz')]).map((t, i) => `<span style="--i:${i}">${t}</span>`).join(''); for (const c of $('chips').children) c.onclick = () => send(c.textContent);
-  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools(); drawLessons(); drawBook(); if (typeof drawNotif === 'function') { drawNotif(); drawBg(); $('bBig').textContent = big ? T('bigOff') : T('bigOn'); }
+  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools(); drawLessons(); drawBook(); if (typeof drawNotif === 'function') { drawNotif(); drawBg(); drawSd(); $('bBig').textContent = big ? T('bigOff') : T('bigOn'); }
 }
 function drawSeg() { document.body.classList.toggle('coder', mode === 'code'); document.body.classList.toggle('vis', mode === 'vision'); for (const b of $('seg').children) b.classList.toggle('on', b.dataset.mode === mode); }
 for (const b of $('seg').children) b.onclick = () => { if (busy || abort || mode === b.dataset.mode) return; mode = b.dataset.mode; localStorage.setItem('jm_mode', mode); if (mode === 'code') status(T('codeReady')); if (mode === 'vision') status(T('visReady')); applyLang(); $('chat').appendChild($('hint')); $('hint').style.display = ''; };
@@ -1078,7 +1085,7 @@ Object.assign(L.ru, { bigOn: '⛶ Большой чат', bigOff: '⬅ Меню'
 Object.assign(L.en, { bigOn: '⛶ Big chat', bigOff: '⬅ Menu', clrB: '🗑 New', clrQ: 'Start a new chat? Old messages will be erased (notebook, memory and book stay).', cutT: '⚠ The answer was cut off: the phone paused the page (another app or screen off).', cutB: '🔁 Ask again', notifOn: '🔔 Notify: on', notifOff: '🔕 Notify', notifNo: '⚠ Notifications are blocked. Allow them for this site in Chrome settings.', notifT: '🤖 Jarvis answered', awayTip: '📱 Jarvis is thinking. If you leave Chrome or turn off the screen, Android may pause him — but everything written is saved and you can ask again.' });
 const brainTag = () => { if (!loadedId) return ''; if (loadedId.startsWith('own')) return '📂 · '; const m = MODELS.find(x => x.id === loadedId[0]); return m ? '🧠 ' + mB(m) + ' · ' : ''; };
 let chatLog = (() => { try { const a = JSON.parse(localStorage.getItem('jm_chat') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } })();
-function chatSave() { try { chatLog = chatLog.slice(-60); localStorage.setItem('jm_chat', JSON.stringify(chatLog.map(x => ({ ...x, t: String(x.t || '').slice(0, 6000) })))); localStorage.setItem('jm_hist', JSON.stringify(history.slice(-10))); } catch (_) {} }
+function chatSave() { try { chatLog = chatLog.slice(-60); let nj = 0; for (let i = chatLog.length - 1; i >= 0; i--) if (chatLog[i].jpg && ++nj > 6) { delete chatLog[i].jpg; chatLog[i].t = '🎨 «' + (chatLog[i].d || '') + '»'; } localStorage.setItem('jm_chat', JSON.stringify(chatLog.map(x => ({ ...x, t: String(x.t || '').slice(0, 6000) })))); localStorage.setItem('jm_hist', JSON.stringify(history.slice(-10))); } catch (_) {} }
 function chatPush(e) { chatLog.push(e); chatSave(); return e; }
 try { const h = JSON.parse(localStorage.getItem('jm_hist') || '[]'); if (Array.isArray(h)) history.push(...h.filter(x => x && typeof x.content === 'string').slice(-10)); } catch (_) {}
 function cutNote(out, q, e) {
@@ -1090,7 +1097,7 @@ function chatRestore() {
   for (const e of chatLog) {
     if (e.c === 'me') { const d = document.createElement('div'); d.className = 'msg me'; d.textContent = e.t; $('chat').appendChild(d); continue; }
     const o = document.createElement('div'); o.className = 'msg ai'; $('chat').appendChild(o);
-    if (e.img || e.svg) { drawShow(o, e); continue; }
+    if (e.img || e.svg || e.jpg || e.art) { drawShow(o, e); continue; }
     if (e.t) { md(o, e.t); codeBtns(o); } if (e.x) { const s = document.createElement('span'); s.className = 'sp'; s.textContent = e.x; o.appendChild(s); }
     if (e.p) cutNote(o, e.q || '', e);
   }
@@ -1148,11 +1155,107 @@ let tipShown = localStorage.getItem('jm_tip') === '1';
 setInterval(() => { if (abort && !tipShown && !bkRun) { const o = [...document.querySelectorAll('.msg.ai')].pop(); if (o && o.querySelector('.dots') && document.visibilityState === 'visible') { tipShown = true; localStorage.setItem('jm_tip', '1'); status(T('awayTip')); setTimeout(() => { if ($('status').textContent === T('awayTip')) status(''); }, 15000); } } }, 12000);
 
 // ================= ЧАТ =================
+// ================= 🖥 ХУДОЖНИК ДЛЯ ПК: Stable Diffusion Turbo прямо в браузере (WebGPU), без интернета после скачивания =================
+Object.assign(L.ru, { sdT: 'Художник для ПК', sdNote: 'Настоящая нейросеть-художник (Stable Diffusion Turbo). Рисует красивые картинки по описанию без интернета. Скачать один раз ~2.4 ГБ. Нужен ПК с видеокартой: на телефоне не пойдёт.', sdDl: '⬇ Скачать художника (~2.4 ГБ)', sdDel: '🗑 Удалить художника', sdStop: '⏹ Стоп', sdReady: '✅ Художник скачан. Пиши «Нарисуй …» — он будет рисовать первым.', sdNone: 'Художник не скачан.', sdPhone: '📱 На телефоне художник не поместится (нужно много памяти и видеокарта). Открой сайт на ПК.', sdNoGpu: '⚠ Видеокарта браузеру не видна: будет рисовать процессором, это 1–3 минуты на картинку.', sdProg: '⬇ {n}: {a} из {t}', sdErr: '⚠ Не получилось: {e}', sdDelQ: 'Удалить художника из памяти браузера? Потом его надо будет скачать снова (~2.4 ГБ).', sdLoad: '🎨 Готовлю художника', sdRun: '🎨 Художник рисует', sdBy: '🖥 Нарисовал художник Stable Diffusion (на твоём ПК)', drToSd: '🖥 Художник', sdAsk: 'Скачать ~2.4 ГБ? Лучше по Wi-Fi. Займёт место на диске ПК.' });
+Object.assign(L.en, { sdT: 'PC artist', sdNote: 'A real AI artist (Stable Diffusion Turbo). Draws nice pictures offline. One-time download ~2.4 GB. Needs a PC with a GPU: won\'t work on a phone.', sdDl: '⬇ Download the artist (~2.4 GB)', sdDel: '🗑 Delete the artist', sdStop: '⏹ Stop', sdReady: '✅ Artist downloaded. Type "Draw …" — it will draw first.', sdNone: 'Artist not downloaded.', sdPhone: '📱 The artist does not fit on a phone (needs lots of memory and a GPU). Open the site on a PC.', sdNoGpu: '⚠ The browser can\'t see a GPU: drawing on the CPU takes 1–3 minutes per picture.', sdProg: '⬇ {n}: {a} of {t}', sdErr: '⚠ Failed: {e}', sdDelQ: 'Delete the artist from browser storage? You\'d need to download it again (~2.4 GB).', sdLoad: '🎨 Preparing the artist', sdRun: '🎨 The artist is drawing', sdBy: '🖥 Drawn by Stable Diffusion (on your PC)', drToSd: '🖥 Artist', sdAsk: 'Download ~2.4 GB? Wi-Fi is better. It uses disk space on the PC.' });
+const SD_BASE = 'https://huggingface.co/schmuell/sd-turbo-ort-web/resolve/main/';
+const SD_FILES = [['text_encoder', 'text_encoder/model.onnx', { freeDimensionOverrides: { batch_size: 1 } }], ['unet', 'unet/model.onnx', { graphOptimizationLevel: 'disabled', freeDimensionOverrides: { batch_size: 1, num_channels: 4, height: 64, width: 64, sequence_length: 77 } }], ['vae_decoder', 'vae_decoder/model.onnx', { freeDimensionOverrides: { batch_size: 1, num_channels_latent: 4, height_latent: 64, width_latent: 64 } }]];
+const SD_MERGES = 'https://huggingface.co/openai/clip-vit-base-patch32/resolve/main/merges.txt';
+const ORT_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.bundle.min.mjs';
+let sdHave = localStorage.getItem('jm_sd') === '1', sdSess = null, sdAbortDl = null, sdOrt = null, sdTok = null;
+const sdDir = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('jm-sd', { create: true });
+// ✂ токенизатор CLIP (как у OpenAI): буквы → кусочки слов → номера
+async function sdTokenizer() {
+  if (sdTok) return sdTok;
+  let txt; const dir = await sdDir();
+  try { txt = await (await (await dir.getFileHandle('merges.txt')).getFile()).text(); } catch (_) { const r = await fetch(SD_MERGES); if (!r.ok) throw new Error('merges ' + r.status); txt = await r.text(); try { const w = await (await dir.getFileHandle('merges.txt', { create: true })).createWritable(); await w.write(txt); await w.close(); } catch (_) {} }
+  const merges = txt.split('\n').slice(1, 49152 - 256 - 2 + 1).map(l => l.split(' '));
+  const bs = []; for (let i = 33; i <= 126; i++) bs.push(i); for (let i = 161; i <= 172; i++) bs.push(i); for (let i = 174; i <= 255; i++) bs.push(i);
+  const cs = bs.slice(); let n = 0; for (let b = 0; b < 256; b++) if (!bs.includes(b)) { bs.push(b); cs.push(256 + n++); }
+  const b2u = {}; bs.forEach((b, i) => { b2u[b] = String.fromCharCode(cs[i]); });
+  const vocab = bs.map(b => b2u[b]); const v2 = vocab.concat(vocab.map(v => v + '</w>')); for (const m of merges) v2.push(m.join(''));
+  const enc = new Map(v2.map((v, i) => [v, i])), rank = new Map(merges.map((m, i) => [m.join(' '), i])), cache = new Map();
+  const bpe = tok => { if (cache.has(tok)) return cache.get(tok); let w = [...tok.slice(0, -1)].concat(tok.slice(-1) + '</w>');
+    while (w.length > 1) { let best = null, br = Infinity; for (let i = 0; i < w.length - 1; i++) { const r = rank.get(w[i] + ' ' + w[i + 1]); if (r !== undefined && r < br) { br = r; best = i; } } if (best === null) break;
+      const a = w[best], b = w[best + 1], nw = []; for (let i = 0; i < w.length;) { if (i < w.length - 1 && w[i] === a && w[i + 1] === b) { nw.push(a + b); i += 2; } else nw.push(w[i++]); } w = nw; }
+    cache.set(tok, w); return w; };
+  const te = new TextEncoder();
+  sdTok = text => { const t = text.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase(), ids = [49406];
+    for (const m of t.matchAll(/<\|startoftext\|>|<\|endoftext\|>|'s|'t|'re|'ve|'m|'ll|'d|[\p{L}]+|[\p{N}]|[^\s\p{L}\p{N}]+/gu)) { const u = [...te.encode(m[0])].map(b => b2u[b]).join(''); for (const p of bpe(u)) { const id = enc.get(p); if (id !== undefined) ids.push(id); } }
+    const out = new Int32Array(77); const k = Math.min(ids.length, 76); out.set(ids.slice(0, k)); out[k] = 49407; return out; }; // остальное «!» (0), как у sd-turbo
+  return sdTok;
+}
+window.jmSdTok = async t => Array.from((await sdTokenizer())(t)).filter((x, i, a) => i === 0 || x || a.slice(i).some(Boolean));
+const sdMB = b => (b / 1048576 > 1024 ? (b / 1073741824).toFixed(2) + ' ГБ' : Math.round(b / 1048576) + ' МБ').replace('ГБ', lang === 'en' ? 'GB' : 'ГБ').replace('МБ', lang === 'en' ? 'MB' : 'МБ');
+async function sdDownload() {
+  if (isPhone) { status(T('sdPhone')); return; } if (sdAbortDl) return;
+  if (!confirm(T('sdAsk'))) return;
+  sdAbortDl = new AbortController(); drawSd();
+  try {
+    keepStore(); const dir = await sdDir();
+    for (const [name, path] of SD_FILES) {
+      const fh = await dir.getFileHandle(name + '.onnx', { create: true }), done = +localStorage.getItem('jm_sd_' + name) || 0;
+      if (done && (await fh.getFile()).size === done) continue;
+      const r = await fetch(SD_BASE + path, { signal: sdAbortDl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status + ' · ' + path);
+      const total = +r.headers.get('content-length') || 0, w = await fh.createWritable(), rd = r.body.getReader(); let got = 0, last = 0;
+      try { for (;;) { const { done: d, value } = await rd.read(); if (d) break; await w.write(value); got += value.length; if (performance.now() - last > 300) { last = performance.now(); $('sdSt').textContent = T('sdProg', { n: name, a: sdMB(got), t: total ? sdMB(total) : '?' }); $('sdBar').style.width = total ? (got / total * 100).toFixed(1) + '%' : '30%'; } } await w.close(); }
+      catch (e) { try { await w.abort(); } catch (_) {} throw e; }
+      localStorage.setItem('jm_sd_' + name, String(got));
+    }
+    await sdTokenizer();
+    sdHave = true; localStorage.setItem('jm_sd', '1'); status(T('sdReady'));
+  } catch (e) { if (!sdAbortDl.signal.aborted) status(T('sdErr', { e: e.message || e })); }
+  sdAbortDl = null; drawSd();
+}
+async function sdDelete() {
+  if (!confirm(T('sdDelQ'))) return; try { sdSess && Object.values(sdSess).forEach(s => s.release && s.release()); } catch (_) {} sdSess = null;
+  try { await (await navigator.storage.getDirectory()).removeEntry('jm-sd', { recursive: true }); } catch (_) {}
+  for (const [n] of SD_FILES) localStorage.removeItem('jm_sd_' + n); localStorage.removeItem('jm_sd'); sdHave = false; sdTok = null; drawSd(); status(T('sdNone'));
+}
+async function sdLoad() {
+  if (sdSess) return sdSess;
+  sdOrt = sdOrt || await import(ORT_URL);
+  const dir = await sdDir(), s = {}, eps = navigator.gpu ? ['webgpu', 'wasm'] : ['wasm'];
+  for (const [name, , opt] of SD_FILES) { const buf = new Uint8Array(await (await (await dir.getFileHandle(name + '.onnx')).getFile()).arrayBuffer()); s[name] = await sdOrt.InferenceSession.create(buf, { executionProviders: eps, ...opt }); }
+  return (sdSess = s);
+}
+// 16-битные числа (float16) ⇄ обычные
+const f16b = (() => { const f = new Float32Array(1), u = new Uint32Array(f.buffer); return v => { f[0] = v; const x = u[0], s = (x >>> 16) & 0x8000, e = ((x >>> 23) & 0xff) - 127 + 15, m = x & 0x7fffff; if (e <= 0) return s; if (e >= 31) return s | 0x7c00; return s | (e << 10) | (m >>> 13); }; })();
+const f16f = h => { const s = h & 0x8000 ? -1 : 1, e = (h >> 10) & 31, m = h & 1023; return e === 0 ? s * m * 5.960464477539063e-8 : e === 31 ? s * Infinity : s * (1 + m / 1024) * Math.pow(2, e - 15); };
+const toF32 = d => d instanceof Uint16Array ? Float32Array.from(d, f16f) : Float32Array.from(d);
+const toF16 = a => { const o = new Uint16Array(a.length); for (let i = 0; i < a.length; i++) o[i] = f16b(a[i]); return o; };
+async function sdDraw(prompt, seed, onStage) {
+  onStage(T('sdLoad')); const S = await sdLoad(), ort = sdOrt, tok = await sdTokenizer(); onStage(T('sdRun'));
+  const te = S.text_encoder, un = S.unet, va = S.vae_decoder;
+  const tOut = await te.run({ [te.inputNames[0]]: new ort.Tensor('int32', tok(prompt), [1, 77]) }), hid = tOut.last_hidden_state || tOut[te.outputNames[0]];
+  let st = (seed >>> 0) || 1; const rnd = () => { st = (st * 1664525 + 1013904223) >>> 0; return (st + 0.5) / 4294967296; };
+  const sigma = 14.6146, N = 4 * 64 * 64, lat = new Float32Array(N); for (let i = 0; i < N; i += 2) { const u = rnd(), v = rnd(), r = Math.sqrt(-2 * Math.log(u)); lat[i] = r * Math.cos(2 * Math.PI * v) * sigma; lat[i + 1] = r * Math.sin(2 * Math.PI * v) * sigma; }
+  const inp = lat.map(v => v / Math.sqrt(sigma * sigma + 1)), nm = un.inputNames, sN = nm.find(n => /sample/.test(n)) || nm[0], tN = nm.find(n => /time/.test(n)) || nm[1], eN = nm.find(n => /encoder/.test(n)) || nm[2];
+  let o; try { o = await un.run({ [sN]: new ort.Tensor('float16', toF16(inp), [1, 4, 64, 64]), [tN]: new ort.Tensor('int64', BigInt64Array.from([999n]), [1]), [eN]: hid }); }
+  catch (e) { o = await un.run({ [sN]: new ort.Tensor('float32', inp, [1, 4, 64, 64]), [tN]: new ort.Tensor('float32', Float32Array.from([999]), [1]), [eN]: hid }); }
+  const eps = toF32((o.out_sample || o[un.outputNames[0]]).data), x0 = new Float32Array(N); for (let i = 0; i < N; i++) x0[i] = (lat[i] - sigma * eps[i]) / 0.18215;
+  let vo; try { vo = await va.run({ [va.inputNames[0]]: new ort.Tensor('float16', toF16(x0), [1, 4, 64, 64]) }); } catch (e) { vo = await va.run({ [va.inputNames[0]]: new ort.Tensor('float32', x0, [1, 4, 64, 64]) }); }
+  const px = toF32((vo.sample || vo[va.outputNames[0]]).data), cv = document.createElement('canvas'); cv.width = cv.height = 512; const cx = cv.getContext('2d'), im = cx.createImageData(512, 512), P = 512 * 512;
+  for (let i = 0; i < P; i++) for (let c = 0; c < 3; c++) im.data[i * 4 + c] = Math.max(0, Math.min(255, Math.round((px[c * P + i] / 2 + 0.5) * 255))); for (let i = 0; i < P; i++) im.data[i * 4 + 3] = 255;
+  cx.putImageData(im, 0, 0); return cv.toDataURL('image/jpeg', 0.88);
+}
+function drawSd() {
+  if (!$('sdCard')) return; const busyDl = !!sdAbortDl;
+  $('sdBtn').textContent = busyDl ? T('sdStop') : sdHave ? T('sdDel') : T('sdDl'); $('sdBtn').className = sdHave && !busyDl ? 'ghost' : '';
+  $('sdBarW').style.display = busyDl ? '' : 'none';
+  if (!busyDl) $('sdSt').textContent = isPhone ? T('sdPhone') : sdHave ? T('sdReady') + (navigator.gpu ? '' : ' ' + T('sdNoGpu')) : T('sdNone') + (navigator.gpu ? '' : ' ' + T('sdNoGpu'));
+}
+$('sdBtn').onclick = () => { if (sdAbortDl) { sdAbortDl.abort(); return; } if (sdHave) sdDelete(); else sdDownload(); };
+window.jmSd = { sdDraw, sdLoad, f16b, f16f };
+
 // ================= 🎨 КАРТИНКИ: через сайт (нужен интернет) или Джарвис рисует сам кодом SVG (без интернета) =================
 Object.assign(L.ru, { drHint: 'Напиши, что нарисовать, и нажми 🎨', drTr: '🌐 Перевожу описание', drWait: '🌐 Сайт рисует', drSelf: '✏️ Рисую сам', drFail: '⚠ Сайт не нарисовал (нет интернета, он занят или стал платным). Рисую сам…', drFail2: '⚠ Не получилось нарисовать. Попробуй описать проще: «кот на крыше».', drAgain: '🔄 Ещё вариант', drSave: '💾 Скачать', drToSelf: '✏️ Нарисуй сам', drToNet: '🌐 Через сайт', drNoBrain: 'Чтобы Джарвис рисовал сам, сначала запусти мозг.', drPriv: 'ℹ Описание уходит на сайт pollinations.ai. Не пиши туда имя, адрес и личное.', drBad: '🙅 Такое я рисовать не буду. Давай что-нибудь другое!', drCool: '⏳ Сайт разрешает примерно 1 картинку в 20 с. Жду {s} с…', drBySite: '🎨 Нарисовал сайт pollinations.ai', drByMe: '✏️ Нарисовал Джарвис сам (без интернета)', drSaved: 'Картинка скачана' });
 Object.assign(L.en, { drHint: 'Type what to draw and tap 🎨', drTr: '🌐 Translating the prompt', drWait: '🌐 The site is drawing', drSelf: '✏️ Drawing it myself', drFail: '⚠ The site didn\'t draw it (no internet, busy, or paid now). Drawing it myself…', drFail2: '⚠ Couldn\'t draw it. Try a simpler description: "a cat on a roof".', drAgain: '🔄 Another one', drSave: '💾 Download', drToSelf: '✏️ Draw it yourself', drToNet: '🌐 Use the site', drNoBrain: 'Start a brain first so Jarvis can draw by himself.', drPriv: 'ℹ The description goes to pollinations.ai. Don\'t put your name, address or private info in it.', drBad: '🙅 I won\'t draw that. Let\'s try something else!', drCool: '⏳ The site allows about 1 picture per 20 s. Waiting {s} s…', drBySite: '🎨 Drawn by pollinations.ai', drByMe: '✏️ Drawn by Jarvis himself (offline)', drSaved: 'Picture downloaded' });
 const DR_HEAD = /^\s*(?:джарвис[,!]?\s+|jarvis[,!]?\s+)?(?:пожалуйста\s+|please\s+)?/i;
-function drawWant(t) { const l = t.toLowerCase().replace(/ё/g, 'е').replace(DR_HEAD, '');
+const DR_TEXTY = /^(?:сгенерируй|создай|сделай|придумай|generate|create|make)\s+(?:мне\s+|me\s+)?(?:\S+\s+)?(?:текст|иде|парол|имя|имена|код|список|стих|истори|рассказ|сказк|числ|вопрос|ответ|план|игр|сайт|приложен|программ|урок|тест|задач|game|app|code|text|story|poem|list|name|password|idea|plan|quiz|website)/;
+function drawWant(t) { const l0 = t.toLowerCase().replace(/ё/g, 'е').replace(DR_HEAD, '');
+  if (!DR_TEXTY.test(l0) && (/^(?:сгенерируй|generate)(?![a-zа-я])/.test(l0) || /^(?:создай|сделай|create|make)\s/.test(l0) && window.JM_ART && JM_ART.parse(l0.replace(/^\S+\s+/, '')).objs.length)) return true;
+  const l = l0;
   return /^(?:нарисуй|нарисовать|изобрази|draw|paint)(?![a-zа-я])/.test(l) || /^(?:сгенерируй|создай|сделай|придумай|generate|create|make)\s+(?:мне\s+|me\s+)?(?:\S+\s+){0,2}?(?:картинк|изображен|рисун|арт(?![a-zа-я])|image|picture|drawing|art(?![a-z]))/.test(l); }
 function drawClean(t) { const r = t.replace(DR_HEAD, '').replace(/^(?:нарисуй|нарисовать|изобрази|draw|paint|сгенерируй|создай|сделай|придумай|generate|create|make)(?:\s+(?:мне|me|пожалуйста|please))?(?:\s+(?:красивую|красивый|красивое|an?|the|a nice))?(?:\s+(?:картинк[ауие]?|изображение|рисунок|арт|image|picture|drawing|art))?(?:\s+(?:of|with))?(?=\s|$)\s*[:,—-]?\s*/i, '').trim(); return r || t.trim(); }
 const DR_BAD = /(голая|голый|голые|голой|обнаж|секс|порн|эрот|nude|naked|sex|porn|nsfw|hentai|erotic|кровищ|расчлен|труп|gore|corpse|свастик|swastika)/i;
@@ -1184,67 +1287,85 @@ function svgSafe(src, partial) {
   return new XMLSerializer().serializeToString(root);
 }
 const svgUrl = svg => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+Object.assign(L.ru, { drArt: '🧩 Собираю картинку из деталей', drPick: '🤔 Подбираю детали', drByArt: '🧩 Собрал Джарвис из деталей (без интернета)', drUnknown: '🤔 Я пока не знаю, как нарисовать «{d}» без интернета. Запусти мозг — он подберёт похожие детали. Или нарисуй через сайт 🌐. Я умею: {list}…', drSdFail: '⚠ Художник не смог ({e}). Рисую по-другому…' });
+Object.assign(L.en, { drArt: '🧩 Building the picture from parts', drPick: '🤔 Picking parts', drByArt: '🧩 Built by Jarvis from parts (offline)', drUnknown: '🤔 I don\'t know how to draw "{d}" offline yet. Start a brain to pick similar parts, or use the site 🌐. I can draw: {list}…', drSdFail: '⚠ The artist failed ({e}). Drawing another way…' });
+const drMode = e => e.img ? 'net' : e.jpg ? 'sd' : 'self';
+const drSrc = e => e.img || e.jpg || (e.art ? (e.svg = e.svg || (window.JM_ART && JM_ART.scene(e.d, e.seed, e.ex)) || '') && svgUrl(e.svg) : svgUrl(e.svg || ''));
 function drawShow(out, e, again) {
   out.innerHTML = ''; out.classList.add('gen');
-  const img = document.createElement('img'); img.className = 'genimg'; img.alt = e.d || ''; img.src = e.img || svgUrl(e.svg); out.appendChild(img);
+  const src = drSrc(e); if (!src) { out.textContent = '🎨 «' + (e.d || '') + '»'; return; }
+  const img = document.createElement('img'); img.className = 'genimg'; img.alt = e.d || ''; img.src = src; out.appendChild(img);
   const cap = document.createElement('div'); cap.className = 'gcap'; cap.textContent = '«' + (e.d || '') + '»'; out.appendChild(cap);
-  const bar = document.createElement('div'); bar.className = 'gbar';
+  const bar = document.createElement('div'), m = drMode(e); bar.className = 'gbar';
   const mk = (t, f) => { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = T(t); b.onclick = f; bar.appendChild(b); };
   mk('drSave', () => drawSave(e));
-  if (again !== false) { mk('drAgain', () => drawReq(e.d, e.img ? 'net' : 'self', true)); mk(e.img ? 'drToSelf' : 'drToNet', () => drawReq(e.d, e.img ? 'self' : 'net', true)); }
+  if (again !== false) { mk('drAgain', () => drawReq(e.d, m, true, ((e.seed || 1) + 1 + Math.floor(Math.random() * 1000)) >>> 0));
+    if (m !== 'sd' && sdHave && !isPhone) mk('drToSd', () => drawReq(e.d, 'sd', true)); if (m !== 'net') mk('drToNet', () => drawReq(e.d, 'net', true)); if (m !== 'self') mk('drToSelf', () => drawReq(e.d, 'self', true)); }
   out.appendChild(bar);
-  const sp = document.createElement('span'); sp.className = 'sp'; sp.textContent = T(e.img ? 'drBySite' : 'drByMe') + (e.x ? ' · ' + e.x : ''); out.appendChild(sp);
+  const sp = document.createElement('span'); sp.className = 'sp'; sp.textContent = T(e.img ? 'drBySite' : e.jpg ? 'sdBy' : e.art ? 'drByArt' : 'drByMe') + (e.x ? ' · ' + e.x : ''); out.appendChild(sp);
 }
 async function drawSave(e) {
   const name = 'jarvis-' + (e.d || 'art').replace(/[^\wа-яё]+/gi, '-').slice(0, 30) + '-' + Date.now() % 100000;
   const dl = (blob, ext) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + ext; document.body.appendChild(a); a.click(); a.remove(); status(T('drSaved')); };
   try {
-    if (e.img) { const r = await fetch(e.img); if (!r.ok) throw 0; dl(await r.blob(), '.jpg'); return; }
-    const im = new Image(); im.src = svgUrl(e.svg); await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(im, 0, 0, 512, 512);
+    if (e.img || e.jpg) { const r = await fetch(e.img || e.jpg); if (!r.ok) throw 0; dl(await r.blob(), '.jpg'); return; }
+    const im = new Image(); im.src = drSrc(e); await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(im, 0, 0, 1024, 1024);
     c.toBlob(b => dl(b, '.png'), 'image/png');
   } catch (_) { if (e.img) open(e.img, '_blank'); }
 }
-async function drawReq(text, mode, again) {
+async function drawReq(text, mode, again, seed) {
   if (busy || abort) return;
-  const d = drawClean(text); mode = mode || (navigator.onLine ? 'net' : 'self');
+  const d = drawClean(text); seed = seed || (crypto.getRandomValues(new Uint32Array(1))[0] % 1e9) + 1;
+  mode = mode || (sdHave && !isPhone ? 'sd' : navigator.onLine ? 'net' : 'self');
   $('hint').style.display = 'none';
   if (!again) { bubble('me', text); chatPush({ c: 'me', t: text }); }
-  const out = bubble('ai'), t0 = performance.now();
+  const out = bubble('ai'), t0 = performance.now(), secs = () => ((performance.now() - t0) / 1000).toFixed(0) + (lang === 'en' ? ' s' : ' с');
   if (DR_BAD.test(d) || DR_BAD.test(text)) { out.textContent = T('drBad'); chatPush({ c: 'ai', t: T('drBad') }); return; }
   abort = new AbortController(); $('bSend').textContent = '■'; $('bSend').disabled = false; keepAwake(true);
-  let tick = 0, res = null, note = '';
+  let tick = 0, res = null, note = '', unknown = false;
   const stage = txt => { clearInterval(tick); drStage(out, txt, t0); tick = setInterval(() => drStage(out, out.querySelector('.thk') ? out.querySelector('.thk').dataset.t : txt, t0), 500); };
+  // описание по-английски: сначала быстрый словарь деталей, иначе мозг-переводчик
+  let enP = null; const getEn = async () => { if (enP) return enP; enP = d; if (!/[а-яёіїєґ]/i.test(d)) return enP; const viaArt = window.JM_ART && JM_ART.toEn(d);
+    if (wl && !(isPhone && viaArt)) { stage(T('drTr')); const tr = await llmOnce('Translate the user\'s picture description to English. Reply with ONLY the English translation, one line, no quotes.', d, 60, isPhone ? 30000 : 15000); if (tr && !/[а-яё]/i.test(tr) && tr.length < 300) return (enP = tr.split('\n')[0].replace(/^["«']|["»']$/g, '')); }
+    if (viaArt) enP = viaArt; return enP; };
   try {
-    if (mode === 'net') {
-      if (!localStorage.getItem('jm_drPriv')) { localStorage.setItem('jm_drPriv', '1'); note = T('drPriv'); }
-      let p = d;
-      if (/[а-яёіїєґ]/i.test(d) && wl) { stage(T('drTr')); const tr = await llmOnce('Translate the user\'s picture description to English. Reply with ONLY the English translation, one line, no quotes.', d, 60, isPhone ? 30000 : 15000); if (tr && !/[а-яё]/i.test(tr) && tr.length < 300) p = tr.split('\n')[0].replace(/^["«']|["»']$/g, ''); }
+    if (mode === 'sd') {
+      try { const p = await getEn(); const url = await sdDraw(p + ', cute colorful cartoon illustration, high quality', seed, txt => stage(txt)); res = { c: 'ai', t: '', jpg: url, d, seed, x: secs() }; }
+      catch (e) { console.error(e); if (abort.signal.aborted) throw 0; note = T('drSdFail', { e: String(e && e.message || e).slice(0, 80) }); mode = navigator.onLine ? 'net' : 'self'; }
+    }
+    if (mode === 'net' && !res) {
+      if (!localStorage.getItem('jm_drPriv')) { localStorage.setItem('jm_drPriv', '1'); note = (note ? note + ' ' : '') + T('drPriv'); }
+      const p = await getEn();
       const wait = 20000 - (Date.now() - drLast);
       if (wait > 0) { for (let s = Math.ceil(wait / 1000); s > 0 && !abort.signal.aborted; s--) { stage(T('drCool', { s })); await drSleep(1000); } }
       if (abort.signal.aborted) throw 0;
       stage(T('drWait')); drLast = Date.now();
-      const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p.slice(0, 400)) + '?width=512&height=512&nologo=true&safe=true&seed=' + (crypto.getRandomValues(new Uint32Array(1))[0] % 1e6);
+      const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p.slice(0, 400)) + '?width=512&height=512&nologo=true&safe=true&seed=' + seed;
       const ok = await new Promise(r => { const im = new Image(); const tt = setTimeout(() => r(false), 90000); im.onload = () => { clearTimeout(tt); r(im.naturalWidth > 16); }; im.onerror = () => { clearTimeout(tt); r(false); }; abort.signal.addEventListener('abort', () => { clearTimeout(tt); r(false); }); im.src = url; });
-      if (ok) res = { c: 'ai', t: '', img: url, d, x: ((performance.now() - t0) / 1000).toFixed(0) + (lang === 'en' ? ' s' : ' с') };
-      else if (!abort.signal.aborted && wl) { mode = 'self'; note = T('drFail'); }
-      else if (!abort.signal.aborted) throw 0;
+      if (ok) res = { c: 'ai', t: '', img: url, d, seed, x: secs() };
+      else if (!abort.signal.aborted) { mode = 'self'; note = T('drFail'); }
+      else throw 0;
     }
     if (mode === 'self' && !res) {
-      if (!wl) { clearInterval(tick); out.textContent = T('drNoBrain'); abort = null; $('bSend').textContent = '➤'; keepAwake(false); return; }
-      stage(T('drSelf'));
-      let pv = null, lastPv = 0;
-      const sys = 'You are an artist who draws with SVG code. Reply with ONLY one <svg viewBox="0 0 200 200"> element and nothing else. Start with a full-size background rect, then draw the main object big in the center with simple shapes: rect, circle, ellipse, polygon, path. Use bright fill colors. No text, no scripts, no images, no comments, no explanations.';
-      const raw = await llmOnce(sys, 'Draw: ' + d, isPhone ? 700 : 1200, isPhone ? 240000 : 120000, acc => {
-        if (performance.now() - lastPv < 900) return; lastPv = performance.now(); const sv = svgSafe(acc, true); if (!sv) return;
-        if (!pv) { pv = document.createElement('img'); pv.className = 'genimg live'; out.appendChild(pv); } const old = pv.src; pv.src = svgUrl(sv); if (old) setTimeout(() => URL.revokeObjectURL(old), 2000); });
-      const sv = svgSafe(raw, false);
-      if (sv) res = { c: 'ai', t: '', svg: sv, d, x: ((performance.now() - t0) / 1000).toFixed(0) + (lang === 'en' ? ' s' : ' с') };
+      stage(T('drArt')); await drSleep(250);
+      let ex = [], sv = window.JM_ART ? JM_ART.scene(d, seed) : null;
+      if (!sv && wl && window.JM_ART) { stage(T('drPick')); const ans = await llmOnce('You help a kids drawing app. From this list pick 1-3 pictures that best match the description: ' + JM_ART.names.join(', ') + '. Reply ONLY with names from the list, comma-separated.', d, 24, isPhone ? 90000 : 30000);
+        ex = [...new Set((ans.toLowerCase().match(/[a-z]+/g) || []).filter(n => JM_ART.parts[n]))].slice(0, 3); if (ex.length) sv = JM_ART.scene(d, seed, ex); }
+      if (sv) res = { c: 'ai', t: '', art: 1, d, seed, ex, svg: sv, x: secs() };
+      else if (wl) {
+        stage(T('drSelf')); let pv = null, lastPv = 0;
+        const sys = 'You are an artist who draws with SVG code. Reply with ONLY one <svg viewBox="0 0 200 200"> element and nothing else. Start with a full-size background rect, then draw the main object big in the center with simple shapes: rect, circle, ellipse, polygon, path. Use bright fill colors. No text, no scripts, no images, no comments, no explanations.';
+        const raw = await llmOnce(sys, 'Draw: ' + d, isPhone ? 700 : 1200, isPhone ? 240000 : 120000, acc => {
+          if (performance.now() - lastPv < 900) return; lastPv = performance.now(); const s2 = svgSafe(acc, true); if (!s2) return;
+          if (!pv) { pv = document.createElement('img'); pv.className = 'genimg live'; out.appendChild(pv); } const old = pv.src; pv.src = svgUrl(s2); if (old) setTimeout(() => URL.revokeObjectURL(old), 2000); });
+        const s3 = svgSafe(raw, false); if (s3) res = { c: 'ai', t: '', svg: s3, d, x: secs() };
+      } else unknown = true;
     }
   } catch (_) {}
   clearInterval(tick);
-  if (res) { drawShow(out, res); if (note) { const n = document.createElement('div'); n.className = 'gnote'; n.textContent = note; out.insertBefore(n, out.firstChild); } chatPush(res); doneNotify('🎨 ' + d); }
+  if (res) { drawShow(out, res); if (note) { const n = document.createElement('div'); n.className = 'gnote'; n.textContent = note; out.insertBefore(n, out.firstChild); } const sv = { ...res }; if (sv.art) delete sv.svg; chatPush(sv); doneNotify('🎨 ' + d); }
   else if (abort && abort.signal.aborted) { out.textContent = '⏹'; }
-  else { out.textContent = T('drFail2'); chatPush({ c: 'ai', t: T('drFail2') }); }
+  else { const msg = unknown ? T('drUnknown', { d, list: (window.JM_ART ? JM_ART.ru : []).slice(0, 45).join(', ') }) : T('drFail2'); out.textContent = msg; chatPush({ c: 'ai', t: msg }); }
   abort = null; $('bSend').textContent = '➤'; keepAwake(false);
   if (big) $('chat').scrollTop = 1e9; else out.scrollIntoView({ block: 'end', behavior: 'smooth' });
 }
