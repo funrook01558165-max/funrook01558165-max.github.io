@@ -1,18 +1,116 @@
 {
-  "updated": "2026-12-21",
-  "items": {
-    "gpu16":   { "min": 750,  "max": 840,  "q": "RTX 5060 Ti 16GB" },
-    "gpu24":   { "min": 1500, "max": 1725, "q": "RTX 3090 24GB used" },
-    "gpu32":   { "min": 5900, "max": 6350, "q": "RTX 5090 32GB" },
-    "ram32d4": { "min": 178,  "max": 250,  "q": "32GB DDR4 RAM kit" },
-    "ram32d5": { "min": 370,  "max": 670,  "q": "32GB DDR5 RAM kit" },
-    "ram64d5": { "min": 740,  "max": 1300, "q": "64GB DDR5 RAM kit", "est": true },
-    "cpu":     { "min": 255,  "max": 270,  "q": "Ryzen 7 9700X" },
-    "mb":      { "min": 150,  "max": 250,  "q": "B650 motherboard", "est": true },
-    "ssd1":    { "min": 130,  "max": 200,  "q": "1TB NVMe SSD" },
-    "ssd2":    { "min": 280,  "max": 350,  "q": "2TB NVMe SSD" },
-    "psu850":  { "min": 80,   "max": 150,  "q": "850W ATX power supply gold" },
-    "psu1000": { "min": 150,  "max": 250,  "q": "1000W ATX power supply gold", "est": true },
-    "case":    { "min": 100,  "max": 150,  "q": "PC case airflow with fans", "est": true }
+ "updated": "2026-12-21",
+ "items": {
+  "gpu16": {
+   "min": 750,
+   "max": 840,
+   "q": "RTX 5060 Ti 16GB"
+  },
+  "gpu24": {
+   "min": 1500,
+   "max": 1725,
+   "q": "RTX 3090 24GB used"
+  },
+  "gpu32": {
+   "min": 5900,
+   "max": 6350,
+   "q": "RTX 5090 32GB"
+  },
+  "ram32d4": {
+   "min": 178,
+   "max": 250,
+   "q": "32GB DDR4 RAM kit"
+  },
+  "ram32d5": {
+   "min": 370,
+   "max": 670,
+   "q": "32GB DDR5 RAM kit"
+  },
+  "ram64d5": {
+   "min": 740,
+   "max": 1300,
+   "q": "64GB DDR5 RAM kit",
+   "est": true
+  },
+  "cpu": {
+   "min": 255,
+   "max": 270,
+   "q": "Ryzen 7 9700X"
+  },
+  "mb": {
+   "min": 150,
+   "max": 250,
+   "q": "B650 motherboard",
+   "est": true
+  },
+  "ssd1": {
+   "min": 130,
+   "max": 200,
+   "q": "1TB NVMe SSD"
+  },
+  "ssd2": {
+   "min": 280,
+   "max": 350,
+   "q": "2TB NVMe SSD"
+  },
+  "psu850": {
+   "min": 80,
+   "max": 150,
+   "q": "850W ATX power supply gold"
+  },
+  "psu1000": {
+   "min": 150,
+   "max": 250,
+   "q": "1000W ATX power supply gold",
+   "est": true
+  },
+  "case": {
+   "min": 100,
+   "max": 150,
+   "q": "PC case airflow with fans",
+   "est": true
+  },
+  "rig_mb": {
+   "min": 700,
+   "max": 1500,
+   "q": "WRX90 or EPYC motherboard 7 PCIe x16",
+   "est": true
+  },
+  "rig_cpu": {
+   "min": 500,
+   "max": 2000,
+   "q": "AMD EPYC or Threadripper CPU",
+   "est": true
+  },
+  "rig_ram256": {
+   "min": 1500,
+   "max": 3000,
+   "q": "256GB DDR5 ECC RDIMM kit",
+   "est": true
+  },
+  "rig_ssd4": {
+   "min": 400,
+   "max": 600,
+   "q": "4TB NVMe SSD",
+   "est": true
+  },
+  "rig_psu1600": {
+   "min": 350,
+   "max": 500,
+   "q": "1600W ATX power supply",
+   "est": true
+  },
+  "rig_risers": {
+   "min": 30,
+   "max": 60,
+   "q": "PCIe 4.0 x16 riser cable",
+   "est": true
+  },
+  "rig_frame": {
+   "min": 100,
+   "max": 300,
+   "q": "open air mining frame 8 GPU",
+   "est": true
   }
+ }
 }

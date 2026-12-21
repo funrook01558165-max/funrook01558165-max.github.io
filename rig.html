@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060c18">
+<meta name="robots" content="noindex,nofollow">
+<title>🔒 Свой сервер для ИИ</title>
+<style>
+*{box-sizing:border-box}
+:root{--c:#7fd4ff;--c2:#ffd36b;--g:#6dffb0;--bad:#ff7a8a;--txt:#e8f4ff;--mut:#9fb6cc;--card:rgba(14,28,50,.92);--line:rgba(120,190,255,.18)}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:#060c18;background-image:radial-gradient(ellipse at 90% -10%,rgba(255,140,60,.18),transparent 55%),radial-gradient(ellipse at 0% 40%,rgba(60,140,255,.16),transparent 50%);-webkit-tap-highlight-color:transparent}
+a{color:var(--c)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;color:#06223a;background:linear-gradient(135deg,#7fd4ff,#4aa8ff)}
+button.gh{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:clamp(26px,7vw,38px);line-height:1.1;margin:4px 0;background:linear-gradient(90deg,#ffb36b,#ffd36b,#7fd4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:20px;margin:28px 0 10px}
+.mut{color:var(--mut);font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.warn{background:rgba(255,190,80,.1);border:1px solid rgba(255,190,80,.35);border-radius:14px;padding:10px 12px;font-size:14px;color:#ffe2a8;margin:10px 0}
+.pill{display:inline-block;border-radius:999px;padding:4px 11px;font-weight:700;font-size:13px;background:rgba(109,255,176,.15);color:var(--g);border:1px solid rgba(109,255,176,.4)}
+.pill.old{background:rgba(255,122,138,.15);color:#ffc0c8;border-color:rgba(255,122,138,.45)}
+input[type=range]{width:100%;accent-color:#ffb36b;height:30px}
+.nGpu{font-size:30px;font-weight:900;color:var(--c2);text-align:center}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.stats div{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stats b{display:block;font-size:18px;color:var(--c2)}.stats span{font-size:12.5px;color:var(--mut)}
+.can{margin-top:10px;font-size:14.5px}.can li{margin:3px 0}
+#rigSvg{width:100%;height:auto;display:block;margin-top:6px}
+#rigSvg text{font-family:system-ui;font-weight:700}
+.pl div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14.5px}
+.pl div>span:first-child{flex:1}.pl b{color:var(--c2);white-space:nowrap}.pl a{font-size:12.5px;text-decoration:none;white-space:nowrap}.pl .est{font-size:11px;color:var(--mut)}
+.pl .tot{font-size:17px;border:0;padding-top:12px}
+.part{margin-top:12px}
+.part h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}.part h3 small{font-size:12.5px;color:var(--g);font-weight:700}
+.st{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid var(--line);margin:6px 0;cursor:pointer;font-size:15px}
+.st input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#6dffb0}
+.st.done{opacity:.6}.st.done .tx{text-decoration:line-through}
+.st .tip{display:block;font-size:13px;color:var(--mut);margin-top:3px;text-decoration:none}
+.cmd{display:flex;gap:6px;align-items:center;margin:6px 0 2px}
+.cmd code{flex:1;font:13.5px ui-monospace,Menlo,Consolas,monospace;background:#02070e;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:#9fffd0;overflow-x:auto;white-space:nowrap}
+.cmd button{padding:7px 10px;font-size:13px}
+.prob div{padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14.5px}.prob b{color:#ffc0c8}
+.progBar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}.progBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6dffb0,#ffd36b);transition:width .5s}
+#lock{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 35%,#2a1a0d,#060c18 70%)}
+#lock .lk{width:100%;max-width:340px;text-align:center}#lock .ic{font-size:56px}
+#lock input{width:100%;font:18px system-ui;text-align:center;letter-spacing:3px;color:var(--txt);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 8px}
+.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.bad{color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#10304a;border:1px solid var(--c);border-radius:14px;padding:9px 15px;z-index:60;transition:.3s;font-weight:600}#toast.on{opacity:1;transform:translate(-50%,0)}
+footer{color:#6f87a0;font-size:12.5px;margin-top:24px;text-align:center}
+</style>
+</head>
+<body>
+<div id="lock"><div class="lk" id="lk"><div class="ic">🔧🔒</div><div id="lBody" class="mut">Загрузка…</div><div id="lMsg" style="min-height:22px;margin-top:6px"></div></div></div>
+
+<div class="wrap" id="app" hidden>
+<header><div><div class="mut">🔐 Секретный раздел</div><h1>Свой сервер для ИИ 🔧</h1></div><a href="learn.html" style="text-decoration:none"><button class="gh">🧠 ИИ</button></a></header>
+<p class="mut">Как собрать свой «ящик» с несколькими видеокартами, правильно всё вставить и запустить на нём ИИ. <a href="build.html">🛠 Обычный компьютер для ИИ →</a></p>
+<div id="upd"></div>
+<div class="warn">⚠ Это план <b>на будущее</b>. Собирать — только вместе со взрослым, а покупать — только с родителями. Сервер ест много электричества: нужен электрик 🙂</div>
+
+<h2>🎚 Сколько видеокарт?</h2>
+<div class="box">
+ <div class="nGpu"><span id="nTxt">8</span> × RTX 3090</div>
+ <input type="range" id="n" min="1" max="8" value="8">
+ <div class="stats">
+  <div><b id="sV"></b><span>видеопамяти (VRAM)</span></div>
+  <div><b id="sW"></b><span>ест электричества</span></div>
+  <div><b id="sP"></b><span>блоков питания по 1600 Вт</span></div>
+  <div><b id="sC"></b><span>примерная цена всего</span></div>
+ </div>
+ <ul class="can" id="can"></ul>
+ <div class="mut">💡 Начинать можно с <b>2</b> видеокарт и добавлять по одной, когда появятся деньги.</div>
+</div>
+
+<h2>🗺 Куда что вставлять</h2>
+<div class="box">
+ <svg id="rigSvg" viewBox="0 0 360 330"></svg>
+ <div class="mut">Видеокарты стоят на верхней полке и соединяются с платой <b style="color:#ffd36b">райзерами</b> (удлинителями). Провода питания — <b style="color:#ff8a5a">оранжевые</b>.</div>
+</div>
+
+<h2>🧾 Детали и цены</h2>
+<div class="box pl" id="pl"></div>
+
+<h2>✅ Сборка и запуск по шагам</h2>
+<div class="box">
+ <div class="mut">Отмечай галочкой, что сделано — прогресс сохранится.</div>
+ <div class="progBar"><i id="pb"></i></div>
+ <div id="steps"></div>
+ <button class="gh" id="resetSteps" style="margin-top:10px">↺ Снять все галочки</button>
+</div>
+
+<h2>🆘 Если что-то не так</h2>
+<div class="box prob">
+ <div><b>Видеокарта не видна в nvidia-smi</b> → проверь её райзер и провод питания, и что в BIOS включён <b style="color:#7fd4ff">Above 4G Decoding</b>.</div>
+ <div><b>Компьютер сам выключается под нагрузкой</b> → блокам питания не хватает мощности: ограничь мощность видеокарт или добавь блок.</div>
+ <div><b>Всё стало медленным</b> → перегрев. Смотри температуру в <code>nvidia-smi</code>, добавь вентиляторы, раздвинь видеокарты.</div>
+ <div><b>Ошибка «out of memory»</b> → мозг не влез: возьми поменьше или сильнее сжатый (Q4).</div>
+ <div><b>Райзер «глючит», ошибки PCIe</b> → в BIOS поставь скорость слотов <b style="color:#7fd4ff">Gen 3</b> или возьми райзер покороче.</div>
+ <div><b>Не знаешь, что делать</b> → напиши Claude, пришли скрин или текст ошибки — разберёмся вместе 🙂</div>
+</div>
+
+<footer id="foot"></footer>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000); };
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lr_' + k)) ?? d; } catch (_) { return d; } }, set: (k, v) => localStorage.setItem('lr_' + k, JSON.stringify(v)) };
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// ===== замок: тот же пароль =====
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hashPass(pass, saltHex, iter) {
+  const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+}
+function unlock() { $('lock').remove(); $('app').hidden = false; document.title = '🔧 Свой сервер для ИИ'; start(); }
+(async () => {
+  let KEY = null; try { const r = await fetch('learn-key.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) KEY = await r.json(); } catch (_) {}
+  if (!KEY || !KEY.hash) { $('lBody').innerHTML = 'Сначала открой раздел <a href="learn.html">«Учимся делать ИИ»</a> и придумай там пароль 🔑'; return; }
+  if (store.get('dev') === KEY.hash) return unlock();
+  $('lBody').innerHTML = '<b style="font-size:19px;color:var(--txt)">Секретный раздел</b><br>Введи свой пароль<input type="password" id="pw" placeholder="••••"><button id="pGo">🔓 Открыть</button>';
+  const go = async () => { const p = $('pw').value; if (!p) return; $('pGo').disabled = true; const h = await hashPass(p, KEY.salt, KEY.iter || 150000); $('pGo').disabled = false;
+    if (h === KEY.hash) { store.set('dev', h); unlock(); } else { $('lMsg').innerHTML = '<span class="bad">❌ Неверный пароль</span>'; $('lk').classList.remove('shake'); void $('lk').offsetWidth; $('lk').classList.add('shake'); } };
+  $('pGo').onclick = go; $('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+})();
+
+// ===== цены из prices.json =====
+const DEF = { updated: '2026-12-21', items: { gpu24: { min: 1500, max: 1725, q: 'RTX 3090 24GB used' }, rig_mb: { min: 700, max: 1500, q: 'WRX90 or EPYC motherboard 7 PCIe x16', est: true }, rig_cpu: { min: 500, max: 2000, q: 'AMD EPYC or Threadripper CPU', est: true }, rig_ram256: { min: 1500, max: 3000, q: '256GB DDR5 ECC RDIMM kit', est: true }, rig_ssd4: { min: 400, max: 600, q: '4TB NVMe SSD', est: true }, rig_psu1600: { min: 350, max: 500, q: '1600W ATX power supply', est: true }, rig_risers: { min: 30, max: 60, q: 'PCIe 4.0 x16 riser cable', est: true }, rig_frame: { min: 100, max: 300, q: 'open air mining frame 8 GPU', est: true } } };
+let P = DEF;
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const it = id => P.items[id] || DEF.items[id];
+const shop = id => 'https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(it(id).q);
+const GPU_W = 350, BASE_W = 450;
+const psus = n => Math.max(1, Math.ceil((n * GPU_W + BASE_W) / 1400));
+function cost(n, k) { const g = it('gpu24')[k] * n + it('rig_risers')[k] * n, base = ['rig_mb', 'rig_cpu', 'rig_ram256', 'rig_ssd4', 'rig_frame'].reduce((s, id) => s + it(id)[k], 0); return g + base + it('rig_psu1600')[k] * psus(n); }
+
+function calc() {
+  const n = +$('n').value; store.set('rigN', n); $('nTxt').textContent = n;
+  const v = n * 24, w = n * GPU_W + BASE_W;
+  $('sV').textContent = v + ' ГБ'; $('sW').textContent = '~' + w.toLocaleString('ru-RU') + ' Вт'; $('sP').textContent = psus(n); $('sC').textContent = money(cost(n, 'min')) + '–' + money(cost(n, 'max'));
+  const can = [];
+  can.push(v >= 192 ? '🏆 Запускает мозги «из экспертов» до ~235B и быстро — 70B' : v >= 144 ? '🔥 Запускает 70B быстро и ~235B «из экспертов» (впритык)' : v >= 48 ? '😎 Запускает 70B (сжатый Q4)' : v >= 24 ? '🙂 Запускает до 32B (сжатый)' : '');
+  can.push(v >= 96 ? '🎓 Дообучение 70B (QLoRA) — уже реально!' : v >= 48 ? '🎓 Дообучение 14B–32B (QLoRA)' : '🎓 Дообучение 8B (LoRA)');
+  can.push('⚡ Электричество ~$' + Math.round(w / 1000 * 24 * 30 * 0.17) + ' в месяц, если работает круглосуточно');
+  $('can').innerHTML = can.filter(Boolean).map(x => `<li>${x}</li>`).join('');
+  drawRig(n);
+}
+// схема сборки (рисуется под выбранное число видеокарт)
+function drawRig(n) {
+  const p = psus(n), cols = Math.min(n, 4), rows = Math.ceil(n / 4), gw = 72, gh = 34, gx0 = 30, gy0 = 34;
+  let s = `<rect x="10" y="10" width="340" height="310" rx="12" fill="#0b1626" stroke="#2a4466" stroke-width="2"/>
+  <text x="22" y="27" fill="#6f87a0" font-size="10">🧱 Открытая рама — полка 1: видеокарты</text>
+  <line x1="18" y1="${gy0 + rows * (gh + 10) + 6}" x2="342" y2="${gy0 + rows * (gh + 10) + 6}" stroke="#2a4466" stroke-width="3"/>`;
+  const boardY = 150;
+  for (let i = 0; i < n; i++) { const c = i % 4, r = Math.floor(i / 4), x = gx0 + c * (gw + 6), y = gy0 + r * (gh + 10);
+    s += `<g><rect x="${x}" y="${y}" width="${gw}" height="${gh}" rx="5" fill="#12304f" stroke="#6fc8ff"/><circle cx="${x + 20}" cy="${y + 17}" r="10" fill="#2a5a8a"/><circle cx="${x + 46}" cy="${y + 17}" r="10" fill="#2a5a8a"/><text x="${x + gw - 6}" y="${y + 12}" fill="#bfe6ff" font-size="8" text-anchor="end">${i + 1}</text></g>`;
+    s += `<path d="M${x + gw / 2} ${y + gh} C${x + gw / 2} ${boardY - 10} ${120 + i * 14} ${boardY - 20} ${120 + i * 14} ${boardY + 52}" stroke="#ffd36b" stroke-width="2" fill="none" opacity=".85"/>`;
+  }
+  s += `<text x="22" y="${boardY - 4}" fill="#6f87a0" font-size="10">полка 2: плата</text>
+  <rect x="30" y="${boardY + 4}" width="230" height="130" rx="8" fill="#0f2a1f" stroke="#3f8f6a" stroke-width="1.5"/>
+  <text x="40" y="${boardY + 20}" fill="#7fd9a8" font-size="10">🔌 Серверная плата</text>
+  <rect x="44" y="${boardY + 28}" width="50" height="46" rx="5" fill="#2a2f3a" stroke="#c9d3e0"/><text x="69" y="${boardY + 55}" fill="#e8f4ff" font-size="10" text-anchor="middle">⚙️ CPU</text>
+  <g fill="#5fe0a0">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<rect x="${100 + k * 8}" y="${boardY + 26}" width="5" height="50" rx="1"/>`).join('')}</g><text x="132" y="${boardY + 88}" fill="#9fffd0" font-size="9" text-anchor="middle">🧠 ОЗУ 256 ГБ</text>
+  <g fill="#6fc8ff">${Array.from({ length: Math.min(8, Math.max(n, 1)) }, (_, k) => `<rect x="${112 + k * 14}" y="${boardY + 52 + 44}" width="9" height="26" rx="1"/>`).join('')}</g><text x="200" y="${boardY + 92}" fill="#bfe6ff" font-size="9">слоты PCIe</text>
+  <rect x="44" y="${boardY + 100}" width="44" height="14" rx="3" fill="#1a1f2b" stroke="#b38cff"/><text x="66" y="${boardY + 111}" fill="#d9c7ff" font-size="8" text-anchor="middle">💾 SSD</text>`;
+  for (let k = 0; k < p; k++) { const y = boardY + 4 + k * 46; s += `<rect x="272" y="${y}" width="66" height="40" rx="6" fill="#262b35" stroke="#ffb84d"/><text x="305" y="${y + 24}" fill="#e8f4ff" font-size="10" text-anchor="middle">⚡ 1600 Вт</text><path d="M272 ${y + 20} C260 ${y + 20} 262 ${boardY + 40} 260 ${boardY + 40}" stroke="#ff8a5a" stroke-width="2" fill="none"/>`; }
+  for (let i = 0; i < n; i++) { const c = i % 4, r = Math.floor(i / 4), x = gx0 + c * (gw + 6) + gw - 8, y = gy0 + r * (gh + 10) + 4, py = boardY + 4 + (i % p) * 46 + 10; s += `<path d="M305 ${py} C305 ${py - 30} ${x + 30} ${y - 4} ${x} ${y}" stroke="#ff8a5a" stroke-width="1.3" fill="none" opacity=".55"/>`; }
+  s += `<text x="22" y="314" fill="#6f87a0" font-size="9">🖥 к плате подключаются монитор и клавиатура (для первого запуска)</text>`;
+  $('rigSvg').innerHTML = s;
+}
+function drawParts() {
+  const n = +$('n').value, rows = [['🎮 Видеокарта RTX 3090 24 ГБ (б/у)', 'gpu24', n], ['🔌 Серверная плата с 7–8 слотами PCIe x16', 'rig_mb', 1], ['⚙️ Процессор AMD EPYC / Threadripper', 'rig_cpu', 1], ['🧠 Оперативка 256 ГБ (серверная, ECC)', 'rig_ram256', 1], ['💾 Диск NVMe 4 ТБ', 'rig_ssd4', 1], ['⚡ Блок питания 1600 Вт', 'rig_psu1600', psus(n)], ['🔗 Райзер (удлинитель PCIe)', 'rig_risers', n], ['🧱 Открытая рама', 'rig_frame', 1]];
+  $('pl').innerHTML = rows.map(([t, id, q]) => { const x = it(id); return `<div><span>${t}${q > 1 ? ' <b style="color:#7fd4ff">× ' + q + '</b>' : ''}${x.est ? ' <span class="est">(оценка)</span>' : ''}</span><b>${money(x.min * q)}–${money(x.max * q)}</b><a href="${shop(id)}" target="_blank" rel="noopener">🔎 сейчас</a></div>`; }).join('')
+    + `<div class="tot"><span>💰 <b style="color:#e8f4ff">Итого для ${n} видеокарт</b></span><b>${money(cost(n, 'min'))}–${money(cost(n, 'max'))}</b></div>`;
+}
+// ===== шаги =====
+const STEPS = [
+  ['🔧 Часть 1. Сборка (со взрослым)', [
+    ['Выключить всё из розетки. Дотронуться до металла — снять статику', 'Статика может «убить» деталь, даже если ты её не почувствуешь.'],
+    ['Собрать открытую раму-стеллаж', 'Снизу — плата и блоки питания, сверху — полка для видеокарт.'],
+    ['Положить плату на раму и прикрутить', 'Под плату — родные стойки-ножки, чтобы она не касалась металла.'],
+    ['Вставить процессор в сокет', 'Треугольник к треугольнику, БЕЗ силы! Потом термопаста и кулер сверху.'],
+    ['Вставить оперативку до щелчка', 'Сначала в слоты, которые советует инструкция платы.'],
+    ['Вставить диск в слот M.2 и прикрутить винтиком', ''],
+    ['Поставить видеокарты на верхнюю полку', 'Между ними хотя бы 2–3 см, чтобы продувало.'],
+    ['Соединить каждую видеокарту с платой райзером', 'Райзер вставляется в длинный слот PCIe на плате и в видеокарту.'],
+    ['Подключить провода питания', 'Плата, процессор и КАЖДАЯ видеокарта. Видеокарты разделить между блоками поровну.'],
+    ['Проверить: всё вставлено до конца, ничего не касается вентиляторов', ''],
+  ]],
+  ['🖥 Часть 2. Первое включение', [
+    ['Подключить монитор, клавиатуру и нажать кнопку', 'Сначала можно с одной видеокартой — так проще найти проблему.'],
+    ['Зайти в BIOS (клавиша Del при включении)', ''],
+    ['Включить «Above 4G Decoding» и «Resizable BAR»', 'Без Above 4G плата не увидит много видеокарт.'],
+  ]],
+  ['🐧 Часть 3. Программы', [
+    ['Установить Ubuntu Linux с флешки', 'Бесплатно. Флешку делают на обычном компьютере программой Rufus или balenaEtcher.'],
+    ['Установить драйвер NVIDIA', '', 'sudo ubuntu-drivers install'],
+    ['Перезагрузить и проверить все видеокарты', 'Должны показаться ВСЕ. Нет одной — проверь её райзер и провод.', 'nvidia-smi'],
+    ['Установить Python-окружение и vLLM', 'vLLM сам поставит PyTorch.', 'python3 -m venv ai && source ai/bin/activate && pip install vllm'],
+  ]],
+  ['🤖 Часть 4. Запустить ИИ', [
+    ['Выбрать мозг на Hugging Face', 'Для начала — 14B–32B, потом 70B.'],
+    ['Запустить мозг сразу на всех видеокартах', 'Вместо 8 поставь своё число видеокарт.', 'vllm serve Qwen/Qwen3-32B --tensor-parallel-size 8'],
+    ['Спросить его что-нибудь', 'Он отвечает по адресу localhost:8000 — туда можно подключить Джарвиса.', 'curl localhost:8000/v1/chat/completions -H "Content-Type: application/json" -d \'{"model":"Qwen/Qwen3-32B","messages":[{"role":"user","content":"Привет!"}]}\''],
+  ]],
+  ['🌡 Часть 5. Проверка и охлаждение', [
+    ['Дать поработать час и смотреть температуру', 'Нормально — до ~80 °C.', 'watch -n 2 nvidia-smi'],
+    ['Если горячо или шумно — ограничить мощность', 'Например до 280 Вт: чуть медленнее, но холоднее и тише.', 'sudo nvidia-smi -pl 280'],
+  ]],
+];
+function drawSteps() {
+  const done = store.get('rigDone', {}); let all = 0, ok = 0, h = '';
+  STEPS.forEach(([title, list], a) => {
+    const d = list.filter((_, b) => done[a + '_' + b]).length; all += list.length; ok += d;
+    h += `<div class="part"><h3>${title}<small>${d}/${list.length}${d === list.length ? ' ✅' : ''}</small></h3>` + list.map(([t, tip, cmd], b) => { const id = a + '_' + b, on = !!done[id];
+      return `<label class="st ${on ? 'done' : ''}"><input type="checkbox" data-id="${id}" ${on ? 'checked' : ''}><div><span class="tx">${esc(t)}</span>${tip ? `<span class="tip">${esc(tip)}</span>` : ''}${cmd ? `<div class="cmd"><code>${esc(cmd)}</code><button class="gh" data-cmd="${esc(cmd)}">📋</button></div>` : ''}</div></label>`; }).join('') + '</div>';
+  });
+  $('steps').innerHTML = h; $('pb').style.width = (ok / all * 100) + '%';
+  for (const c of $('steps').querySelectorAll('input')) c.onchange = () => { const d = store.get('rigDone', {}); if (c.checked) d[c.dataset.id] = 1; else delete d[c.dataset.id]; store.set('rigDone', d); drawSteps(); if (c.checked) toast('✅ Отлично!'); };
+  for (const b of $('steps').querySelectorAll('button[data-cmd]')) b.onclick = async e => { e.preventDefault(); e.stopPropagation(); try { await navigator.clipboard.writeText(b.dataset.cmd); } catch (_) { const t = document.createElement('textarea'); t.value = b.dataset.cmd; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } toast('📋 Скопировано'); };
+}
+$('resetSteps').onclick = () => { if (confirm('Снять все галочки?')) { store.set('rigDone', {}); drawSteps(); } };
+function drawUpd() {
+  const days = Math.floor((Date.now() - new Date(P.updated + 'T12:00:00').getTime()) / 864e5), d = new Date(P.updated + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('upd').innerHTML = `<span class="pill ${days > 45 ? 'old' : ''}">${days > 45 ? '⚠ Цены старые' : '✅ Цены'} от ${d}</span> <span class="mut">${days > 45 ? '— напиши Claude «обнови цены»' : '· США, примерно'}</span>`;
+  $('foot').textContent = 'Цены примерные (США), обновлено ' + d + '. Где «(оценка)» — точную цену смотри кнопкой «🔎 сейчас».';
+}
+function all() { drawUpd(); calc(); drawParts(); }
+function start() {
+  $('n').value = store.get('rigN', 8); $('n').oninput = () => { calc(); drawParts(); };
+  all(); drawSteps();
+  fetch('prices.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.items && j.updated) { P = { updated: j.updated, items: Object.assign({}, DEF.items, j.items) }; all(); } }).catch(() => {});
+}
+</script>
+</body>
+</html>
