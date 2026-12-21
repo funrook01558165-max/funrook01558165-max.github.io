@@ -27,3 +27,8 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(e.request.url).then(m => m || fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request.url, c)); } return r; })));
   }
 });
+// 🔔 нажали на уведомление «Джарвис ответил» — открываем чат
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => { const w = ws.find(x => /\/ai\.html/.test(x.url)); return w ? w.focus() : self.clients.openWindow('ai.html'); }));
+});

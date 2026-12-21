@@ -80,6 +80,15 @@
   details p{margin:6px 0;color:#bfe2f2;font-size:14px}
   /* чат */
   #chat{display:flex;flex-direction:column;gap:9px;min-height:170px}
+  .msg{font-size:var(--fs,16px)}#q{font-size:var(--fs,16px)!important}
+  .ctb{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.ctb button{padding:7px 11px;font-size:13px}
+  body.big .wrap>*:not(#chatCard){display:none!important}
+  body.big #chatCard{position:fixed;left:0;right:0;top:0;bottom:var(--inpH,78px);margin:0;border-radius:0;border-left:0;border-right:0;border-top:0;z-index:2;display:flex;flex-direction:column;padding:10px 10px 0;animation:none;max-width:none}
+  body.big #chatCard h2,body.big #chatCard .pers{display:none}
+  #bigSt{display:none}body.big #bigSt{display:block;margin:0 0 6px;min-height:0}body.big #bigSt:empty{display:none}
+  body.big #chat{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 14px;overscroll-behavior:contain}
+  body.big .msg{max-width:92%}
+  .msg .cut{display:block;margin-top:8px;color:#ffcf8a;font-size:13px}.msg .cut button{margin-top:6px;padding:7px 12px;font-size:13px}
   .msg{max-width:86%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;animation:msg .35s cubic-bezier(.2,1.4,.4,1) both}
   @keyframes msg{from{opacity:0;transform:translateY(10px) scale(.96)}}
   .me{align-self:flex-end;background:linear-gradient(135deg,#2390c4,#1a5f9a);border-bottom-right-radius:4px}
@@ -210,8 +219,10 @@
     <details><summary data-t="what"></summary><p data-t="i1"></p><p data-t="i2"></p><p class="warn" data-t="i3"></p></details>
   </div>
 
-  <div class="card">
+  <div class="card" id="chatCard">
     <h2><span class="n">2</span><span data-t="step2"></span><label class="tg" title=""><input type="checkbox" id="teach"><i></i><span data-t="teach"></span></label></h2>
+    <div id="bigSt" class="sub"></div>
+    <div class="ctb"><button id="bBig"></button><button class="ghost" id="fsM">A−</button><button class="ghost" id="fsP">A+</button><button class="ghost" id="bNotif"></button><button class="ghost" id="bClr" data-t="clrB"></button></div>
     <div class="tools"><label class="tg th"><input type="checkbox" id="thinkT"><i></i><span data-t="thinkT"></span></label><button class="ghost" id="bMem"></button></div>
     <div class="pers" id="pers"></div>
     <div id="chat"><div class="hint" id="hint"><span id="hintT" data-t="hintStart"></span><div class="chips" id="chips"></div></div></div>
@@ -406,7 +417,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
   $('q').placeholder = T('ph'); if (loadedId && !history.length) $('hintT').textContent = T('hintReady');
   $('chips').innerHTML = (mode === 'code' ? (L[lang].cc || L.en.cc) : [...L[lang].c, T('quiz')]).map((t, i) => `<span style="--i:${i}">${t}</span>`).join(''); for (const c of $('chips').children) c.onclick = () => send(c.textContent);
-  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools(); drawLessons(); drawBook();
+  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem(); drawTools(); drawLessons(); drawBook(); if (typeof drawNotif === 'function') { drawNotif(); $('bBig').textContent = big ? T('bigOff') : T('bigOn'); }
 }
 function drawSeg() { document.body.classList.toggle('coder', mode === 'code'); document.body.classList.toggle('vis', mode === 'vision'); for (const b of $('seg').children) b.classList.toggle('on', b.dataset.mode === mode); }
 for (const b of $('seg').children) b.onclick = () => { if (busy || abort || mode === b.dataset.mode) return; mode = b.dataset.mode; localStorage.setItem('jm_mode', mode); if (mode === 'code') status(T('codeReady')); if (mode === 'vision') status(T('visReady')); applyLang(); $('chat').appendChild($('hint')); $('hint').style.display = ''; };
@@ -726,7 +737,7 @@ function showAtt() {
   $('att').classList.add('on'); document.body.classList.add('hasAtt'); $('attX').onclick = () => { if (att && att.url) URL.revokeObjectURL(att.url); att = null; showAtt(); };
 }
 async function shrinkImage(file) {
-  const bmp = await createImageBitmap(file), max = isPhone ? 448 : 896, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const bmp = await createImageBitmap(file), max = isPhone ? 320 : 896, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); return { data: await blob.arrayBuffer(), url: URL.createObjectURL(blob) };
 }
@@ -774,7 +785,7 @@ $('camX').onclick = () => { camStop(); $('cam').classList.remove('on'); };
 $('camFlip').onclick = () => { camFace = camFace === 'environment' ? 'user' : 'environment'; camOpen(); };
 $('camShot').onclick = async () => {
   const v = $('camV'); if (!v.videoWidth) return;
-  const max = isPhone ? 448 : 896, k = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
+  const max = isPhone ? 320 : 896, k = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
   const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); camStop(); $('cam').classList.remove('on');
   if (att && att.url) URL.revokeObjectURL(att.url);
@@ -818,8 +829,8 @@ function drawModels() {
   for (const el of document.querySelectorAll('.m')) el.onclick = () => { if (busy || el.classList.contains('off')) return; sel = el.dataset.id; localStorage.setItem('jm_sel', sel); drawModels(); updBtn(); };
 }
 function updBtn() { const m = MODELS.find(x => x.id === sel) || MODELS[0]; $('bLoad').textContent = loadedId === key(sel) ? T('working') : have[key(sel)] ? T('run', { b: mB(m) }) : '⬇ ' + T('dl', { b: mB(m), s: fmtGB(mGB(m)) }); $('bLoad').disabled = busy || loadedId === key(sel) || isOff(m); }
-const status = t => { $('status').innerHTML = t; };
-function ring(p, text) { $('prog').style.display = p == null ? 'none' : 'flex'; if (p == null) return; $('ring').style.strokeDashoffset = 138.2 * (1 - p / 100); $('pct').textContent = p + '%'; $('status2').textContent = text || ''; }
+const status = t => { $('status').innerHTML = t; const b = document.getElementById('bigSt'); if (b) b.innerHTML = t; };
+function ring(p, text) { $('prog').style.display = p == null ? 'none' : 'flex'; if (p == null) return; $('ring').style.strokeDashoffset = 138.2 * (1 - p / 100); $('pct').textContent = p + '%'; $('status2').textContent = text || ''; const b = document.getElementById('bigSt'); if (b && big) b.textContent = '⏳ ' + p + '% ' + (text || ''); }
 const mb = x => (x / 1048576).toFixed(0);
 
 // мозг уже в памяти телефона? тогда запускаем его прямо оттуда — без единого запроса в интернет
@@ -861,7 +872,7 @@ async function load() {
       if (ok || !missing) break;
     }
     if (!ok) throw lastErr;
-    have[K] = 1; localStorage.setItem('jm_have', JSON.stringify(have)); keepStore(); loadedId = K; history = []; ring(null);
+    have[K] = 1; localStorage.setItem('jm_have', JSON.stringify(have)); keepStore(); loadedId = K; ring(null); if (isPhone && localStorage.getItem('jm_big') == null) setBig(true);
     status(T('ready', { n: mName(m), b: mB(m), s: ((performance.now() - t0) / 1000).toFixed(1), dev: (gpuUsed ? T('gpu') : T('cpu')) + (crossOriginIsolated && usedThreads !== 1 ? ' · 🚀 ' + T('thr', { n: Math.max(1, (navigator.hardwareConcurrency || 2) >> 1) }) : '') }));
     $('q').disabled = false; $('bSend').disabled = false; $('q').focus(); burst = 1;
     if (!history.length) $('hintT').textContent = T('hintReady');
@@ -891,7 +902,7 @@ async function brainInCache(m) {
 }
 async function autoStart() {
   if (!autoOn || wl || busy) return; const m = MODELS.find(x => x.id === sel); if (!m || isOff(m) || !have[key(m.id)]) return;
-  if (!(await brainInCache(m))) { delete have[key(m.id)]; localStorage.setItem('jm_have', JSON.stringify(have)); drawModels(); updBtn(); status(T('autoGone')); return; }
+  if (!(await brainInCache(m))) { if (big) setBig(false); delete have[key(m.id)]; localStorage.setItem('jm_have', JSON.stringify(have)); drawModels(); updBtn(); status(T('autoGone')); return; }
   if (wl || busy) return; status(T('autoGo')); keepStore(); load();
 }
 if (Object.keys(have).length) keepStore();
@@ -908,7 +919,7 @@ async function loadOwn(f) {
       try { await wl.loadModel([f], { n_ctx: isPhone ? 3072 : 8192, ...tr }); ok = true; gpuUsed = tr.n_gpu_layers !== 0; break; }
       catch (e) { lastErr = e; console.error(e); try { await wl.exit(); } catch (_) {} wl = null; if (/memory|alloc|OOM/i.test(String(e && e.message))) break; } }
     if (!ok) throw lastErr;
-    loadedId = 'own' + (/qwen.?3/i.test(f.name) ? '3' : ''); history = []; ring(null);
+    loadedId = 'own' + (/qwen.?3/i.test(f.name) ? '3' : ''); ring(null);
     status(T('ownReady', { n: f.name, s: ((performance.now() - t0) / 1000).toFixed(1), dev: gpuUsed ? T('gpu') : T('cpu') }));
     $('q').disabled = false; $('bSend').disabled = false; $('q').focus(); burst = 1; $('hintT').textContent = T('hintReady');
   } catch (e) {
@@ -1049,6 +1060,59 @@ $('bkTxt').onclick = () => { const a = document.createElement('a'); a.href = URL
 $('bkToMine').onclick = () => { $('bkMine').value = $('bkAll').value; bkPrev(); $('bkTabs').children[1].click(); };
 window.jmBook = { bkParse, bkGrade, bkChapters };
 
+// ================= 💬 УДОБНЫЙ ЧАТ: большой режим, размер букв, сохранение, экран не гаснет =================
+Object.assign(L.ru, { bigOn: '⛶ Большой чат', bigOff: '⬅ Меню', clrB: '🗑 Новый чат', clrQ: 'Начать новый чат? Старые сообщения сотрутся (тетрадка, память и книга останутся).', cutT: '⚠ Ответ прервался: телефон остановил страницу (ушёл в другое приложение или выключил экран).', cutB: '🔁 Спросить ещё раз', notifOn: '🔔 Сообщать: вкл', notifOff: '🔕 Сообщать', notifNo: '⚠ Уведомления запрещены. Разреши их для сайта в настройках Chrome.', notifT: '🤖 Джарвис ответил', awayTip: '📱 Джарвис думает. Если уйдёшь из Chrome или выключишь экран, Android может его остановить — но всё написанное сохранится, и можно будет спросить ещё раз.' });
+Object.assign(L.en, { bigOn: '⛶ Big chat', bigOff: '⬅ Menu', clrB: '🗑 New chat', clrQ: 'Start a new chat? Old messages will be erased (notebook, memory and book stay).', cutT: '⚠ The answer was cut off: the phone paused the page (another app or screen off).', cutB: '🔁 Ask again', notifOn: '🔔 Notify: on', notifOff: '🔕 Notify', notifNo: '⚠ Notifications are blocked. Allow them for this site in Chrome settings.', notifT: '🤖 Jarvis answered', awayTip: '📱 Jarvis is thinking. If you leave Chrome or turn off the screen, Android may pause him — but everything written is saved and you can ask again.' });
+let chatLog = (() => { try { const a = JSON.parse(localStorage.getItem('jm_chat') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } })();
+function chatSave() { try { chatLog = chatLog.slice(-60); localStorage.setItem('jm_chat', JSON.stringify(chatLog.map(x => ({ ...x, t: String(x.t || '').slice(0, 6000) })))); localStorage.setItem('jm_hist', JSON.stringify(history.slice(-10))); } catch (_) {} }
+function chatPush(e) { chatLog.push(e); chatSave(); return e; }
+try { const h = JSON.parse(localStorage.getItem('jm_hist') || '[]'); if (Array.isArray(h)) history.push(...h.filter(x => x && typeof x.content === 'string').slice(-10)); } catch (_) {}
+function cutNote(out, q, e) {
+  const d = document.createElement('span'); d.className = 'cut'; d.textContent = T('cutT'); const b = document.createElement('button'); b.textContent = T('cutB'); d.appendChild(document.createElement('br')); d.appendChild(b); out.appendChild(d);
+  b.onclick = () => { if (!wl) { status(T('needBrain') !== 'needBrain' ? T('needBrain') : T('bkNeedBrain')); return; } if (busy || abort) return; d.remove(); if (e) { delete e.p; chatSave(); } send(q); };
+}
+function chatRestore() {
+  if (!chatLog.length) return; $('hint').style.display = 'none';
+  for (const e of chatLog) {
+    if (e.c === 'me') { const d = document.createElement('div'); d.className = 'msg me'; d.textContent = e.t; $('chat').appendChild(d); continue; }
+    const o = document.createElement('div'); o.className = 'msg ai'; $('chat').appendChild(o);
+    if (e.t) { md(o, e.t); codeBtns(o); } if (e.x) { const s = document.createElement('span'); s.className = 'sp'; s.textContent = e.x; o.appendChild(s); }
+    if (e.p) cutNote(o, e.q || '', e);
+  }
+  if (big) $('chat').scrollTop = 1e9;
+}
+$('bClr').onclick = () => { if (busy || abort) return; if (chatLog.length && !confirm(T('clrQ'))) return; chatLog = []; history.length = 0; chatSave(); for (const m of [...$('chat').querySelectorAll('.msg')]) m.remove(); $('hint').style.display = ''; };
+// ⛶ большой чат на весь экран
+let big = localStorage.getItem('jm_big') ? localStorage.getItem('jm_big') === '1' : false;
+if (big && !Object.keys(have).length) big = false; // мозга ещё нет — сначала нужно меню, чтобы его скачать
+function setBig(v, keep) { big = v; if (!keep) localStorage.setItem('jm_big', v ? '1' : '0'); document.body.classList.toggle('big', v); $('bBig').textContent = v ? T('bigOff') : T('bigOn'); if (v) setTimeout(() => { $('chat').scrollTop = 1e9; }, 50); else $('chatCard').scrollIntoView({ block: 'start' }); }
+$('bBig').onclick = () => setBig(!big);
+new ResizeObserver(() => document.documentElement.style.setProperty('--inpH', document.querySelector('.inp').offsetHeight + 'px')).observe(document.querySelector('.inp'));
+// размер букв
+let fs = +localStorage.getItem('jm_fs') || (isPhone ? 17 : 16);
+const setFs = v => { fs = Math.max(13, Math.min(24, v)); localStorage.setItem('jm_fs', fs); document.documentElement.style.setProperty('--fs', fs + 'px'); };
+$('fsM').onclick = () => setFs(fs - 1); $('fsP').onclick = () => setFs(fs + 1); setFs(fs);
+// экран не гаснет, пока Джарвис думает
+let wakeL = null;
+async function keepAwake(on) {
+  try { if (on && 'wakeLock' in navigator && !wakeL) { wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); } if (!on && wakeL) { await wakeL.release(); wakeL = null; } } catch (_) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && abort) keepAwake(true); if (document.visibilityState === 'hidden' && abort) chatSave(); });
+// 🔔 уведомление, когда ответ готов (если ты в другом приложении)
+let notifOn = localStorage.getItem('jm_notif') === '1' && 'Notification' in window && Notification.permission === 'granted';
+const drawNotif = () => { $('bNotif').textContent = notifOn ? T('notifOn') : T('notifOff'); };
+$('bNotif').onclick = async () => {
+  if (!('Notification' in window)) { status(T('notifNo')); return; }
+  if (!notifOn) { const p = await Notification.requestPermission().catch(() => 'denied'); if (p !== 'granted') { status(T('notifNo')); return; } notifOn = true; } else notifOn = false;
+  localStorage.setItem('jm_notif', notifOn ? '1' : '0'); drawNotif();
+};
+function doneNotify(text) {
+  if (!notifOn || document.visibilityState === 'visible') return;
+  try { navigator.serviceWorker.ready.then(r => r.showNotification(T('notifT'), { body: text.replace(/\s+/g, ' ').slice(0, 140), tag: 'jm-answer', icon: 'jarvis-192.png' })).catch(() => {}); } catch (_) {}
+}
+let tipShown = false;
+setInterval(() => { if (abort && !tipShown && !bkRun) { const o = [...document.querySelectorAll('.msg.ai')].pop(); if (o && o.querySelector('.dots') && document.visibilityState === 'visible') { tipShown = true; status(T('awayTip')); } } }, 12000);
+
 // ================= ЧАТ =================
 function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (text != null) d.textContent = text; $('chat').appendChild(d); if (cls === 'me') d.scrollIntoView({ block: 'center', behavior: 'smooth' }); return d; }
 const unthink = t => t.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g, '').replace(/^\s+/, '');
@@ -1085,6 +1149,7 @@ async function send(text) {
   if (!text) text = T('attAsk');
   $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px';
   const me = bubble('me', text);
+  const logA = chatPush({ c: 'me', t: a ? `[${a.icon} ${a.name}] ${text}` : text }) && chatPush({ c: 'ai', t: '', p: 1, q: text }); keepAwake(true); let lastSave = 0;
   const memNew = memLearn(text), tools = runTools(text), lessons = lsOn && !(a && a.kind !== 'text') ? lsFind(text, 2) : [];
   if (a) { const h = a.kind === 'image' ? Object.assign(document.createElement('img'), { className: 'ph', src: a.url }) : Object.assign(document.createElement('span'), { className: 'fl', textContent: a.icon + ' ' + a.name }); me.prepend(h); if (a.kind !== 'image') me.insertBefore(document.createElement('br'), h.nextSibling); att = null; showAtt(); }
   if (history.length > 10) history.splice(0, history.length - 4); // редко и сразу много — чтобы начало разговора оставалось в памяти движка
@@ -1129,14 +1194,14 @@ async function send(text) {
     const tt = d.lastChild; tt.textContent = r.th; if (live) tt.scrollTop = 1e9;
     md(b, fin && !r.ans ? T('thCut') : r.ans);
   };
-  const paint = () => { raf = 0; render(false); if (out.getBoundingClientRect().bottom > innerHeight - 80) $('down').classList.add('on'); };
+  const paint = () => { raf = 0; const ch = $('chat'), stick = big && ch.scrollHeight - ch.scrollTop - ch.clientHeight < 140; render(false); if (stick) ch.scrollTop = ch.scrollHeight; else if (out.getBoundingClientRect().bottom > innerHeight - 80) $('down').classList.add('on'); };
   try {
     await wl.createChatCompletion({
       messages: [{ role: 'system', content: sysX }, ...msgs],
       max_tokens: think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : isPhone ? 260 : 400, temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
       ...(qwen3 ? { chat_template_kwargs: { enable_thinking: think } } : {}),
       stream: true, abortSignal: abort.signal,
-      onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) t0 = performance.now(); n++; acc += c; kick = 1; if (!raf) raf = requestAnimationFrame(paint); } },
+      onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) t0 = performance.now(); n++; acc += c; kick = 1; if (!raf) raf = requestAnimationFrame(paint); if (performance.now() - lastSave > 1200) { lastSave = performance.now(); logA.t = splitThink(acc).ans; chatSave(); } } },
     });
   } catch (e) { if (!(e && (e.name === 'AbortError' || /abort/i.test(e.message)))) { acc += (acc ? '\n' : '') + T('err') + ' ' + (e.message || e); } }
   clearInterval(tick); if (raf) cancelAnimationFrame(raf);
@@ -1149,10 +1214,12 @@ async function send(text) {
   const s = document.createElement('span'); s.className = 'sp'; s.textContent = (n ? '⏱ ' + T('ft', { s: ((t0 - tq) / 1000).toFixed(1) }) + ' · ' : '') + (sp ? T('tps', { v: sp.toFixed(1) }) : ''); out.appendChild(s);
   if (hits.length) { const r = document.createElement('span'); r.className = 'src'; r.textContent = T('fromKB') + ': ' + hits.map(a => a[1]).join(', '); out.appendChild(r); }
   history.push({ role: 'assistant', content: acc });
+  logA.t = acc; logA.x = s.textContent; delete logA.p; if (!n || /^⚠/.test(acc)) logA.p = 1; chatSave(); keepAwake(false); if (acc) doneNotify(acc);
   if (acc && !/^⚠/.test(acc)) fbBar(out, text, acc);
   abort = null; talking = 0; $('bSend').textContent = '➤';
 }
-$('down').onclick = () => { $('down').classList.remove('on'); scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); };
+$('down').onclick = () => { $('down').classList.remove('on'); if (big) $('chat').scrollTo({ top: $('chat').scrollHeight, behavior: 'smooth' }); else scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); };
+$('chat').addEventListener('scroll', () => { const ch = $('chat'); if (ch.scrollHeight - ch.scrollTop - ch.clientHeight < 100) $('down').classList.remove('on'); }, { passive: true });
 addEventListener('scroll', () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 100) $('down').classList.remove('on'); }, { passive: true });
 $('bSend').onclick = () => { if (abort) abort.abort(); else send(); };
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
@@ -1167,6 +1234,7 @@ function net() { $('net').textContent = navigator.onLine ? T('on') : T('off'); }
 addEventListener('online', net); addEventListener('offline', net);
 let kick = 0, talking = 0, burst = 0;
 applyLang();
+chatRestore(); setBig(big, true);
 (async () => { try { if (navigator.gpu) { const a = await navigator.gpu.requestAdapter(); gpuOK = !!a && !isPhone; } } catch (e) {} drawModels(); updBtn();
   setTimeout(autoStart, !crossOriginIsolated && 'serviceWorker' in navigator && !sessionStorage.getItem('jm_coi') ? 2500 : 300); })();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
