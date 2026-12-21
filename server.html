@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сервер для ИИ: что нужно и сколько стоит</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8f4ff;background:#060c18;background-image:radial-gradient(ellipse at 10% -10%,rgba(60,140,255,.22),transparent 55%),radial-gradient(ellipse at 100% 40%,rgba(255,170,60,.12),transparent 50%)}
+.wrap{max-width:900px;margin:0 auto;padding:18px 14px 50px}
+h1{font-size:clamp(26px,7vw,38px);line-height:1.1;margin:6px 0 6px;background:linear-gradient(90deg,#7fd4ff,#ffd36b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#9fb6cc;margin:0 0 14px}
+.warn{background:rgba(255,190,80,.1);border:1px solid rgba(255,190,80,.35);border-radius:14px;padding:10px 12px;font-size:14px;color:#ffe2a8;margin:0 0 16px}
+h2{font-size:20px;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.c{background:rgba(14,28,50,.92);border:1px solid rgba(120,190,255,.18);border-radius:18px;padding:12px;display:flex;flex-direction:column}
+.c.big{border-color:rgba(255,200,90,.45);background:linear-gradient(160deg,rgba(60,45,15,.6),rgba(14,28,50,.95))}
+.c svg{width:100%;height:120px;display:block;background:rgba(0,0,0,.25);border-radius:12px;margin-bottom:10px}
+.c b.t{font-size:16.5px}
+.c .why{color:#9fb6cc;font-size:14px;margin:3px 0 10px;flex:1}
+.p{align-self:flex-start;font-weight:700;font-size:15px;color:#1a1200;background:linear-gradient(90deg,#ffd36b,#ffab4a);border-radius:10px;padding:4px 10px}
+.p.free{background:linear-gradient(90deg,#6dffb0,#2fd39a);color:#022012}
+.p.mon{background:linear-gradient(90deg,#ff9b9b,#ff6f8a);color:#2a0008}
+.n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#1d3a66;font-size:13px;margin-right:6px;vertical-align:2px}
+.sum{display:grid;gap:8px;margin-top:10px}
+.sum div{display:flex;justify-content:space-between;gap:10px;background:rgba(14,28,50,.92);border:1px solid rgba(120,190,255,.18);border-radius:12px;padding:10px 12px}
+.sum div.tot{border-color:#ffd36b;font-size:18px}
+.sum b{color:#ffd36b;text-align:right}
+.cloud{margin-top:16px;background:rgba(80,180,255,.1);border:1px solid rgba(80,180,255,.35);border-radius:16px;padding:12px 14px}
+footer{color:#6f87a0;font-size:12.5px;margin-top:24px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🏢 Сервер для ИИ: что нужно и сколько стоит</h1>
+<p class="lead">Это сервер с 8 серверными видеокартами. На нём работают самые большие открытые ИИ в мире. Здесь всё, что нужно, с картинками и ценами.</p>
+<div class="warn">⚠ Цены <b>очень примерные</b> (США, конец 2026). Сейчас всё подорожало из-за ИИ. Покупки только вместе с родителями 🙂</div>
+
+<h2>⭐ Главное</h2>
+<div class="grid">
+ <div class="c big">
+  <svg viewBox="0 0 240 120"><g fill="#12304f" stroke="#6fc8ff" stroke-width="1.5"><rect x="14" y="20" width="212" height="18" rx="3"/><rect x="14" y="42" width="212" height="18" rx="3"/><rect x="14" y="64" width="212" height="18" rx="3"/><rect x="14" y="86" width="212" height="18" rx="3"/></g><g fill="#2a5a8a">
+  <circle cx="40" cy="29" r="6"/><circle cx="60" cy="29" r="6"/><circle cx="40" cy="51" r="6"/><circle cx="60" cy="51" r="6"/><circle cx="40" cy="73" r="6"/><circle cx="60" cy="73" r="6"/><circle cx="40" cy="95" r="6"/><circle cx="60" cy="95" r="6"/></g>
+  <g fill="#ffd36b"><rect x="180" y="25" width="38" height="8" rx="2"/><rect x="180" y="47" width="38" height="8" rx="2"/><rect x="180" y="69" width="38" height="8" rx="2"/><rect x="180" y="91" width="38" height="8" rx="2"/></g><text x="120" y="14" fill="#ffd36b" font-size="11" text-anchor="middle" font-family="system-ui" font-weight="700">× 8 видеокарт (по 80 ГБ)</text></svg>
+  <b class="t"><span class="n">1</span>8 серверных видеокарт</b>
+  <div class="why">Это мозг сервера: на них ИИ думает и учится. Вместе у них 640 ГБ памяти. Каждая стоит как машина.</div>
+  <span class="p">~$200 000–300 000</span>
+ </div>
+</div>
+
+<h2>🖥 Сам сервер</h2>
+<div class="grid">
+ <div class="c"><svg viewBox="0 0 240 120"><rect x="20" y="14" width="200" height="92" rx="6" fill="#0f3a2a" stroke="#5fe0a0" stroke-width="1.5"/><g fill="#1c5c42" stroke="#5fe0a0"><rect x="34" y="26" width="34" height="22" rx="3"/><rect x="74" y="26" width="34" height="22" rx="3"/><rect x="132" y="26" width="34" height="22" rx="3"/><rect x="172" y="26" width="34" height="22" rx="3"/><rect x="34" y="72" width="34" height="22" rx="3"/><rect x="74" y="72" width="34" height="22" rx="3"/><rect x="132" y="72" width="34" height="22" rx="3"/><rect x="172" y="72" width="34" height="22" rx="3"/></g><rect x="100" y="52" width="40" height="16" rx="3" fill="#ffd36b"/><g stroke="#9fffd0" stroke-width="1.2" opacity=".8"><path d="M51 48V60H100M91 48V56H100M149 48V56H140M189 48V60H140M51 72V64H100M91 72V68H100M149 72V68H140M189 72V64H140"/></g></svg>
+  <b class="t"><span class="n">2</span>Плата с «мостами» (NVSwitch)</b><div class="why">Соединяет 8 видеокарт супербыстрыми дорожками, чтобы они работали как один большой мозг.</div><span class="p">обычно вместе с видеокартами</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><rect x="16" y="34" width="208" height="52" rx="5" fill="#1b2433" stroke="#8aa4c4" stroke-width="1.5"/><g fill="#0c121c">
+  <rect x="26" y="44" width="100" height="32" rx="3"/></g><g stroke="#3a4a60" stroke-width="2"><path d="M32 48v24M40 48v24M48 48v24M56 48v24M64 48v24M72 48v24M80 48v24M88 48v24M96 48v24M104 48v24M112 48v24M120 48v24"/></g><circle cx="200" cy="60" r="5" fill="#5fe0a0"/><circle cx="184" cy="60" r="5" fill="#6fc8ff"/><rect x="140" y="52" width="30" height="16" rx="2" fill="#2a3446"/></svg>
+  <b class="t"><span class="n">3</span>Корпус сервера</b><div class="why">Металлическая коробка, в которую всё вставляется. Внутри очень много вентиляторов.</div><span class="p">обычно вместе с платой</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><g transform="translate(40 18)"><rect width="76" height="76" rx="8" fill="#2a2f3a" stroke="#c9d3e0" stroke-width="1.5"/><rect x="14" y="14" width="48" height="48" rx="4" fill="#9aa6b8"/><text x="38" y="44" font-size="11" text-anchor="middle" fill="#1b2433" font-family="system-ui" font-weight="800">CPU</text></g><g transform="translate(126 18)"><rect width="76" height="76" rx="8" fill="#2a2f3a" stroke="#c9d3e0" stroke-width="1.5"/><rect x="14" y="14" width="48" height="48" rx="4" fill="#9aa6b8"/><text x="38" y="44" font-size="11" text-anchor="middle" fill="#1b2433" font-family="system-ui" font-weight="800">CPU</text></g></svg>
+  <b class="t"><span class="n">4</span>2 серверных процессора</b><div class="why">Управляют всем: дают видеокартам задания и данные.</div><span class="p">~$5 000–20 000</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><g fill="#123a2a" stroke="#5fe0a0" stroke-width="1.2"><rect x="18" y="16" width="204" height="18" rx="2"/><rect x="18" y="40" width="204" height="18" rx="2"/><rect x="18" y="64" width="204" height="18" rx="2"/><rect x="18" y="88" width="204" height="18" rx="2"/></g><g fill="#0a0f14"><rect x="28" y="20" width="22" height="10"/><rect x="56" y="20" width="22" height="10"/><rect x="84" y="20" width="22" height="10"/><rect x="134" y="20" width="22" height="10"/><rect x="162" y="20" width="22" height="10"/><rect x="190" y="20" width="22" height="10"/><rect x="28" y="44" width="22" height="10"/><rect x="56" y="44" width="22" height="10"/><rect x="84" y="44" width="22" height="10"/><rect x="134" y="44" width="22" height="10"/><rect x="162" y="44" width="22" height="10"/><rect x="190" y="44" width="22" height="10"/><rect x="28" y="68" width="22" height="10"/><rect x="56" y="68" width="22" height="10"/><rect x="84" y="68" width="22" height="10"/><rect x="134" y="68" width="22" height="10"/><rect x="162" y="68" width="22" height="10"/><rect x="190" y="68" width="22" height="10"/><rect x="28" y="92" width="22" height="10"/><rect x="56" y="92" width="22" height="10"/><rect x="84" y="92" width="22" height="10"/><rect x="134" y="92" width="22" height="10"/><rect x="162" y="92" width="22" height="10"/><rect x="190" y="92" width="22" height="10"/></g><g fill="#ffd36b"><rect x="114" y="30" width="12" height="4"/><rect x="114" y="54" width="12" height="4"/><rect x="114" y="78" width="12" height="4"/><rect x="114" y="102" width="12" height="4"/></g></svg>
+  <b class="t"><span class="n">5</span>Оперативка 1–2 ТБ</b><div class="why">Это 1000–2000 ГБ, у тебя дома 16. Держит данные под рукой у видеокарт.</div><span class="p">~$20 000–60 000+</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><g fill="#1a1f2b" stroke="#b38cff" stroke-width="1.4"><rect x="20" y="30" width="60" height="60" rx="6"/><rect x="90" y="30" width="60" height="60" rx="6"/><rect x="160" y="30" width="60" height="60" rx="6"/></g><g fill="#b38cff"><rect x="30" y="74" width="40" height="6" rx="2"/><rect x="100" y="74" width="40" height="6" rx="2"/><rect x="170" y="74" width="40" height="6" rx="2"/></g><g fill="#d9c7ff" font-family="system-ui" font-size="11" font-weight="700" text-anchor="middle"><text x="50" y="60">SSD</text><text x="120" y="60">SSD</text><text x="190" y="60">SSD</text></g></svg>
+  <b class="t"><span class="n">6</span>Быстрые диски 15–30 ТБ</b><div class="why">Хранят мозги и данные. Один большой мозг весит 400–700 ГБ.</div><span class="p">~$5 000–15 000</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><g fill="#262b35" stroke="#ffb84d" stroke-width="1.4"><rect x="24" y="22" width="88" height="76" rx="6"/><rect x="128" y="22" width="88" height="76" rx="6"/></g><g fill="none" stroke="#ffb84d" stroke-width="1.5"><circle cx="68" cy="60" r="24"/><circle cx="172" cy="60" r="24"/></g><g stroke="#ffb84d" stroke-width="3"><path d="M68 40v40M48 60h40M172 40v40M152 60h40"/></g><path d="M118 14l-8 16h8l-6 16 14-20h-8l6-12z" fill="#ffd36b"/></svg>
+  <b class="t"><span class="n">7</span>Блоки питания</b><div class="why">Сервер ест ~10 000 Вт, как 10 чайников сразу. Нужно несколько мощных блоков.</div><span class="p">обычно в комплекте</span></div>
+</div>
+
+<h2>🏠 Комната для сервера</h2>
+<div class="grid">
+ <div class="c"><svg viewBox="0 0 240 120"><rect x="70" y="14" width="100" height="92" rx="8" fill="#1d2a1f" stroke="#7dff9a" stroke-width="1.5"/><rect x="104" y="6" width="12" height="10" rx="2" fill="#7dff9a"/><rect x="124" y="6" width="12" height="10" rx="2" fill="#7dff9a"/><g fill="#7dff9a"><rect x="84" y="80" width="72" height="14" rx="3"/><rect x="84" y="62" width="72" height="14" rx="3"/><rect x="84" y="44" width="72" height="14" rx="3" opacity=".55"/><rect x="84" y="26" width="72" height="14" rx="3" opacity=".25"/></g></svg>
+  <b class="t"><span class="n">8</span>ИБП (большой аккумулятор)</b><div class="why">Если выключат свет, сервер не упадёт и ничего не испортится.</div><span class="p">~$5 000–15 000</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><rect x="80" y="18" width="80" height="84" rx="10" fill="#2a2f3a" stroke="#e0e6ef" stroke-width="1.5"/><g fill="#0c121c"><rect x="98" y="36" width="12" height="22" rx="3"/><rect x="130" y="36" width="12" height="22" rx="3"/><circle cx="120" cy="78" r="7"/></g><path d="M20 60 C40 40, 50 80, 80 60" stroke="#ffd36b" stroke-width="4" fill="none"/><path d="M160 60 C190 40, 200 80, 224 60" stroke="#ffd36b" stroke-width="4" fill="none"/><path d="M118 0l-8 14h8l-6 14 14-18h-8l6-10z" fill="#ffd36b"/></svg>
+  <b class="t"><span class="n">9</span>Специальная проводка</b><div class="why">Обычная розетка такое не выдержит, нужен электрик и толстые провода.</div><span class="p">~$2 000–10 000</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><rect x="30" y="20" width="180" height="50" rx="10" fill="#e9f3ff" stroke="#9fd0ff" stroke-width="1.5"/><g stroke="#9fb6cc" stroke-width="2"><path d="M46 56h148M46 62h148"/></g><g stroke="#6fc8ff" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M60 80c6 8-6 14 0 22M100 80c6 8-6 14 0 22M140 80c6 8-6 14 0 22M180 80c6 8-6 14 0 22"/></g><text x="120" y="44" font-size="13" text-anchor="middle" fill="#3a6a9a" font-family="system-ui" font-weight="700">❄ ❄ ❄</text></svg>
+  <b class="t"><span class="n">10</span>Мощный кондиционер</b><div class="why">Сервер греется как печка и гудит как пылесос. Нужна отдельная прохладная комната.</div><span class="p">~$3 000–10 000</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><rect x="72" y="6" width="96" height="108" rx="5" fill="#10151f" stroke="#8aa4c4" stroke-width="1.5"/><g fill="#1f2a3a" stroke="#4a6a8a"><rect x="80" y="14" width="80" height="14" rx="2"/><rect x="80" y="32" width="80" height="14" rx="2"/><rect x="80" y="50" width="80" height="30" rx="2"/><rect x="80" y="84" width="80" height="14" rx="2"/></g><g fill="#5fe0a0"><circle cx="150" cy="21" r="2.5"/><circle cx="150" cy="39" r="2.5"/><circle cx="150" cy="65" r="2.5"/><circle cx="150" cy="91" r="2.5"/></g><g fill="#ffd36b"><circle cx="142" cy="65" r="2.5"/></g></svg>
+  <b class="t"><span class="n">11</span>Серверный шкаф (стойка)</b><div class="why">Высокий шкаф, куда сервер вставляется как ящик.</div><span class="p">~$1 000–3 000</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><rect x="40" y="46" width="160" height="28" rx="5" fill="#1b2433" stroke="#6fc8ff" stroke-width="1.5"/><g fill="#0a0f14"><rect x="52" y="54" width="14" height="12"/><rect x="72" y="54" width="14" height="12"/><rect x="92" y="54" width="14" height="12"/><rect x="112" y="54" width="14" height="12"/><rect x="132" y="54" width="14" height="12"/></g><g fill="#5fe0a0"><circle cx="170" cy="60" r="3"/><circle cx="182" cy="60" r="3"/></g><g stroke="#6fc8ff" stroke-width="3" fill="none"><path d="M59 54V30C59 20 40 20 30 14M79 54V24C79 14 100 10 110 6M119 54V30c0-10 30-12 50-20M139 74v20c0 10 30 14 60 16"/></g></svg>
+  <b class="t"><span class="n">12</span>Быстрая сеть и интернет</b><div class="why">Чтобы данные быстро бегали, а люди могли пользоваться ИИ через интернет.</div><span class="p">~$2 000–10 000</span></div>
+</div>
+
+<h2>🔁 Каждый месяц</h2>
+<div class="grid">
+ <div class="c"><svg viewBox="0 0 240 120"><circle cx="120" cy="52" r="30" fill="#fff3b0" stroke="#ffd36b" stroke-width="2"/><rect x="106" y="82" width="28" height="16" rx="3" fill="#8aa4c4"/><path d="M110 104h20" stroke="#8aa4c4" stroke-width="4" stroke-linecap="round"/><path d="M112 70l8-14 8 14" stroke="#ffab4a" stroke-width="2.5" fill="none"/><g stroke="#ffd36b" stroke-width="3" stroke-linecap="round"><path d="M70 52h-14M184 52h-14M120 14V2M86 20l-9-9M154 20l9-9"/></g></svg>
+  <b class="t"><span class="n">13</span>Электричество</b><div class="why">Сервер работает круглосуточно, а свет нужен ещё и для кондиционера.</div><span class="p mon">~$1 000+ в месяц</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><circle cx="120" cy="40" r="20" fill="#ffd9b0"/><path d="M98 34c2-16 42-16 44 0" fill="#ffab4a"/><rect x="96" y="28" width="48" height="6" rx="3" fill="#ffab4a"/><path d="M84 110c0-28 16-42 36-42s36 14 36 42z" fill="#2f6fd6"/><g transform="translate(150 70) rotate(30)"><rect x="0" y="0" width="8" height="34" rx="3" fill="#c9d3e0"/><circle cx="4" cy="0" r="8" fill="none" stroke="#c9d3e0" stroke-width="5"/></g><circle cx="113" cy="40" r="2" fill="#333"/><circle cx="127" cy="40" r="2" fill="#333"/><path d="M114 48q6 4 12 0" stroke="#333" stroke-width="1.8" fill="none"/></svg>
+  <b class="t"><span class="n">14</span>Инженер</b><div class="why">Человек, который всё настраивает и чинит, когда что-то ломается.</div><span class="p mon">зарплата каждый месяц</span></div>
+ <div class="c"><svg viewBox="0 0 240 120"><rect x="34" y="14" width="172" height="92" rx="8" fill="#0c121c" stroke="#5fe0a0" stroke-width="1.5"/><rect x="34" y="14" width="172" height="16" rx="8" fill="#163a2a"/><g fill="#ff6f8a"><circle cx="46" cy="22" r="3"/></g><g fill="#ffd36b"><circle cx="56" cy="22" r="3"/></g><g fill="#5fe0a0"><circle cx="66" cy="22" r="3"/></g><g font-family="ui-monospace,monospace" font-size="11" fill="#9fffd0"><text x="46" y="48">$ vllm serve мозг</text><text x="46" y="66">✓ модель загружена</text><text x="46" y="84" fill="#ffd36b">🤖 Привет! Чем помочь?</text></g></svg>
+  <b class="t"><span class="n">15</span>Программы</b><div class="why">Linux, vLLM, llama.cpp и сами мозги с Hugging Face. Всё бесплатное!</div><span class="p free">$0 ✅</span></div>
+</div>
+
+<h2>🧾 Итого</h2>
+<div class="sum">
+ <div><span>🎮 8 видеокарт</span><b>~$200 000–300 000</b></div>
+ <div><span>🖥 Всё остальное (пункты 2–12)</span><b>~$50 000–150 000</b></div>
+ <div class="tot"><span>💰 Всего сразу</span><b>~$250 000–450 000</b></div>
+ <div><span>🔁 Каждый месяц</span><b>свет ~$1 000+ и инженер</b></div>
+</div>
+<div class="cloud">☁️ <b>Поэтому почти все арендуют по часам.</b> Платишь только за время, а сервер, свет, кондиционер и починка — забота дата-центра. Ты просто заходишь через интернет 😎</div>
+<footer>Нарисовано для тебя · цены примерные, конец 2026</footer>
+</div>
+</body>
+</html>
