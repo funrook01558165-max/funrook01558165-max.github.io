@@ -119,6 +119,14 @@ table.res th{background:#1b1b1b}
 .prog{height:8px;background:#222;border-radius:9px;overflow:hidden;margin:8px 0}
 .prog i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:14px;font-weight:700;z-index:99;display:none;max-width:90vw}
+.errbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:98;background:#2a0f12;border:1px solid #ff6b6b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:none;max-width:840px;margin:0 auto}
+.errbar.on{display:block;animation:eb .25s ease-out}
+@keyframes eb{from{transform:translateY(30px);opacity:0}}
+.errbar b{color:#ff9b9b}
+.errbar .em{font:12.5px/1.45 ui-monospace,monospace;color:#ffd6d6;margin:6px 0 8px;white-space:pre-wrap;max-height:120px;overflow:auto}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sugg button{background:#151b22;border:1px solid #2a3a4a;border-radius:999px;padding:6px 11px;font-size:13px;color:#cfeaff}
+.mic.on{background:#ff4d6d;color:#fff}
 @media (max-width:380px){.tile b{font-size:18px}.tile{padding:16px 14px}}
 </style>
 </head>
@@ -142,7 +150,8 @@ table.res th{background:#1b1b1b}
     <button class="tile" data-go="learn"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/></svg><b>Обучение</b><span>Уроки и практика</span></button>
     <button class="tile wide prot" data-go="pro"><svg viewBox="0 0 24 24" style="stroke:var(--pro)"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><div><b>PRO режим</b><br><span>Автономная разработка: даёшь задачу — он сам планирует, пишет файлы, тестирует и чинит</span></div></button>
   </div>
-  <p class="mut small" style="margin-top:16px">🧠 Работает прямо в телефоне, без интернета (после скачивания мозга). Код и проекты хранятся только у тебя в браузере.</p>
+  <button class="gh" id="bugRep" style="margin-top:14px;width:100%">🐞 Что-то не работает? Сообщить об ошибке</button>
+  <p class="mut small" style="margin-top:12px">🧠 Работает прямо в телефоне, без интернета (после скачивания мозга). Код и проекты хранятся только у тебя в браузере.</p>
 </section>
 
 <!-- ЧАТ -->
@@ -150,10 +159,10 @@ table.res th{background:#1b1b1b}
   <div class="row" style="margin-bottom:10px">
     <span class="mut small">Объяснять:</span>
     <select id="lvl"><option value="0">🐣 Новичок</option><option value="1" selected>🙂 Средний</option><option value="2">😎 Профи</option></select>
-    <button class="gh sm" id="chatNew">🧹 Новый чат</button>
+    <button class="gh sm" id="chatNew">🧹 Новый чат</button><button class="gh sm" id="ttsB">🔇 Озвучка</button>
   </div>
   <div id="chat"></div>
-  <div class="composer"><textarea id="q" rows="1" placeholder="Например: сделай калькулятор на HTML"></textarea><button class="send" id="qSend">➤</button></div>
+  <div class="composer"><button class="send mic" id="micB" style="background:#1d1d1d;color:#fff;border:1px solid #333">🎤</button><textarea id="q" rows="1" placeholder="Поболтай со мной или скажи, что сделать"></textarea><button class="send" id="qSend">➤</button></div>
 </section>
 
 <!-- ПРОЕКТЫ -->
@@ -253,15 +262,53 @@ SELECT * FROM ученики;</textarea>
 <div class="modal" id="md"><div class="sheet"><h3><span id="mdT"></span><button class="gh sm" id="mdX">✕</button></h3><div id="mdB"></div></div></div>
 <div id="pv"><div class="bar"><button class="gh" id="pvX">✕ Закрыть</button><span class="mut small" id="pvT">Просмотр</span><span style="flex:1"></span><button class="gh sm" id="pvR">⟳</button></div><iframe id="pvF" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock"></iframe></div>
 <div class="toast" id="toast"></div>
+<div class="errbar" id="errbar"><div class="row"><b id="ebT" style="flex:1">⚠ Ошибка</b><button class="gh sm" id="ebX">✕</button></div><div class="em" id="ebM"></div><div class="row"><button class="btn" id="ebCopy" style="padding:9px 14px">📋 Скопировать отчёт</button><button class="gh sm" id="ebFix" hidden>🛠 Исправить сам</button><span class="mut small" id="ebN"></span></div></div>
 <iframe id="eng" title="мозг" style="position:fixed;width:1px;height:1px;left:-10px;top:-10px;border:0;opacity:0" aria-hidden="true"></iframe>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+// ======================= 🚨 ЛОВУШКА ОШИБОК =======================
+// любая ошибка страницы сразу видна на экране + готовый отчёт, который можно скопировать и прислать
+const CODER_VER = 2;
+const ACT = [], ERRS = [];
+const act = t => { ACT.push(new Date().toLocaleTimeString('ru-RU') + ' ' + t); if (ACT.length > 25) ACT.shift(); };
+document.addEventListener('click', e => { const b = e.target.closest('button,[data-go],a'); if (b) act('нажата «' + ((b.querySelector('b') || b).textContent || b.id || b.dataset.go || '').trim().replace(/\s+/g, ' ').slice(0, 40) + '»' + (b.id ? ' #' + b.id : '')); }, true);
+function where(stack) { const l = String(stack || '').split('\n').map(x => x.trim()).filter(x => /^at /.test(x)).slice(0, 4); return l.map(x => x.replace(/https?:\/\/[^ )]*\/(coder\.html)/, '$1').replace(/\(?(blob|data):[^)]*\)?/, '(рабочий поток)')).join('\n'); }
+function report(extra) {
+  return ['=== ОТЧЁТ ДЖАРВИС КОДЕР (версия ' + CODER_VER + ') ===', new Date().toString(), 'Телефон: ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 120), 'Экран: ' + (typeof view !== 'undefined' ? view : '?') + ' · мозг: ' + (typeof brainSel !== 'undefined' ? brainSel : '?') + ' (' + (typeof E !== 'undefined' ? E.st : '?') + ')' + ' · PRO: ' + (localStorage.getItem('jc_pro') === '1' ? 'да' : 'нет'),
+    extra ? '\n--- Что случилось ---\n' + extra : '', '\n--- Ошибки ---', ERRS.length ? ERRS.slice(-6).map(e => e.t + ' ' + e.m + (e.w ? '\n' + e.w : '')).join('\n\n') : 'нет', '\n--- Последние действия ---', ACT.slice(-12).join('\n') || 'нет'].join('\n');
+}
+let ebFixFn = null;
+function showErr(title, msg, fix) {
+  $('ebT').textContent = title; $('ebM').textContent = msg; $('errbar').classList.add('on');
+  $('ebN').textContent = ERRS.length > 1 ? 'ошибок: ' + ERRS.length : '';
+  ebFixFn = fix || null; $('ebFix').hidden = !fix;
+}
+function pageErr(m, stack) {
+  m = String(m || 'неизвестная ошибка'); if (/ResizeObserver|Script error\.?$/.test(m)) return;
+  const last = ERRS[ERRS.length - 1]; if (last && last.m === m && Date.now() - last.at < 3000) return;
+  ERRS.push({ t: new Date().toLocaleTimeString('ru-RU'), at: Date.now(), m, w: where(stack) }); if (ERRS.length > 20) ERRS.shift();
+  const lastAct = ACT[ACT.length - 1] || '';
+  showErr('⚠ Ошибка в Кодере — что-то сломалось', m + (lastAct ? '\nПосле: ' + lastAct.replace(/^\S+ /, '') : '') + '\n\nНажми «Скопировать отчёт» и пришли его — исправлю.');
+}
+addEventListener('error', e => { if (e.target && e.target !== window && (e.target.src || e.target.href)) return pageErr('не загрузился файл: ' + (e.target.src || e.target.href)); pageErr(e.message, e.error && e.error.stack); }, true);
+addEventListener('unhandledrejection', e => { const r = e.reason; if (r && /abort|stopped|остановлено/i.test(String(r.message || r))) return; pageErr((r && r.message) || r, r && r.stack); });
+
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth < 700;
 function toast(t, ms = 1800) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms); }
+
+$('ebX').onclick = () => $('errbar').classList.remove('on');
+$('ebFix').onclick = () => { $('errbar').classList.remove('on'); ebFixFn && ebFixFn(); };
+async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (_) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); return ok; } }
+$('ebCopy').onclick = async () => { const ok = await copyText(ebFixFn ? '=== ОШИБКА В МОЁМ ПРОЕКТЕ ===\n' + $('ebM').textContent : report()); toast(ok ? '📋 Скопировано! Вставь в чат' : '⚠ Не скопировалось — выдели текст вручную'); };
+$('bugRep').onclick = () => {
+  sheet('🐞 Сообщить об ошибке', `<p class="small mut" style="margin-top:0">Опиши, что не работает (например: «кнопка ▶ Запуск ничего не делает»). Я соберу отчёт с последними действиями и ошибками.</p><textarea id="brT" rows="3" placeholder="Что сломалось?"></textarea><button class="btn" id="brC" style="margin-top:10px;width:100%">📋 Скопировать отчёт</button><pre class="out" id="brP" style="max-height:200px"></pre>`);
+  const upd = () => $('brP').textContent = report($('brT').value.trim()); upd(); $('brT').oninput = upd;
+  $('brC').onclick = async () => { const ok = await copyText(report($('brT').value.trim())); toast(ok ? '📋 Скопировано! Вставь в чат' : '⚠ Выдели текст вручную'); };
+};
 
 // ======================= ЯЗЫКИ =======================
 const LANGS = [
@@ -431,7 +478,10 @@ function bundleWeb(files, entry) {
   return html.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi, (m, h) => { const c = find(h); return c != null ? `<style>\n${c}\n</style>` : m; })
     .replace(/<script([^>]*)\ssrc=["']([^"':]+\.js)["']([^>]*)><\/script>/gi, (m, a, h, b) => { const c = find(h); return c != null ? `<script${a}${b}>\n${c.replace(/<\/script/gi, '<\\/script')}\n<\/script>` : m; });
 }
-function preview(html, title) { $('pvT').textContent = title || 'Просмотр'; $('pvF').srcdoc = /<meta[^>]+viewport/i.test(html) ? html : html.replace(/<head[^>]*>|^/i, m => m + '<meta name="viewport" content="width=device-width,initial-scale=1">'); $('pv').classList.add('on'); preview.last = html; }
+const PV_HOOK = `<script>(()=>{const s=(m,l)=>parent.postMessage({jcPv:1,m:String(m).slice(0,300),l},'*');onerror=(m,u,l)=>s(m,l);addEventListener('unhandledrejection',e=>s('Promise: '+(e.reason&&e.reason.message||e.reason)));const ce=console.error;console.error=(...a)=>{s(a.join(' '));ce(...a)};})()<\/script>`;
+let pvFix = null;
+addEventListener('message', e => { if (!e.data || !e.data.jcPv || e.source !== $('pvF').contentWindow) return; const m = e.data.m + (e.data.l ? ' (строка ' + e.data.l + ')' : ''); showErr('🐞 Ошибка в твоём проекте', m, pvFix ? () => pvFix(m) : null); });
+function preview(html, title, fix) { pvFix = fix || null; $('pvT').textContent = title || 'Просмотр'; html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + PV_HOOK) : PV_HOOK + html; $('pvF').srcdoc = /<meta[^>]+viewport/i.test(html) ? html : html.replace(/<head[^>]*>|^/i, m => m + '<meta name="viewport" content="width=device-width,initial-scale=1">'); $('pv').classList.add('on'); preview.last = html; }
 $('pvX').onclick = () => { $('pv').classList.remove('on'); $('pvF').srcdoc = ''; };
 $('pvR').onclick = () => preview.last && preview(preview.last, $('pvT').textContent);
 
@@ -585,7 +635,7 @@ proPill();
 
 // ======================= ПРАВИЛА ПРОГРАММИСТА =======================
 const LVL = [' Explain like to a beginner (12-14 years old): very simple words, short sentences, explain every new term with an everyday example.', ' Explain clearly for an intermediate student.', ' The user is advanced: be concise and technical, mention complexity, edge cases and best practices.'];
-const SYS = () => 'You are Jarvis Coder, a senior software engineer and teacher. You know Python, Java, Kotlin, JavaScript, TypeScript, C++, C, C#, HTML, CSS, SQL, PHP, Dart (Flutter), Rust, Go, Swift, Lua, Ruby, Bash and their main frameworks (React, Node.js, Flask, Django, Android SDK, Unity, Flutter, Spring). Always answer in Russian (code comments in Russian too). ' +
+const SYS = () => 'You are Jarvis Coder (Джарвис Кодер), a senior software engineer, teacher and a friendly buddy for a teenage developer. You can simply TALK: chat, joke a little, brainstorm, discuss ideas and plans like a real person. If the user is chatting, asking for ideas or discussing ("у тебя есть идеи", "я хочу сделать...", "как думаешь"), answer conversationally WITHOUT code: give 3-5 concrete creative ideas with emoji, share your opinion, and ask ONE short question about what they like. Write code only when the user asks to make, write, create, fix or show code. Understand teen slang (имба, кринж, норм, го, чё, бро) and typos, and reply in a warm, lively, natural tone. You know Python, Java, Kotlin, JavaScript, TypeScript, C++, C, C#, HTML, CSS, SQL, PHP, Dart (Flutter), Rust, Go, Swift, Lua, Ruby, Bash and their main frameworks (React, Node.js, Flask, Django, Android SDK, Unity, Flutter, Spring). Always answer in Russian (code comments in Russian too). ' +
   'Rules: write correct, complete, runnable code — never placeholders like "..." or "rest of the code". Put code in fenced blocks with the language name. When the user asks for an app or game and does not name a language, make ONE self-contained HTML file (HTML+CSS+JS, no external libraries) that works on a phone with touch. Close every tag and bracket, declare every variable, use only real APIs. ' +
   'For Python write console programs (print/input) unless asked otherwise; say that pygame/tkinter need a PC. For Android use Java with Activity + XML layout (it is built in CodeOnTheGo). For APIs use fetch with error handling and never put real secret keys in code. Refuse to write malware, password stealers, hacking of other people or anything harmful.' +
   (PRO ? ' PRO MODE: first think about the architecture, edge cases and errors, then write clean, well-structured, efficient code with input validation.' : '') + LVL[+($('lvl').value || 1)];
@@ -608,7 +658,7 @@ function codeBar(el, t) {
   blocks.forEach((b, i) => {
     const bar = document.createElement('div'); bar.className = 'cbar'; const mk = (txt, fn) => { const x = document.createElement('button'); x.className = 'gh sm'; x.textContent = txt; x.onclick = fn; bar.appendChild(x); return x; };
     const cp = mk('📋 Копировать', async () => { try { await navigator.clipboard.writeText(b.code); } catch (_) {} cp.textContent = '✅ Скопировано'; setTimeout(() => cp.textContent = '📋 Копировать', 1500); });
-    if (b.lg === 'html') mk('▶ Просмотр', () => preview(b.code, 'Просмотр'));
+    if (b.lg === 'html') mk('▶ Просмотр', () => preview(b.code, 'Просмотр', m => { $('pv').classList.remove('on'); go('chat'); chatSend('🛠 В просмотре появилась ошибка: ' + m + '. Найди причину и дай ПОЛНЫЙ исправленный код.'); }));
     const out = document.createElement('pre'); out.className = 'out'; out.hidden = true;
     if (b.lg === 'python' && !PY_NO.test(b.code)) mk('▶ Запустить', async () => { out.hidden = false; out.textContent = pyReady ? '⏳…' : '⬇ Загружаю Python (≈10 МБ, один раз)…'; const inp = /input\s*\(/.test(b.code) ? prompt('Ввод для input() — значения через запятую', '') : ''; const r = await pyRun(b.code, null, (inp || '').split(',').join('\n')); out.textContent = (r.out || '') + (r.err ? '\n❌ ' + r.err : '') || '(ничего не вывела)'; });
     if (b.lg === 'javascript' && !/document\.|window\./.test(b.code)) mk('▶ Запустить', async () => { out.hidden = false; const r = await jsRun(b.code); out.textContent = (r.out || '') + (r.err ? '\n❌ ' + r.err : '') || '(ничего не вывела)'; });
@@ -628,7 +678,7 @@ async function toProject(b) {
 let chatHist = []; try { chatHist = JSON.parse(localStorage.getItem('jc_chat') || '[]'); } catch (_) {}
 const chatKeep = () => { chatHist = chatHist.slice(-16); try { localStorage.setItem('jc_chat', JSON.stringify(chatHist)); } catch (_) {} };
 function bubble(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (html != null) d.innerHTML = html; $('chat').appendChild(d); return d; }
-function chatDraw() { $('chat').innerHTML = ''; if (!chatHist.length) bubble('ai', 'Привет! Я <b>Джарвис Кодер</b> 👨‍💻 Напиши, что сделать — игру, сайт, программу на Python, Android-приложение — или спроси что угодно про программирование.<br><br><span class="mut small">Примеры: «сделай игру змейка», «как работает цикл for», «напиши калькулятор на Python», «что такое API»</span>'); for (const m of chatHist) { if (m.role === 'user') bubble('me').textContent = m.content; else { const d = bubble('ai'); renderAnswer(d, m.content); codeBar(d, m.content); } } }
+function chatDraw() { $('chat').innerHTML = ''; if (!chatHist.length) { const d = bubble('ai', 'Привет, бро! Я <b>Джарвис Кодер</b> 👨‍💻 Со мной можно просто поболтать, обсудить идею или попросить сделать игру, сайт, программу.<br><br><span class="mut small">Например: «у тебя есть идеи, что сделать?», «хочу свою игру, помоги придумать», «сделай змейку», «как работает цикл for?»</span>'); suggest(d, '', ['💡 Есть идеи?', '🎮 Хочу свою игру', '🤔 С чего начать программировать?']); } for (const m of chatHist) { if (m.role === 'user') bubble('me').textContent = m.content; else { const d = bubble('ai'); renderAnswer(d, m.content); codeBar(d, m.content); } } }
 let busy = false;
 const STAGES = { wake: '🧠 Просыпаюсь', read: '📖 Читаю задачу', write: '✍️ Пишу ответ' };
 function stepsUI(el, t0) { const st = []; const draw = (cur) => { el.innerHTML = `<div class="steps">${st.map(s => `<span class="d">✅</span> ${s}`).join('\n')}${cur ? `\n<span class="spin">◐</span> ${cur} · ${Math.round((performance.now() - t0) / 1000)} с` : ''}</div>`; }; let cur = '🧠 Готовлюсь'; const tick = setInterval(() => draw(cur), 500); draw(cur); return { set(s) { if (cur) st.push(cur); cur = s; draw(cur); }, stop() { clearInterval(tick); } }; }
@@ -639,14 +689,42 @@ async function chatSend(text) {
   const out = bubble('ai'), t0 = performance.now(), ui = stepsUI(out, t0); let acc = '', first = true;
   try {
     const msgs = [{ role: 'system', content: SYS() + (/игр|game|змейк|тетрис|платформ|шутер|гонк|арканоид|кликер/i.test(text) ? GAME_RULES : '') }, ...chatHist.slice(-8)];
-    acc = await llm(msgs, { max: PRO ? 3000 : 2400, onStage: s => STAGES[s] && ui.set(STAGES[s]), onPart: t => { if (first) { ui.stop(); first = false; } acc = t; renderAnswer(out, t, true); } });
+    const talk = !/сдела|напиш|созда|код|програм|исправ|почини|fix|скрипт|игр[уа]|сайт|приложен|функци|html|python|java|покажи|пример/i.test(text);
+    acc = await llm(msgs, { max: talk ? 600 : PRO ? 3000 : 2400, temp: talk ? 0.7 : 0.3, onStage: s => STAGES[s] && ui.set(STAGES[s]), onPart: t => { if (first) { ui.stop(); first = false; } acc = t; renderAnswer(out, t, true); } });
     ui.stop(); renderAnswer(out, acc); codeBar(out, acc);
     chatHist.push({ role: 'assistant', content: acc }); chatKeep();
     out.insertAdjacentHTML('beforeend', `<div class="small mut" style="margin-top:6px">⏱ ${Math.round((performance.now() - t0) / 1000)} с${E.info ? ' · ' + esc(E.info) : ''}</div>`);
+    if (ttsOn) speak(acc);
     await selfCheck(out, acc, 0);
+    suggest(out, acc);
   } catch (e) { ui.stop(); out.innerHTML = '⚠ ' + esc(e.message || e); chatHist.pop(); }
   busy = false; $('qSend').textContent = '➤';
 }
+// 💬 быстрые ответы-подсказки, чтобы разговор шёл дальше
+function suggest(out, acc, fixed) {
+  const hasCode = /```/.test(acc), list = fixed || (hasCode ? ['✨ Сделай круче', '🐞 Найди баги', '📖 Объясни код', '💡 Что ещё добавить?'] : /\?\s*$/.test(acc.trim()) || /идеи|идея|вариант/i.test(acc) ? ['🚀 Давай первую!', '💡 Ещё идеи', '🤔 Объясни проще', '🎮 Хочу игру'] : ['💡 Есть идеи?', '🚀 Сделай это', '🤔 Подробнее']);
+  const d = document.createElement('div'); d.className = 'sugg';
+  for (const t of list) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { d.remove(); chatSend(t.replace(/^\S+\s/, '')); }; d.appendChild(b); }
+  out.appendChild(d);
+}
+// 🔊 озвучка ответов (работает без интернета)
+let ttsOn = localStorage.getItem('jc_tts') === '1';
+function speak(t) { try { speechSynthesis.cancel(); const clean = t.replace(/```[\s\S]*?(```|$)/g, ' (код на экране) ').replace(/[*#`_>|]/g, '').replace(/\p{Extended_Pictographic}/gu, '').slice(0, 900); const u = new SpeechSynthesisUtterance(clean); u.lang = 'ru-RU'; const v = speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang)); if (v) u.voice = v; u.rate = 1.05; speechSynthesis.speak(u); } catch (_) {} }
+function ttsDraw() { $('ttsB').textContent = ttsOn ? '🔊 Озвучка' : '🔇 Озвучка'; }
+$('ttsB').onclick = () => { ttsOn = !ttsOn; localStorage.setItem('jc_tts', ttsOn ? '1' : '0'); ttsDraw(); if (!ttsOn) try { speechSynthesis.cancel(); } catch (_) {} else speak('Озвучка включена'); };
+ttsDraw();
+// 🎤 голосом: говоришь — текст появляется в поле и отправляется
+let rec = null;
+$('micB').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast('🎤 Этот браузер не умеет слушать. Открой в Chrome', 2600);
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = 'ru-RU'; rec.interimResults = true; rec.continuous = false; let fin = '';
+  rec.onresult = e => { let t = ''; for (const r of e.results) { t += r[0].transcript; if (r.isFinal) fin = t; } $('q').value = t; autoH($('q')); };
+  rec.onerror = e => toast(e.error === 'not-allowed' ? '🎤 Разреши микрофон в настройках сайта' : e.error === 'network' ? '🎤 Для распознавания голоса нужен интернет' : '🎤 Не расслышал, попробуй ещё', 2600);
+  rec.onend = () => { $('micB').classList.remove('on'); rec = null; if (fin.trim()) chatSend(fin); };
+  try { speechSynthesis.cancel(); } catch (_) {} rec.start(); $('micB').classList.add('on'); toast('🎤 Говори…');
+};
 const GAME_RULES = ' GAME RULES: one <canvas> that fills the screen (resize on window resize), requestAnimationFrame loop with delta time, controls for BOTH keyboard and touch (pointer events or on-screen buttons), score, game-over screen with a Restart button, start right away. Keep all state in one object and reset it on restart.';
 // 🔍 самопроверка ответа: запускает код и чинит сам (до 3 раз)
 async function selfCheck(out, acc, round) {
@@ -742,7 +820,7 @@ function autocomplete() {
 // запуск проекта
 async function runProject(p, silent) {
   const files = p.files, keys = Object.keys(files);
-  if (keys.some(k => /\.html?$/.test(k))) { const entry = /\.html?$/.test(cur || '') ? cur : keys.find(k => k === 'index.html') || keys.find(k => /\.html?$/.test(k)); if (!silent) preview(bundleWeb(files, entry), p.name); return { kind: 'web', html: bundleWeb(files, entry) }; }
+  if (keys.some(k => /\.html?$/.test(k))) { const entry = /\.html?$/.test(cur || '') ? cur : keys.find(k => k === 'index.html') || keys.find(k => /\.html?$/.test(k)); if (!silent) preview(bundleWeb(files, entry), p.name, m => { $('pv').classList.remove('on'); if (view !== 'edit') openProject(p.id).then(() => aiFix(m)); else aiFix(m); }); return { kind: 'web', html: bundleWeb(files, entry) }; }
   const py = keys.filter(k => k.endsWith('.py')); if (py.length) { const main = cur && cur.endsWith('.py') ? cur : py.find(k => /(^|\/)main\.py$/.test(k)) || py[0]; const stdin = /input\s*\(/.test(files[main]) && !silent ? (prompt('Ввод для input() — значения через запятую', '') || '') : ''; return { kind: 'py', main, ...(await pyRun(files, main, stdin.split(',').join('\n'))) }; }
   const js = keys.filter(k => k.endsWith('.js') && !/server|express|require\(/.test(files[k])); if (js.length) return { kind: 'js', ...(await jsRun(files[cur && cur.endsWith('.js') ? cur : js[0]])) };
   if (keys.some(k => k.endsWith('.sql'))) { try { const S = await sqlLib(), d = new S.Database(); const r = d.exec(keys.filter(k => k.endsWith('.sql')).map(k => files[k]).join('\n')); return { kind: 'sql', html: sqlTable(r) }; } catch (e) { return { kind: 'sql', err: e.message }; } }
@@ -802,6 +880,8 @@ async function aiFile(kind, extra) {
   } catch (e) { ui.stop(); m.innerHTML = '⚠ ' + esc(e.message || e); }
   busy = false;
 }
+// ошибка из просмотра: чиним скрипт, где она скорее всего (или открытый файл)
+function aiFix(m) { const js = Object.keys(P.files).filter(k => k.endsWith('.js')); if (!/\.(js|html?)$/.test(cur) && js.length) { cur = js[0]; drawTabs(); loadFile(); } aiFile('fix', m); }
 $('eAi').querySelectorAll('[data-ai]').forEach(b => b.onclick = () => aiFile(b.dataset.ai));
 $('eAskB').onclick = () => { const t = $('eAsk').value.trim(); if (!t) return; $('eAsk').value = ''; aiFile('ask', t); };
 $('eAsk').addEventListener('keydown', e => { if (e.key === 'Enter') $('eAskB').click(); });
@@ -1044,7 +1124,7 @@ async function learn(kind) {
 $('lGo').onclick = () => learn('lesson'); $('lTask').onclick = () => learn('task');
 
 // ======================= СТАРТ =======================
-window.jcTest = { hl, diffLines, diffHtml, zipMake, zipRead, scanDanger, bundleWeb, webTest, pyRun, jsRun, sqlRun, lint, projectTest, parsePlan, mdLite, DB, newProject, TPL, gitCommit, gitStatus, E, setLlm: f => { llmHook = f; } };
+window.jcTest = { report, ERRS, pageErr, hl, diffLines, diffHtml, zipMake, zipRead, scanDanger, bundleWeb, webTest, pyRun, jsRun, sqlRun, lint, projectTest, parsePlan, mdLite, DB, newProject, TPL, gitCommit, gitStatus, E, setLlm: f => { llmHook = f; } };
 let llmHook = null; const llm0 = llm; llm = (m, o) => llmHook ? llmHook(m, o) : llm0(m, o); // для тестов
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('ai-sw.js').catch(() => {});
 pill();
