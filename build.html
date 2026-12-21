@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060c18">
+<meta name="robots" content="noindex,nofollow">
+<title>🔒 Мой компьютер для ИИ</title>
+<style>
+*{box-sizing:border-box}
+:root{--c:#7fd4ff;--c2:#ffd36b;--g:#6dffb0;--bad:#ff7a8a;--txt:#e8f4ff;--mut:#9fb6cc;--card:rgba(14,28,50,.92);--line:rgba(120,190,255,.18)}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:#060c18;background-image:radial-gradient(ellipse at 10% -10%,rgba(60,140,255,.22),transparent 55%),radial-gradient(ellipse at 100% 40%,rgba(255,170,60,.12),transparent 50%);-webkit-tap-highlight-color:transparent}
+a{color:var(--c)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;color:#06223a;background:linear-gradient(135deg,#7fd4ff,#4aa8ff)}
+button.gh{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:clamp(26px,7vw,38px);line-height:1.1;margin:4px 0 4px;background:linear-gradient(90deg,#7fd4ff,#ffd36b);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:20px;margin:28px 0 10px}
+.mut{color:var(--mut);font-size:14px}
+.upd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:14px}
+.pill{border-radius:999px;padding:4px 11px;font-weight:700;font-size:13px}
+.fresh{background:rgba(109,255,176,.15);color:var(--g);border:1px solid rgba(109,255,176,.4)}
+.old{background:rgba(255,122,138,.15);color:#ffc0c8;border:1px solid rgba(255,122,138,.45)}
+.warn{background:rgba(255,190,80,.1);border:1px solid rgba(255,190,80,.35);border-radius:14px;padding:10px 12px;font-size:14px;color:#ffe2a8;margin:10px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+#map{width:100%;height:auto;display:block}
+#map .hot{cursor:pointer}#map .hot:hover rect,#map .hot.on rect{stroke:#ffd36b;stroke-width:2.5}
+#map text{font-family:system-ui;font-weight:700;pointer-events:none}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;font-size:14px;margin-top:6px}
+.flow span{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:7px 10px;text-align:center}
+.flow b{color:var(--c2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;scroll-margin-top:14px;transition:border-color .3s,box-shadow .3s}
+.c.flash{border-color:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.3)}
+.c svg{width:100%;height:110px;display:block;background:rgba(0,0,0,.25);border-radius:12px;margin-bottom:10px}
+.c .t{font-size:17px;font-weight:800}
+.c .row{font-size:14px;margin:5px 0;color:#cfe3f5}.c .row b{color:var(--c)}
+.pr{margin-top:8px;border-top:1px dashed rgba(255,255,255,.1);padding-top:8px}
+.pr div{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.pr b{color:var(--c2);white-space:nowrap}.pr .est{font-size:11px;color:var(--mut);font-weight:600}
+.pr a{font-size:12.5px;text-decoration:none;white-space:nowrap}
+.free .pr b{color:var(--g)}
+.lv{display:grid;gap:10px}
+.lv .l{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.lv .l h3{margin:0 0 4px;font-size:17px}.lv .l .sum{font-size:20px;font-weight:800;color:var(--c2)}.lv .l ul{margin:6px 0 0;padding-left:20px;font-size:14px;color:#cfe3f5}
+.steps{counter-reset:s;display:grid;gap:8px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 46px;position:relative;font-size:15px}
+.steps div::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:8px;background:#1d3a66;display:grid;place-items:center;font-size:13px;font-weight:800}
+#lock{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 35%,#0d2340,#060c18 70%)}
+#lock .lk{width:100%;max-width:340px;text-align:center}#lock .ic{font-size:56px}
+#lock input{width:100%;font:18px system-ui;text-align:center;letter-spacing:3px;color:var(--txt);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 8px}
+.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.bad{color:var(--bad)}
+footer{color:#6f87a0;font-size:12.5px;margin-top:24px;text-align:center}
+</style>
+</head>
+<body>
+<div id="lock"><div class="lk" id="lk"><div class="ic">🛒🔒</div><div id="lBody" class="mut">Загрузка…</div><div id="lMsg" style="min-height:22px;margin-top:6px"></div></div></div>
+
+<div class="wrap" id="app" hidden>
+<header><div><div class="mut">🔐 Секретный раздел</div><h1>Мой компьютер для ИИ 🛠</h1></div><a href="learn.html" style="text-decoration:none"><button class="gh">🧠 ИИ</button></a></header>
+<p class="mut">Что нужно, чтобы сделать свой ИИ: для чего каждая деталь, как они подключаются друг к другу и сколько стоят.</p>
+<div class="upd" id="upd"></div>
+<div id="oldWarn"></div>
+
+<h2>🔗 Как всё связано</h2>
+<div class="box">
+ <svg id="map" viewBox="0 0 360 300">
+  <rect x="8" y="8" width="344" height="284" rx="16" fill="#0b1626" stroke="#2a4466" stroke-width="2"/>
+  <text x="20" y="28" fill="#6f87a0" font-size="11">🖥 Корпус</text>
+  <rect x="60" y="40" width="200" height="190" rx="10" fill="#0f2a1f" stroke="#3f8f6a" stroke-width="1.5"/>
+  <text x="70" y="56" fill="#7fd9a8" font-size="10">Материнская плата</text>
+  <g stroke="#ffd36b" stroke-width="2" fill="none" opacity=".75" stroke-dasharray="5 4">
+   <path d="M300 250 C300 200 250 110 200 92"/><path d="M300 250 C270 250 240 190 220 182"/><path d="M300 250 C250 270 200 240 160 230"/>
+  </g>
+  <g class="hot" data-k="cpu"><rect x="80" y="66" width="64" height="56" rx="6" fill="#2a2f3a" stroke="#c9d3e0"/><text x="112" y="98" fill="#e8f4ff" font-size="12" text-anchor="middle">⚙️ CPU</text></g>
+  <g class="hot" data-k="ram"><rect x="158" y="62" width="88" height="62" rx="6" fill="#123a2a" stroke="#5fe0a0"/><g fill="#5fe0a0"><rect x="166" y="70" width="8" height="46" rx="2"/><rect x="180" y="70" width="8" height="46" rx="2"/><rect x="216" y="70" width="8" height="46" rx="2"/><rect x="230" y="70" width="8" height="46" rx="2"/></g><text x="202" y="98" fill="#e8f4ff" font-size="11" text-anchor="middle">🧠 ОЗУ</text></g>
+  <g class="hot" data-k="ssd"><rect x="80" y="134" width="70" height="26" rx="5" fill="#1a1f2b" stroke="#b38cff"/><text x="115" y="151" fill="#e8f4ff" font-size="11" text-anchor="middle">💾 SSD</text></g>
+  <g class="hot" data-k="gpu"><rect x="72" y="170" width="176" height="44" rx="7" fill="#12304f" stroke="#6fc8ff"/><circle cx="104" cy="192" r="12" fill="#2a5a8a"/><circle cx="136" cy="192" r="12" fill="#2a5a8a"/><text x="196" y="196" fill="#e8f4ff" font-size="12" text-anchor="middle">🎮 Видеокарта</text></g>
+  <g class="hot" data-k="mb"><rect x="160" y="134" width="88" height="26" rx="5" fill="#173d2c" stroke="#3f8f6a"/><text x="204" y="151" fill="#cfffe6" font-size="10" text-anchor="middle">🔌 Плата</text></g>
+  <g class="hot" data-k="psu"><rect x="270" y="226" width="70" height="52" rx="7" fill="#262b35" stroke="#ffb84d"/><text x="305" y="256" fill="#e8f4ff" font-size="11" text-anchor="middle">⚡ Питание</text></g>
+  <g class="hot" data-k="case"><rect x="276" y="40" width="64" height="64" rx="8" fill="#1b2433" stroke="#8aa4c4"/><circle cx="308" cy="72" r="20" fill="none" stroke="#8aa4c4" stroke-width="2"/><path d="M308 52v40M288 72h40" stroke="#8aa4c4" stroke-width="2"/><text x="308" y="118" fill="#9fb6cc" font-size="10" text-anchor="middle">❄️ Вентилятор</text></g>
+  <text x="20" y="282" fill="#ffd36b" font-size="10">- - - провода питания</text>
+ </svg>
+ <div class="mut" style="text-align:center">👆 Нажми на деталь — покажу, что это</div>
+ <div class="flow"><span>📝 <b>Данные</b><br>примеры</span>➜<span>🐍 <b>Python + PyTorch</b><br>программа</span>➜<span>🎮 <b>Компьютер</b><br>учит мозг</span>➜<span>🧠 <b>Твой мозг</b><br>файл .gguf</span>➜<span>🤖 <b>Джарвис</b><br>с твоим мозгом</span></div>
+</div>
+
+<h2>🧩 Детали компьютера</h2>
+<div class="grid" id="parts"></div>
+
+<h2>🏆 Уровни (сумма считается сама)</h2>
+<div class="lv" id="levels"></div>
+
+<h2>🆓 Бесплатные помощники</h2>
+<div class="grid" id="free"></div>
+
+<h2>🗺 С чего начать</h2>
+<div class="steps">
+ <div>🐍 Пройди <a href="python.html">Уроки Python</a> на все ⭐ — это язык ИИ.</div>
+ <div>🧠 Пройди уроки в <a href="learn.html">«Учимся делать ИИ»</a> — как нейрон учится.</div>
+ <div>📓 Учи Джарвиса в <a href="ai.html">тетрадке уроков</a> и скачай свой датасет — это твои данные.</div>
+ <div>☁️ С родителями зайди в Google Colab и запусти первую нейросеть на бесплатной видеокарте.</div>
+ <div>🛠 Когда подрастёшь — собери компьютер уровня 1 и обучи <b>свой</b> мозг на своём датасете 🔥</div>
+</div>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lr_' + k)) ?? d; } catch (_) { return d; } }, set: (k, v) => localStorage.setItem('lr_' + k, JSON.stringify(v)) };
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// ===== замок: тот же пароль, что в «Учимся делать ИИ» =====
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hashPass(pass, saltHex, iter) {
+  const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+}
+function unlock() { $('lock').remove(); $('app').hidden = false; document.title = '🛠 Мой компьютер для ИИ'; start(); }
+(async () => {
+  let KEY = null; try { const r = await fetch('learn-key.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) KEY = await r.json(); } catch (_) {}
+  if (!KEY || !KEY.hash) { $('lBody').innerHTML = 'Сначала открой раздел <a href="learn.html">«Учимся делать ИИ»</a> и придумай там пароль 🔑'; return; }
+  if (store.get('dev') === KEY.hash) return unlock();
+  $('lBody').innerHTML = '<b style="font-size:19px;color:var(--txt)">Секретный раздел</b><br>Введи свой пароль<input type="password" id="pw" placeholder="••••"><button id="pGo">🔓 Открыть</button>';
+  const go = async () => { const p = $('pw').value; if (!p) return; $('pGo').disabled = true; const h = await hashPass(p, KEY.salt, KEY.iter || 150000); $('pGo').disabled = false;
+    if (h === KEY.hash) { store.set('dev', h); unlock(); } else { $('lMsg').innerHTML = '<span class="bad">❌ Неверный пароль</span>'; $('lk').classList.remove('shake'); void $('lk').offsetWidth; $('lk').classList.add('shake'); } };
+  $('pGo').onclick = go; $('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+})();
+
+// ===== цены: берутся из файла prices.json (его можно обновлять, не трогая страницу) =====
+const DEF = { updated: '2026-12-21', items: { gpu16: { min: 750, max: 840, q: 'RTX 5060 Ti 16GB' }, gpu24: { min: 1500, max: 1725, q: 'RTX 3090 24GB used' }, gpu32: { min: 5900, max: 6350, q: 'RTX 5090 32GB' }, ram32d4: { min: 178, max: 250, q: '32GB DDR4 RAM kit' }, ram32d5: { min: 370, max: 670, q: '32GB DDR5 RAM kit' }, ram64d5: { min: 740, max: 1300, q: '64GB DDR5 RAM kit', est: true }, cpu: { min: 255, max: 270, q: 'Ryzen 7 9700X' }, mb: { min: 150, max: 250, q: 'B650 motherboard', est: true }, ssd1: { min: 130, max: 200, q: '1TB NVMe SSD' }, ssd2: { min: 280, max: 350, q: '2TB NVMe SSD' }, psu850: { min: 80, max: 150, q: '850W ATX power supply gold' }, psu1000: { min: 150, max: 250, q: '1000W ATX power supply gold', est: true }, case: { min: 100, max: 150, q: 'PC case airflow with fans', est: true } } };
+let P = DEF;
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const rng = id => { const x = P.items[id]; return x ? (x.min === x.max ? money(x.min) : money(x.min) + '–' + money(x.max)) : '—'; };
+const shop = id => 'https://www.google.com/search?tbm=shop&q=' + encodeURIComponent((P.items[id] || {}).q || id);
+
+const SVG = {
+  gpu: '<svg viewBox="0 0 240 110"><rect x="16" y="26" width="208" height="58" rx="8" fill="#12304f" stroke="#6fc8ff" stroke-width="1.5"/><circle cx="64" cy="55" r="20" fill="#0a1a2c" stroke="#6fc8ff"/><circle cx="124" cy="55" r="20" fill="#0a1a2c" stroke="#6fc8ff"/><g stroke="#2a5a8a" stroke-width="3"><path d="M64 37v36M46 55h36M124 37v36M106 55h36"/></g><rect x="160" y="40" width="54" height="30" rx="4" fill="#1d4a7a"/><text x="187" y="60" font-size="11" text-anchor="middle" fill="#bfe6ff" font-family="system-ui" font-weight="800">VRAM</text><rect x="30" y="84" width="120" height="8" fill="#ffd36b"/></svg>',
+  ram: '<svg viewBox="0 0 240 110"><g fill="#123a2a" stroke="#5fe0a0" stroke-width="1.2"><rect x="20" y="22" width="200" height="26" rx="3"/><rect x="20" y="60" width="200" height="26" rx="3"/></g><g fill="#0a0f14"><rect x="30" y="28" width="24" height="14"/><rect x="62" y="28" width="24" height="14"/><rect x="94" y="28" width="24" height="14"/><rect x="134" y="28" width="24" height="14"/><rect x="166" y="28" width="24" height="14"/><rect x="30" y="66" width="24" height="14"/><rect x="62" y="66" width="24" height="14"/><rect x="94" y="66" width="24" height="14"/><rect x="134" y="66" width="24" height="14"/><rect x="166" y="66" width="24" height="14"/></g><g fill="#ffd36b"><rect x="122" y="44" width="8" height="4"/><rect x="122" y="82" width="8" height="4"/></g></svg>',
+  cpu: '<svg viewBox="0 0 240 110"><rect x="82" y="17" width="76" height="76" rx="8" fill="#2a2f3a" stroke="#c9d3e0" stroke-width="1.5"/><rect x="96" y="31" width="48" height="48" rx="4" fill="#9aa6b8"/><text x="120" y="60" font-size="12" text-anchor="middle" fill="#1b2433" font-family="system-ui" font-weight="800">CPU</text><g stroke="#c9d3e0" stroke-width="2"><path d="M70 30h12M70 45h12M70 60h12M70 75h12M158 30h12M158 45h12M158 60h12M158 75h12"/></g></svg>',
+  mb: '<svg viewBox="0 0 240 110"><rect x="30" y="8" width="180" height="94" rx="6" fill="#0f3a2a" stroke="#5fe0a0" stroke-width="1.5"/><rect x="48" y="20" width="40" height="36" rx="3" fill="#2a2f3a" stroke="#c9d3e0"/><g fill="#5fe0a0"><rect x="100" y="18" width="6" height="40"/><rect x="112" y="18" width="6" height="40"/><rect x="124" y="18" width="6" height="40"/><rect x="136" y="18" width="6" height="40"/></g><rect x="48" y="70" width="140" height="8" rx="2" fill="#6fc8ff"/><rect x="48" y="86" width="60" height="6" rx="2" fill="#b38cff"/><rect x="160" y="20" width="34" height="20" rx="2" fill="#173d2c" stroke="#5fe0a0"/></svg>',
+  ssd: '<svg viewBox="0 0 240 110"><rect x="30" y="38" width="180" height="34" rx="5" fill="#1a1f2b" stroke="#b38cff" stroke-width="1.5"/><g fill="#2a2240"><rect x="44" y="45" width="34" height="20" rx="2"/><rect x="86" y="45" width="34" height="20" rx="2"/><rect x="128" y="45" width="34" height="20" rx="2"/></g><g fill="#ffd36b"><rect x="196" y="44" width="10" height="22"/></g><text x="120" y="96" font-size="11" text-anchor="middle" fill="#d9c7ff" font-family="system-ui" font-weight="800">M.2 NVMe</text></svg>',
+  psu: '<svg viewBox="0 0 240 110"><rect x="60" y="20" width="120" height="70" rx="8" fill="#262b35" stroke="#ffb84d" stroke-width="1.5"/><circle cx="120" cy="55" r="26" fill="none" stroke="#ffb84d" stroke-width="2"/><g stroke="#ffb84d" stroke-width="3"><path d="M120 32v46M97 55h46"/></g><path d="M180 50 C200 50 205 30 228 30M180 62 C205 62 205 80 228 80" stroke="#ffd36b" stroke-width="3" fill="none"/><path d="M40 20l-8 14h8l-6 14 14-18h-8l6-10z" fill="#ffd36b"/></svg>',
+  case: '<svg viewBox="0 0 240 110"><rect x="72" y="6" width="96" height="98" rx="8" fill="#1b2433" stroke="#8aa4c4" stroke-width="1.5"/><circle cx="120" cy="38" r="20" fill="none" stroke="#6fc8ff" stroke-width="2"/><circle cx="120" cy="80" r="16" fill="none" stroke="#6fc8ff" stroke-width="2"/><g stroke="#6fc8ff" stroke-width="2"><path d="M120 18v40M100 38h40M120 64v32M104 80h32"/></g><g stroke="#9fd0ff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"><path d="M40 40c8 6-6 12 2 18M28 50c8 6-6 12 2 18M200 40c-8 6 6 12-2 18M212 50c-8 6 6 12-2 18"/></g></svg>',
+};
+const PARTS = [
+  { k: 'gpu', t: '🎮 Видеокарта (GPU)', why: 'На ней ИИ думает и <b>учится</b> — в сотни раз быстрее процессора. Главное — её собственная память <b>VRAM</b>: чем больше, тем больший мозг влезет.', con: 'Вставляется в длинный слот на плате. Питание — отдельным толстым проводом от блока питания.', need: '16 ГБ — дообучить мозг до 8B · 24 ГБ — уже «крутой ИИ дома». Лучше NVIDIA.', pr: [['16 ГБ · RTX 5060 Ti', 'gpu16'], ['24 ГБ · RTX 3090 б/у', 'gpu24'], ['32 ГБ · RTX 5090', 'gpu32']] },
+  { k: 'ram', t: '🧠 Оперативка (ОЗУ)', why: 'Быстрая «рабочая» память: держит данные для обучения и мозг, если он не влез в видеокарту.', con: 'Вставляется в слоты рядом с процессором. Тип (DDR4 или DDR5) должен подходить к плате.', need: '32 ГБ — хорошо · 64 ГБ — для больших мозгов.', pr: [['32 ГБ DDR4', 'ram32d4'], ['32 ГБ DDR5', 'ram32d5'], ['64 ГБ DDR5', 'ram64d5']] },
+  { k: 'cpu', t: '⚙️ Процессор (CPU)', why: 'Управляет всем компьютером и готовит данные для видеокарты.', con: 'Вставляется в «сокет» на плате, сверху ставится кулер. Сокет платы должен подходить к процессору.', need: '6–8 ядер хватит — главное в ИИ всё равно видеокарта.', pr: [['8 ядер · Ryzen 7 9700X', 'cpu']] },
+  { k: 'mb', t: '🔌 Материнская плата', why: 'Главная плата, которая <b>соединяет всё</b>: процессор, память, видеокарту, диск.', con: 'Все детали вставляются в неё, а она крепится в корпус.', need: 'Под твой процессор (сокет) и тип памяти (DDR5).', pr: [['для Ryzen (AM5)', 'mb']] },
+  { k: 'ssd', t: '💾 Диск SSD', why: 'Хранит Windows/Linux, программы, данные и мозги. Один мозг весит 5–30 ГБ.', con: 'Маленькая планка, вставляется в слот M.2 прямо на плате.', need: '1 ТБ — хватит · 2 ТБ — с запасом.', pr: [['1 ТБ NVMe', 'ssd1'], ['2 ТБ NVMe', 'ssd2']] },
+  { k: 'psu', t: '⚡ Блок питания', why: 'Даёт электричество всем деталям. Видеокарта ест больше всех!', con: 'Провода идут к плате, процессору и видеокарте. Включается в розетку.', need: '850 Вт — для уровня 1 · 1000 Вт — для уровня 2.', pr: [['850 Вт (Gold)', 'psu850'], ['1000 Вт (Gold)', 'psu1000']] },
+  { k: 'case', t: '❄️ Корпус + охлаждение', why: 'Коробка, где всё стоит, и вентиляторы, чтобы ничего не перегрелось. При обучении видеокарта греется до 70–80 °C.', con: 'В него крепятся плата, блок питания, диски и вентиляторы.', need: 'С хорошим продувом (сетка спереди, 3+ вентилятора).', pr: [['корпус + вентиляторы', 'case']] },
+];
+const FREE = [
+  ['🐍 Python', 'Язык, на котором пишут почти все ИИ.', 'Ты уже учишь его в «Уроках Python»!'],
+  ['🔥 PyTorch', 'Библиотека, из которой собирают нейросети.', 'Работает на Python, учит мозг на видеокарте.'],
+  ['🤗 Hugging Face', 'Сайт, где бесплатно лежат тысячи готовых мозгов и данных.', 'Оттуда скачивают мозг, чтобы дообучить.'],
+  ['☁️ Google Colab', 'Бесплатная видеокарта в интернете на пару часов.', 'Можно учить ИИ без своего компьютера (с родителями).'],
+  ['⚡ Unsloth', 'Программа, чтобы дообучить мозг на одной видеокарте (LoRA).', 'Берёт твой датасет и делает из мозга <b>твой</b> мозг.'],
+  ['📓 Твой датасет', 'Примеры «вопрос → ответ» — то, на чём ИИ учится.', 'Копится в тетрадке уроков Джарвиса → «📤 Скачать датасет».'],
+];
+const LEVELS = [
+  { t: '🟢 Уровень 0 — Старт', ids: [], txt: 'Твой ПК/телефон + Google Colab. Учишь Python и PyTorch, делаешь маленькие ИИ.', list: ['Уроки Python ✅', 'Colab с бесплатной видеокартой'] },
+  { t: '🔵 Уровень 1 — Свой ИИ дома', ids: ['gpu16', 'ram32d5', 'cpu', 'mb', 'ssd1', 'psu850', 'case'], txt: 'Можно дообучить мозг до 8B и запускать до 14B.', list: ['🎮 RTX 5060 Ti 16 ГБ', '🧠 32 ГБ DDR5', '⚙️ 8 ядер', '🔌 плата', '💾 1 ТБ', '⚡ 850 Вт', '❄️ корпус'] },
+  { t: '🔴 Уровень 2 — Крутой ИИ дома', ids: ['gpu24', 'ram64d5', 'cpu', 'mb', 'ssd2', 'psu1000', 'case'], txt: 'Дообучение 8B–14B, запуск до 70B (медленнее).', list: ['🎮 RTX 3090 24 ГБ б/у', '🧠 64 ГБ DDR5', '⚙️ 8 ядер', '🔌 плата', '💾 2 ТБ', '⚡ 1000 Вт', '❄️ корпус'] },
+];
+function draw() {
+  const days = Math.floor((Date.now() - new Date(P.updated + 'T12:00:00').getTime()) / 864e5);
+  const d = new Date(P.updated + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('upd').innerHTML = `<span class="pill ${days > 45 ? 'old' : 'fresh'}">${days > 45 ? '⚠' : '✅'} Цены от ${d}</span><span class="mut">${days <= 0 ? 'сегодня' : days + ' дн. назад'} · США, примерно</span>`;
+  $('oldWarn').innerHTML = days > 45 ? `<div class="warn">⚠ Цены уже старые (${days} дн.). Напиши Claude: <b>«обнови цены»</b> — получишь новый файл <code>prices.json</code>, загрузишь его на сайт, и страница обновится сама. А точную цену прямо сейчас покажет кнопка «🔎 сейчас» у каждой детали.</div>` : `<div class="warn">💡 Цены меняются каждый день. Кнопка «🔎 сейчас» у детали покажет цену прямо сейчас в магазинах. Покупки — только с родителями 🙂</div>`;
+  $('parts').innerHTML = PARTS.map(p => `<div class="c" id="p-${p.k}">${SVG[p.k]}<div class="t">${p.t}</div><div class="row"><b>Для чего:</b> ${p.why}</div><div class="row"><b>🔗 Как подключается:</b> ${p.con}</div><div class="row"><b>📏 Сколько нужно:</b> ${p.need}</div><div class="pr">${p.pr.map(([n, id]) => `<div><span>${n}${P.items[id] && P.items[id].est ? ' <span class="est">(оценка)</span>' : ''}</span><b>${rng(id)}</b><a href="${shop(id)}" target="_blank" rel="noopener">🔎 сейчас</a></div>`).join('')}</div></div>`).join('');
+  $('free').innerHTML = FREE.map(f => `<div class="c free"><div class="t">${f[0]}</div><div class="row"><b>Для чего:</b> ${f[1]}</div><div class="row"><b>🔗</b> ${f[2]}</div><div class="pr"><div><span>Цена</span><b>$0 ✅</b></div></div></div>`).join('');
+  $('levels').innerHTML = LEVELS.map(l => { const lo = l.ids.reduce((s, id) => s + (P.items[id] ? P.items[id].min : 0), 0), hi = l.ids.reduce((s, id) => s + (P.items[id] ? P.items[id].max : 0), 0);
+    return `<div class="l"><h3>${l.t}</h3><div class="sum">${l.ids.length ? '≈ ' + money(lo) + ' – ' + money(hi) : '$0 ✅'}</div><div class="mut">${l.txt}</div><ul>${l.list.map(x => `<li>${x}</li>`).join('')}</ul></div>`; }).join('');
+  $('foot').textContent = 'Цены — примерные (США). Обновлено: ' + d + '. Сумма уровней считается сама из файла цен.';
+}
+function start() {
+  draw();
+  fetch('prices.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.items && j.updated) { P = { updated: j.updated, items: Object.assign({}, DEF.items, j.items) }; draw(); } }).catch(() => {});
+  for (const g of document.querySelectorAll('#map .hot')) g.onclick = () => { for (const x of document.querySelectorAll('#map .hot')) x.classList.toggle('on', x === g); const c = $('p-' + g.dataset.k); if (!c) return; c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1600); };
+}
+</script>
+</body>
+</html>
