@@ -135,7 +135,12 @@
   #pv iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
   #down{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:20;padding:8px 16px;font-size:13px;border-radius:999px;transition:.25s;animation:none}
   #down.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.hasAtt #down{bottom:150px}
-  .ai .thk{font-size:12px;color:var(--mut)}
+  .ai .thk{font-size:13px;color:var(--mut)}
+  .shim{font-weight:600;background:linear-gradient(90deg,var(--mut) 0%,var(--mut) 35%,#fff 50%,var(--mut) 65%,var(--mut) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.6s linear infinite}
+  @keyframes shim{from{background-position:100% 0}to{background-position:-150% 0}}
+  .thk .sec{opacity:.7;font-size:11px}
+  .caret{display:inline-block;width:.5em;height:1em;margin-left:2px;vertical-align:-2px;background:var(--c2);border-radius:2px;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
   .pers{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.pers::-webkit-scrollbar{display:none}
   .pers span{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;background:rgba(10,30,48,.7);transition:.2s;white-space:nowrap}
   .pers span.on{border-color:var(--c);background:linear-gradient(135deg,rgba(58,216,255,.3),rgba(138,123,255,.3));transform:scale(1.04)}
@@ -609,7 +614,7 @@ function runTools(text) {
     .replace(/(\d+(?:[.,]\d+)?)\s*(?:%|процент[a-zа-яё]*)\s*(?:от|of)\s*(\d+(?:[.,]\d+)?)/g, (_, a, b) => ' (' + a.replace(',', '.') + '*' + b.replace(',', '.') + '/100) ')
     .replace(/([\d)])\s*(?:в степени|to the power of|\*\*)\s*(\d)/g, '$1^$2').replace(/([\d)])\s*(?:умножить на|times|multiplied by)\s*(\d)/g, '$1*$2').replace(/([\d)])\s*(?:разделить на|делить на|divided by)\s*(\d)/g, '$1/$2').replace(/([\d)])\s*(?:плюс|plus)\s*(\d)/g, '$1+$2').replace(/([\d)])\s*(?:минус|minus)\s*(\d)/g, '$1-$2');
   const seen = new Set();
-  for (const m of q.matchAll(/[-(]*\s*\d+(?:[.,]\d+)?\)*(?:\s*[-+*/×xх÷:^]\s*[-(]*\s*\d+(?:[.,]\d+)?\)*)+/g)) {
+  for (const m of q.matchAll(/(?<![a-zа-яё^²³\d.,])[-(]*\s*\d+(?:[.,]\d+)?\)*(?:\s*[-+*/×xх÷:^]\s*[-(]*\s*\d+(?:[.,]\d+)?\)*)+(?![a-zа-яё\d²³(])/g)) {
     const e = m[0].trim(); if (seen.has(e)) continue;
     const strong = /[*/×÷^+]|\(/.test(e) && !/^\d{1,2}[.:]\d{2}$/.test(e); if (!strong && !trig) continue;
     if (/^\d{1,2}[.]\d{1,2}[.]\d{2,4}$/.test(e) || /^\d+-\d+$/.test(e) && !trig) continue; // даты и «3-4 раза»
@@ -1171,7 +1176,17 @@ async function send(text) {
   if (history.length > 10) history.splice(0, history.length - 4); // редко и сразу много — чтобы начало разговора оставалось в памяти движка
   history.push({ role: 'user', content: a ? `[${a.icon} ${a.name}] ${text}` : text });
   const out = bubble('ai'); out.innerHTML = '<span class="dots"><i></i><i></i><i></i></span><span class="thk"></span>'; let acc = '', n = 0, t0 = 0, raf = 0; const tq = performance.now();
-  const tick = setInterval(() => { const e = out.querySelector('.thk'); if (e && !n) e.textContent = ' ' + T('think', { s: Math.round((performance.now() - tq) / 1000) }); }, 1000);
+  let stg = null; const stage = () => { const e = out.querySelector('.thk'); if (!e || n) return; const s = (performance.now() - tq) / 1000;
+    if (!stg) { const R = lang !== 'en', W = (r, x) => R ? r : x; stg = [W('📖 Читаю вопрос', '📖 Reading the question')];
+      try { if (a && a.kind === 'image') stg.push(W('👁 Смотрю на фото', '👁 Looking at the photo')); if (a && a.kind === 'text') stg.push(W('📄 Читаю файл', '📄 Reading the file')); if (a && a.kind === 'video') stg.push(W('🎞 Смотрю видео', '🎞 Watching the video'));
+        if (lessons.length) stg.push(W('📓 Вспоминаю уроки', '📓 Recalling lessons')); if (hits.length) stg.push(W('📘 Смотрю в учебник', '📘 Checking the textbook'));
+        if (tools.length) stg.push(W('🧮 Считаю', '🧮 Calculating')); if (mathy) stg.push(W('✏️ Решаю задачу', '✏️ Solving')); if (code) stg.push(W('👨‍💻 Продумываю код', '👨‍💻 Planning the code'));
+        if (think) stg.push(W('🤔 Размышляю', '🤔 Reasoning')); } catch (_) {}
+      stg.push(W('💡 Придумываю ответ', '💡 Forming the answer')); }
+    const i = Math.min(stg.length - 1, Math.floor(s / 2.2)), txt = stg[i];
+    if (e.dataset.t !== txt) { e.dataset.t = txt; e.innerHTML = ' <span class="shim"></span> <span class="sec"></span>'; e.firstElementChild.textContent = txt; }
+    e.lastElementChild.textContent = '· ' + Math.round(s) + (lang === 'en' ? ' s' : ' с'); };
+  const tick = setInterval(stage, 500); setTimeout(stage, 60);
   abort = new AbortController(); $('bSend').textContent = '■'; $('bSend').disabled = false; talking = 1;
   let sys = T('sys') + (lang === 'en' ? '' : ` Always answer in ${L[lang]._ai === 'русском' ? 'Russian' : L[lang]._ai === 'українській' ? 'Ukrainian' : L[lang]._ai === 'polsku' ? 'Polish' : L[lang]._ai}.`);
   const teach = $('teach').checked, hits = a && a.kind === 'text' ? [] : kbFind(text + ' ' + (teach && history.length > 2 ? history[history.length - 3].content : ''), isPhone ? 1 : 2);
@@ -1198,9 +1213,10 @@ async function send(text) {
   else msgs[msgs.length - 1].content = ut;
   window.jmLast = msgs;
   let thEnd = 0;
+  let shown = 0; const caret = el => { if (!el) return; let x = el; while (x.lastElementChild && !/^(IMG|BR|HR|SPAN)$/.test(x.lastElementChild.tagName)) x = x.lastElementChild; const c = document.createElement('span'); c.className = 'caret'; x.append(c); };
   const render = fin => {
-    const r = splitThink(acc);
-    if (!r.th) { md(out, r.ans); return; }
+    const r = splitThink(fin ? acc : acc.slice(0, shown));
+    if (!r.th) { md(out, r.ans); if (!fin) caret(out); return; }
     if (r.done && !thEnd) thEnd = performance.now();
     const secs = Math.max(1, Math.round(((thEnd || performance.now()) - tq) / 1000));
     let d = out.querySelector('details.th'), b = out.querySelector('.ansb');
@@ -1209,9 +1225,9 @@ async function send(text) {
     d.classList.toggle('live', live); if (!live && d.dataset.st !== 'x') { d.open = !!fin && !r.ans; d.dataset.st = 'x'; }
     d.firstChild.textContent = live ? T('thLive', { s: secs }) : T('thDone', { s: secs });
     const tt = d.lastChild; tt.textContent = r.th; if (live) tt.scrollTop = 1e9;
-    md(b, fin && !r.ans ? T('thCut') : r.ans);
+    md(b, fin && !r.ans ? T('thCut') : r.ans); if (!fin && r.ans) caret(b);
   };
-  const paint = () => { raf = 0; const ch = $('chat'), stick = big && ch.scrollHeight - ch.scrollTop - ch.clientHeight < 140; render(false); if (stick) ch.scrollTop = ch.scrollHeight; else if (out.getBoundingClientRect().bottom > innerHeight - 80) $('down').classList.add('on'); };
+  const paint = () => { raf = 0; if (shown < acc.length) shown += Math.max(1, Math.ceil((acc.length - shown) / 8)); const ch = $('chat'), stick = big && ch.scrollHeight - ch.scrollTop - ch.clientHeight < 140; render(false); if (shown < acc.length && !raf) raf = requestAnimationFrame(paint); if (stick) ch.scrollTop = ch.scrollHeight; else if (out.getBoundingClientRect().bottom > innerHeight - 80) $('down').classList.add('on'); };
   try {
     await wl.createChatCompletion({
       messages: [{ role: 'system', content: sysX }, ...msgs],
