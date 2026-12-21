@@ -1,5 +1,5 @@
 // 🎓 Школьная программа: главы «вопрос? = ответ» (каждый вопрос кончается знаком «?»)
-// 🇷🇺 6–9 и 10–11 класс, история и география; 🇺🇸 Middle School 6–8, High School 9–12, Social Studies. Можно дописывать свои строки.
+// 🇷🇺 6–11 класс: все основные предметы; 🇺🇸 Middle School 6–8, High School 9–12, Social Studies, English, Civics, CS. Можно дописывать свои строки.
 window.JM_SCHOOL = [
 // ===================== 🇷🇺 6–9 КЛАСС =====================
 { id: 'ru_m69', grp: '🇷🇺 Школа · 6–9 класс', icon: '🔢', t: 'Математика 6–9', d: 'Дроби, пропорции, уравнения, степени, графики', text: `
@@ -632,6 +632,180 @@ window.JM_SCHOOL = [
 Какой пролив отделяет Россию от США? = Берингов пролив — между Чукоткой и Аляской.
 Что такое полезные ископаемые? = Природные богатства недр: нефть, газ, уголь, руды металлов.
 ` },
+// ===================== 🇷🇺 ГУМАНИТАРНЫЕ ПРЕДМЕТЫ И ИНФОРМАТИКА (6–11) =====================
+{ id: 'ru_soc', grp: '🇷🇺 Школа · гуманитарные и информатика (6–11)', icon: '🏛', t: 'Обществознание', d: 'Человек, общество, право, экономика, политика', text: `
+Что такое общество? = Люди, объединённые общей жизнью, связями и правилами. Сферы общества: экономическая, политическая, социальная и духовная.
+Чем человек отличается от животного? = Мышлением, речью, сознанием, трудом с изготовлением орудий, творчеством и моралью.
+Что такое личность? = Человек как носитель социальных качеств: убеждений, ценностей, ответственности.
+Что такое социализация? = Процесс, в котором человек усваивает знания, нормы и роли, чтобы жить в обществе.
+Что такое социальные нормы? = Правила поведения в обществе: мораль, право, традиции, обычаи, этикет.
+Чем мораль отличается от права? = Право установлено государством и защищается им; мораль — представления о добре и зле, её нарушение осуждает общество.
+Что такое государство? = Политическая организация власти на определённой территории с законами, армией, налогами и суверенитетом.
+Какие бывают формы правления? = Монархия (власть передаётся по наследству) и республика (власть выбирается на срок).
+Что такое демократия? = Политический режим, при котором власть принадлежит народу: выборы, свобода слова, права человека.
+Что такое тоталитаризм? = Режим, при котором государство контролирует все сферы жизни людей.
+Что такое разделение властей? = Власть делится на законодательную, исполнительную и судебную, чтобы они ограничивали друг друга.
+Что такое Конституция? = Основной закон государства с самой высокой юридической силой.
+Кто глава государства в России? = Президент Российской Федерации.
+Что такое Федеральное Собрание РФ? = Парламент России: Совет Федерации и Государственная Дума.
+С какого возраста можно голосовать на выборах? = С 18 лет (и в России, и в США).
+Что такое права человека? = Неотъемлемые права каждого: на жизнь, свободу, образование, неприкосновенность личности и др.
+Что такое правонарушение? = Виновное противоправное деяние. Бывают проступки и преступления.
+С какого возраста наступает уголовная ответственность в России? = Как правило, с 16 лет, за тяжкие преступления — с 14 лет.
+Что такое дееспособность? = Способность своими действиями приобретать права и нести обязанности. Полная — с 18 лет.
+Что такое экономика? = Хозяйство общества и наука о том, как распределять ограниченные ресурсы.
+Что такое спрос? = Желание и возможность купить товар. Чем выше цена, тем обычно меньше спрос.
+Что такое предложение? = Количество товара, которое продавцы готовы продать. Чем выше цена, тем больше предложение.
+Что такое рыночное равновесие? = Цена, при которой спрос равен предложению.
+Что такое инфляция? = Рост общего уровня цен — деньги со временем покупают меньше.
+Что такое налоги? = Обязательные платежи граждан и фирм государству.
+Что такое бюджет? = План доходов и расходов (семьи, фирмы или государства).
+Что такое банковский вклад и кредит? = Вклад — ты отдаёшь деньги банку и получаешь проценты; кредит — берёшь деньги у банка и платишь проценты.
+Что такое конкуренция? = Соперничество продавцов за покупателей. Она снижает цены и улучшает качество.
+Что такое монополия? = Ситуация, когда на рынке только один продавец.
+Что такое ВВП? = Валовой внутренний продукт — стоимость всех товаров и услуг, произведённых в стране за год.
+Что такое безработица? = Когда люди хотят и могут работать, но не находят работу.
+Что такое культура? = Всё созданное человеком: искусство, наука, религия, мораль, традиции.
+Что такое наука? = Деятельность по получению и проверке знаний о мире.
+Что такое глобальные проблемы человечества? = Проблемы всего мира: экология, угроза войны, бедность, болезни, нехватка ресурсов.
+` },
+{ id: 'ru_lit', grp: '🇷🇺 Школа · гуманитарные и информатика (6–11)', icon: '📖', t: 'Литература', d: 'Писатели, произведения, термины', text: `
+Кто написал «Слово о полку Игореве»? = Неизвестный автор конца XII века.
+Кто написал басни «Ворона и Лисица» и «Стрекоза и Муравей»? = Иван Андреевич Крылов.
+Кто написал «Горе от ума»? = Александр Грибоедов.
+Кто написал «Евгения Онегина»? = Александр Сергеевич Пушкин. Это роман в стихах.
+Кто написал «Капитанскую дочку»? = Александр Пушкин.
+Кто написал «Герой нашего времени»? = Михаил Юрьевич Лермонтов. Главный герой — Печорин.
+Кто написал «Мцыри» и «Бородино»? = Михаил Лермонтов.
+Кто написал «Мёртвые души» и «Ревизора»? = Николай Васильевич Гоголь.
+Кто написал «Тараса Бульбу»? = Николай Гоголь.
+Кто написал «Муму» и «Отцы и дети»? = Иван Сергеевич Тургенев. В «Отцах и детях» главный герой — нигилист Базаров.
+Кто написал «Грозу»? = Александр Островский. Героиня — Катерина.
+Кто написал «Преступление и наказание»? = Фёдор Михайлович Достоевский. Главный герой — Родион Раскольников.
+Кто написал «Войну и мир»? = Лев Николаевич Толстой. Действие — эпоха войн с Наполеоном, включая 1812 год.
+Кто написал «Вишнёвый сад» и рассказ «Хамелеон»? = Антон Павлович Чехов.
+Кто написал «Старуху Изергиль»? = Максим Горький.
+Кто написал «Мастера и Маргариту»? = Михаил Булгаков.
+Кто написал «Тихий Дон»? = Михаил Шолохов. Он получил Нобелевскую премию в 1965 году.
+Кто написал «Василия Тёркина»? = Александр Твардовский.
+Кто написал «Один день Ивана Денисовича»? = Александр Солженицын.
+Кто написал «Двенадцать стульев»? = Илья Ильф и Евгений Петров. Главный герой — Остап Бендер.
+Кто написал «Ромео и Джульетту» и «Гамлета»? = Уильям Шекспир.
+Кто написал «Дон Кихота»? = Мигель де Сервантес.
+Что такое эпос, лирика и драма? = Три рода литературы: эпос рассказывает о событиях, лирика передаёт чувства, драма написана для театра.
+Что такое метафора? = Перенос значения по сходству: «золотая осень», «море цветов».
+Что такое эпитет? = Образное определение: «весёлый ветер», «грустный дождь».
+Что такое сравнение? = Сопоставление предметов со словами «как», «будто», «словно»: «глаза как звёзды».
+Что такое олицетворение? = Перенос человеческих свойств на неживое: «лес проснулся», «ветер поёт».
+Что такое гипербола? = Сильное преувеличение: «сто раз говорил».
+Что такое рифма? = Созвучие концов строк в стихах.
+Что такое ямб и хорей? = Двусложные стихотворные размеры: в ямбе ударение на втором слоге (та-ТА), в хорее — на первом (ТА-та).
+Что такое композиция произведения? = Построение: экспозиция, завязка, развитие действия, кульминация, развязка.
+Что такое кульминация? = Самый напряжённый момент сюжета.
+Что такое «лишний человек» в литературе? = Тип героя XIX века, который не находит себе места в обществе: Онегин, Печорин.
+` },
+{ id: 'ru_rus', grp: '🇷🇺 Школа · гуманитарные и информатика (6–11)', icon: '✍️', t: 'Русский язык', d: 'Части речи, орфография, пунктуация', text: `
+Какие бывают самостоятельные части речи? = Существительное, прилагательное, числительное, местоимение, глагол, наречие (и формы глагола: причастие, деепричастие).
+Какие бывают служебные части речи? = Предлоги, союзы и частицы.
+Что такое существительное? = Часть речи, которая обозначает предмет и отвечает на вопросы «кто?» или «что?».
+Что такое прилагательное? = Часть речи, обозначающая признак предмета: «какой?», «чей?».
+Что такое глагол? = Часть речи, обозначающая действие: «что делать?», «что сделать?».
+Что такое наречие? = Неизменяемая часть речи, обозначающая признак действия: «как?», «где?», «когда?» (быстро, дома, вчера).
+Что такое причастие? = Форма глагола, обозначающая признак по действию: «читающий», «прочитанный».
+Что такое деепричастие? = Форма глагола, обозначающая добавочное действие: «читая», «прочитав».
+Что такое подлежащее и сказуемое? = Главные члены предложения: подлежащее — кто или что, сказуемое — что делает.
+Какие бывают второстепенные члены предложения? = Дополнение, определение и обстоятельство.
+Что такое корень слова? = Главная часть слова, в которой заключено общее значение однокоренных слов.
+Что такое приставка, суффикс и окончание? = Приставка стоит перед корнем, суффикс — после корня, окончание изменяется при изменении слова.
+Как проверить безударную гласную в корне? = Подобрать однокоренное слово, где она под ударением: «вода» — «во́ды».
+Как проверить парную согласную в корне? = Подобрать слово, где после согласной стоит гласная: «дуб» — «дубы».
+Когда пишется ЖИ и ШИ? = Всегда с буквой И: «жизнь», «шишка».
+Как пишутся ЧА, ЩА, ЧУ, ЩУ? = С буквами А и У: «чаща», «чудо», «щука».
+Когда пишется мягкий знак после шипящих у существительных? = У существительных женского рода 3-го склонения: «ночь», «мышь». У мужского рода не пишется: «нож», «врач».
+Как пишется НЕ с глаголами? = Раздельно: «не знаю», «не хочу». Кроме слов без НЕ не употребляющихся: «ненавидеть».
+Когда пишется -ТСЯ и -ТЬСЯ? = Задай вопрос: «что делает?» — -тся, «что делать?» — -ться.
+Какие гласные пишутся после приставок на З и С? = Если дальше глухая согласная — пишется С (рассказ), если звонкая или гласная — З (разбить).
+Сколько Н пишется в суффиксах -ЕНН- и -ОНН- прилагательных? = Две: «соломенный», «станционный». Исключение — «ветреный». А в суффиксах -АН-, -ЯН-, -ИН- одна Н (кожаный, гусиный), кроме «стеклянный, оловянный, деревянный».
+Когда ставится запятая перед «и»? = Если «и» соединяет две части сложного предложения или стоит при повторяющихся союзах; между однородными членами с одиночным «и» — не ставится.
+Ставится ли запятая перед «а» и «но»? = Да, всегда.
+Как выделяется обращение? = Запятыми: «Мама, иди сюда!»
+Как выделяется деепричастный оборот? = Запятыми с обеих сторон: «Он шёл, напевая песню, по улице».
+Как выделяются вводные слова? = Запятыми: «Конечно, я приду». «Наверное, будет дождь».
+Как оформляется прямая речь? = «Привет!» — сказал друг. Или: Друг сказал: «Привет!»
+Что такое сложноподчинённое предложение? = Предложение из главной и зависимой части, связанных союзом: «Я знаю, что ты прав».
+Что такое синонимы? = Слова, близкие по значению: «большой — огромный».
+Что такое антонимы? = Слова с противоположным значением: «день — ночь».
+Что такое омонимы? = Слова, одинаковые по звучанию, но разные по значению: «ключ» (от двери) и «ключ» (родник).
+Что такое фразеологизм? = Устойчивое выражение: «бить баклуши» — бездельничать.
+Сколько звуков и букв в слове «ёж»? = Две буквы и три звука: [й'], [о], [ш].
+Как правильно: «звонИт» или «звОнит»? = Правильно «звонИт».
+Как правильно: «одеть» или «надеть» куртку? = «Надеть» куртку, а «одеть» кого-то (одеть ребёнка).
+` },
+{ id: 'ru_engg', grp: '🇷🇺 Школа · гуманитарные и информатика (6–11)', icon: '🇬🇧', t: 'Английский: грамматика', d: 'Времена, глаголы, артикли, предлоги', text: `
+Когда используют Present Simple? = Для привычных действий и фактов: I play football every day. В 3-м лице добавляем -s: She plays.
+Когда используют Present Continuous? = Для действия прямо сейчас: I am reading now. Формула: am/is/are + глагол-ing.
+Когда используют Past Simple? = Для законченного действия в прошлом: I watched a film yesterday.
+Как образуется Past Simple правильных глаголов? = Добавляется -ed: play — played, work — worked.
+Какие три формы у глагола go? = go — went — gone.
+Какие три формы у глагола see? = see — saw — seen.
+Какие три формы у глагола be? = be — was/were — been.
+Когда используют Present Perfect? = Для действия, результат которого важен сейчас: I have finished my homework. Формула: have/has + 3-я форма глагола.
+Чем Past Simple отличается от Present Perfect? = Past Simple — когда точно, в прошлом (yesterday); Present Perfect — результат сейчас, без точного времени (already, just, ever).
+Как образуется Future Simple? = will + глагол: I will help you.
+Когда используют be going to? = Для планов и намерений: I am going to visit my grandma.
+Как задать вопрос в Present Simple? = С помощью do/does: Do you like pizza? Does he play chess?
+Как образовать отрицание в Past Simple? = did not (didn't) + глагол: I didn't go.
+Когда ставится артикль a/an? = Перед исчисляемым существительным в единственном числе, когда говорим о нём впервые: a cat, an apple.
+Когда ставится артикль the? = Когда предмет известен или единственный: the Sun, the book on the table.
+Когда пишется an вместо a? = Перед словом, которое начинается с гласного звука: an apple, an hour.
+Как образовать множественное число? = Добавить -s или -es: cat — cats, box — boxes. Исключения: man — men, child — children, mouse — mice.
+Чем отличаются much и many? = many — с исчисляемыми (many books), much — с неисчисляемыми (much water).
+Чем отличаются some и any? = some — в утверждениях, any — в вопросах и отрицаниях: I have some apples. Do you have any?
+Как образуется сравнительная степень прилагательных? = Короткие — -er (big — bigger), длинные — more (more beautiful). Исключения: good — better — best, bad — worse — worst.
+Какие предлоги времени in, on, at? = at — точное время (at 5 o'clock), on — дни и даты (on Monday), in — месяцы, годы, части дня (in May, in 2025, in the morning).
+Что такое модальные глаголы? = Глаголы can, must, should, may: они выражают умение, долг, совет или разрешение. После них глагол без to.
+Чем must отличается от have to? = must — внутренняя необходимость или правило, have to — вынуждают обстоятельства.
+Что такое Passive Voice? = Страдательный залог: The house was built in 1990. Формула: be + 3-я форма глагола.
+Что такое первый тип условных предложений? = Реальное условие в будущем: If it rains, I will stay home.
+Что такое второй тип условных предложений? = Нереальное условие сейчас: If I were rich, I would buy a plane.
+Что такое косвенная речь? = Пересказ чужих слов со сдвигом времени: He said, "I am tired" → He said that he was tired.
+Чем отличаются there is и there are? = there is — для одного предмета, there are — для нескольких.
+Как сказать «мне нравится» по-английски? = I like … или I enjoy …
+Какие притяжательные местоимения есть в английском? = my, your, his, her, its, our, their.
+` },
+{ id: 'ru_inf', grp: '🇷🇺 Школа · гуманитарные и информатика (6–11)', icon: '💻', t: 'Информатика', d: 'Информация, системы счисления, алгоритмы, логика', text: `
+Что такое информация? = Сведения об окружающем мире, которые можно хранить, передавать и обрабатывать.
+Что такое бит? = Минимальная единица информации: 0 или 1.
+Сколько бит в байте? = 8 бит.
+Сколько байт в килобайте? = 1024 байта (в информатике), иногда в технике считают 1000.
+Как перевести число из двоичной системы в десятичную? = Сложить степени двойки на месте единиц: 1011₂ = 8 + 0 + 2 + 1 = 11.
+Как перевести число из десятичной системы в двоичную? = Делить на 2 и записать остатки снизу вверх: 13 = 1101₂.
+Что такое шестнадцатеричная система? = Система с цифрами 0–9 и буквами A–F (A = 10, F = 15). FF₁₆ = 255.
+Сколько разных значений можно закодировать N битами? = 2ᴺ. Например, 8 бит — 256 значений.
+Формула Хартли? = N = 2ⁱ, где N — число вариантов, i — количество информации в битах.
+Как найти объём текста в памяти? = Количество символов × вес одного символа. В кодировке UTF-8 русская буква занимает 2 байта, латинская 1.
+Как найти объём картинки? = Ширина × высота × глубина цвета (бит на пиксель).
+Что такое алгоритм? = Понятная и точная последовательность действий для решения задачи.
+Какие свойства у алгоритма? = Дискретность, понятность, определённость, результативность, массовость.
+Какие бывают алгоритмические конструкции? = Следование, ветвление (если) и цикл (повторение).
+Что такое логическое И (конъюнкция)? = Истинно, только если оба высказывания истинны.
+Что такое логическое ИЛИ (дизъюнкция)? = Истинно, если хотя бы одно высказывание истинно.
+Что такое логическое НЕ (инверсия)? = Меняет истину на ложь и наоборот.
+Что такое импликация? = «Если A, то B». Ложна только когда A истинно, а B ложно.
+Что такое таблица истинности? = Таблица всех вариантов значений переменных и результатов логического выражения.
+Из чего состоит компьютер? = Процессор, оперативная память, долговременная память (SSD/HDD), устройства ввода и вывода.
+Что такое операционная система? = Главная программа, которая управляет компьютером и запускает другие программы: Windows, Android, Linux.
+Что такое файл? = Именованная область данных на носителе.
+Что такое IP-адрес? = Уникальный номер устройства в сети, например 192.168.1.1.
+Что такое URL? = Адрес ресурса в интернете, например https://example.com/page.html.
+Что такое база данных? = Организованное хранилище данных, обычно в виде таблиц.
+Что такое электронная таблица? = Программа для расчётов в ячейках (Excel, Google Таблицы). Формулы начинаются со знака =.
+Что делает формула СУММ в таблице? = Складывает числа в диапазоне ячеек, например =СУММ(A1:A10).
+Что такое графы? = Схемы из вершин и рёбер — так задают дороги, сети, связи между объектами.
+Как в Python вывести числа от 1 до 5? = for i in range(1, 6): print(i)
+Что такое массив (список)? = Набор элементов под одним именем с номерами (индексами), начиная с 0.
+Что такое сортировка? = Упорядочивание данных, например по возрастанию.
+` },
 // ===================== 🇺🇸 MIDDLE SCHOOL 6–8 =====================
 { id: 'us_msm', grp: '🇺🇸 Middle School · 6–8', lang: 'en', icon: '🔢', t: 'Middle School Math', d: 'Fractions, ratios, integers, equations, geometry', text: `
 How do you add fractions with different denominators? = Find a common denominator, then add the numerators: 1/2 + 1/3 = 3/6 + 2/6 = 5/6.
@@ -1065,5 +1239,131 @@ What is the most populous country? = India (since 2023), then China.
 What is urbanization? = The movement of people from rural areas to cities.
 What is a natural resource? = Something from nature that people use, like water, forests, oil and minerals.
 What is the Ring of Fire? = A zone around the Pacific Ocean with many earthquakes and volcanoes.
+` },
+// ===================== 🇺🇸 ELA, CIVICS, CS (6–12) =====================
+{ id: 'us_ela', grp: '🇺🇸 English, Civics & CS · 6–12', lang: 'en', icon: '✍️', t: 'English Language Arts', d: 'Grammar, punctuation, writing', text: `
+What are the eight parts of speech? = Noun, pronoun, verb, adjective, adverb, preposition, conjunction and interjection.
+What is a noun? = A word for a person, place, thing or idea.
+What is a proper noun? = A specific name that starts with a capital letter, like Texas or Maria.
+What is a pronoun? = A word that replaces a noun: he, she, it, they, we.
+What is a verb? = A word that shows action or a state of being: run, is, think.
+What is an adjective? = A word that describes a noun: big, red, happy.
+What is an adverb? = A word that describes a verb, adjective or other adverb, often ending in -ly: quickly, very.
+What is a preposition? = A word that shows a relationship, like in, on, under, before, with.
+What are the FANBOYS conjunctions? = For, and, nor, but, or, yet, so.
+What is a complete sentence? = A group of words with a subject and a predicate that expresses a complete thought.
+What is a sentence fragment? = An incomplete sentence missing a subject, a verb or a complete thought.
+What is a run-on sentence? = Two or more complete sentences joined without correct punctuation.
+What is a comma splice? = Two independent clauses joined only by a comma. Fix it with a period, a semicolon or a comma plus a conjunction.
+When do you use a semicolon? = To join two closely related independent clauses: I was tired; I went to bed.
+When do you use an apostrophe? = For possession (the dog's bone) and contractions (don't, it's).
+What is the difference between its and it's? = it's means "it is"; its shows possession (the cat licked its paw).
+What is the difference between their, there and they're? = their — belongs to them; there — a place; they're — they are.
+What is the difference between your and you're? = your — belongs to you; you're — you are.
+What is subject-verb agreement? = The verb must match the subject in number: He runs. They run.
+What is active voice? = The subject does the action: The dog chased the ball.
+What is passive voice? = The subject receives the action: The ball was chased by the dog.
+What is a thesis statement? = One sentence that states the main argument of an essay.
+What is the structure of a five-paragraph essay? = Introduction with a thesis, three body paragraphs and a conclusion.
+What is a topic sentence? = The first sentence of a paragraph that states its main idea.
+What is evidence in writing? = Facts, quotes or examples that support your claim.
+What is a counterclaim? = An opposing argument that you address and answer in an argumentative essay.
+What is the difference between a primary and a secondary source? = A primary source is firsthand (a diary, a photo); a secondary source interprets it (a textbook).
+What is plagiarism? = Using someone else's words or ideas without giving credit. Always cite your sources.
+What is a synonym? = A word with a similar meaning: big — large.
+What is an antonym? = A word with the opposite meaning: hot — cold.
+What are homophones? = Words that sound the same but have different meanings: to, too, two.
+What is a prefix? = A part added to the beginning of a word: un-, re-, pre-.
+What is a suffix? = A part added to the end of a word: -ful, -less, -ness.
+` },
+{ id: 'us_lit', grp: '🇺🇸 English, Civics & CS · 6–12', lang: 'en', icon: '📚', t: 'Literature', d: 'Literary terms and famous books', text: `
+What is a theme? = The central message or lesson of a story.
+What is the plot structure? = Exposition, rising action, climax, falling action and resolution.
+What is the climax of a story? = The turning point with the most tension.
+What is conflict in literature? = The main problem. Types: character vs. character, vs. self, vs. nature, vs. society.
+What is a protagonist? = The main character.
+What is an antagonist? = The character or force that opposes the protagonist.
+What is point of view? = Who tells the story: first person (I), second person (you) or third person (he, she, they).
+What is foreshadowing? = Hints about what will happen later in the story.
+What is a flashback? = A scene that goes back to earlier events.
+What is a simile? = A comparison using like or as: as brave as a lion.
+What is a metaphor? = A direct comparison without like or as: Time is money.
+What is personification? = Giving human qualities to things: The wind whispered.
+What is hyperbole? = Extreme exaggeration: I've told you a million times.
+What is alliteration? = Repeating the first consonant sound: Peter Piper picked peppers.
+What is onomatopoeia? = Words that sound like what they mean: buzz, boom, splash.
+What is irony? = A contrast between what is expected and what happens.
+What is symbolism? = Using an object to represent an idea, like a dove for peace.
+What is the mood of a story? = The feeling the reader gets.
+What is the tone of a story? = The author's attitude toward the subject.
+What is a sonnet? = A 14-line poem, often in iambic pentameter.
+Who wrote Romeo and Juliet? = William Shakespeare.
+Who wrote To Kill a Mockingbird? = Harper Lee. It is about racial injustice in the American South, seen through Scout Finch's eyes.
+Who wrote The Great Gatsby? = F. Scott Fitzgerald.
+Who wrote 1984 and Animal Farm? = George Orwell.
+Who wrote Of Mice and Men? = John Steinbeck.
+Who wrote The Adventures of Huckleberry Finn? = Mark Twain.
+Who wrote The Outsiders? = S. E. Hinton, who started it as a teenager.
+Who wrote Lord of the Flies? = William Golding.
+Who wrote Fahrenheit 451? = Ray Bradbury.
+Who wrote The Giver? = Lois Lowry.
+` },
+{ id: 'us_civ', grp: '🇺🇸 English, Civics & CS · 6–12', lang: 'en', icon: '🏛', t: 'Civics & Economics', d: 'Government, rights, money', text: `
+What is democracy? = Government by the people, who vote for leaders or laws.
+What is a republic? = A government where people elect representatives to make decisions.
+What is federalism? = Power is shared between the national government and the state governments.
+What does the legislative branch do? = Congress makes laws.
+What does the executive branch do? = The President carries out and enforces laws.
+What does the judicial branch do? = The courts interpret laws; the Supreme Court is the highest court.
+How many justices are on the Supreme Court? = Nine.
+How does a bill become a law? = It passes both the House and the Senate, then the President signs it (or Congress overrides a veto with two-thirds).
+What is a veto? = The President's power to reject a bill.
+What is the Electoral College? = The system that elects the President; a candidate needs 270 of 538 electoral votes.
+How long is a senator's term? = Six years.
+How long is a representative's term? = Two years.
+What is the voting age in the U.S.? = 18.
+What are the responsibilities of citizens? = Voting, obeying laws, paying taxes, serving on a jury and staying informed.
+What is due process? = The government must follow fair procedures before taking away life, liberty or property.
+What is the 14th Amendment? = It gives citizenship to everyone born in the U.S. and equal protection under the law.
+What is supply and demand? = When demand rises, prices go up; when supply rises, prices go down.
+What is opportunity cost? = What you give up when you choose one option over another.
+What is inflation? = A general rise in prices over time.
+What is a budget? = A plan for income and spending.
+What is the difference between a need and a want? = Needs are necessary (food, shelter); wants are extras (games, new shoes).
+What is interest? = Money paid for using money: you earn it on savings and pay it on loans.
+What is compound interest? = Interest earned on both the original money and on interest already earned.
+What is a credit score? = A number that shows how reliable a person is at paying back debt.
+What is GDP? = Gross domestic product — the total value of goods and services a country makes in a year.
+What is a tax? = Money people and businesses pay to the government to fund public services.
+` },
+{ id: 'us_cs', grp: '🇺🇸 English, Civics & CS · 6–12', lang: 'en', icon: '💻', t: 'Computer Science', d: 'Binary, algorithms, programming, internet', text: `
+What is binary? = A number system with only 0 and 1. Computers store everything in binary.
+How do you convert binary 1011 to decimal? = 8 + 0 + 2 + 1 = 11.
+What is a bit and a byte? = A bit is 0 or 1; a byte is 8 bits.
+What is an algorithm? = A step-by-step set of instructions to solve a problem.
+What is a variable in programming? = A named storage location for a value.
+What is a loop? = Code that repeats, like a for loop or a while loop.
+What is a conditional? = Code that runs only if something is true: if / else.
+What is a function in programming? = A reusable block of code that can take inputs and return an output.
+What is a list or array? = A collection of values in order, accessed by index starting at 0.
+What is a Boolean? = A value that is either true or false.
+What are AND, OR and NOT? = Logic operators: AND is true if both are true, OR if at least one is true, NOT flips the value.
+What is debugging? = Finding and fixing errors in code.
+What is a syntax error? = A mistake in the rules of the language, like a missing parenthesis.
+What is a logic error? = The code runs but gives the wrong result.
+What is linear search? = Checking each item one by one until you find the target.
+What is binary search? = Repeatedly halving a sorted list to find a value quickly.
+What is abstraction? = Hiding details to focus on the important parts, like using a function without knowing its inside.
+What is the internet? = A global network of networks that use common protocols like TCP/IP.
+What is an IP address? = A number that identifies a device on a network.
+What is DNS? = The system that turns domain names (like example.com) into IP addresses.
+What is HTTP and HTTPS? = Protocols for web pages; HTTPS is encrypted.
+What is encryption? = Scrambling data so only someone with the key can read it.
+What is a CPU? = The central processing unit — the "brain" of the computer that runs instructions.
+What is RAM? = Fast temporary memory for programs that are running.
+What is the difference between hardware and software? = Hardware is the physical parts; software is the programs.
+What is open source? = Software whose code anyone can view, change and share.
+What is machine learning? = A type of AI where computers learn patterns from data instead of following only fixed rules.
+What is a bug bounty? = A reward companies give to people who responsibly report security bugs.
 ` },
 ];
