@@ -200,6 +200,11 @@
   .ai .src{display:inline-block;margin-top:5px;font-size:11px;color:#ffd38a;opacity:.85}
   @media(max-width:520px){h1{font-size:20px}#orb{width:58px;height:58px}.m .d{min-height:0}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  /* 📱 приложение «Джарвис помощник»: окно только для скачивания мозга */
+  body.appdl .wrap>:not(header):not(#pickCard),body.appdl .inp,body.appdl #down,body.appdl .back,body.appdl #bOwn,body.appdl .autoT,body.appdl #bInst,body.appdl #seg [data-mode=code]{display:none!important}
+  body.appdl .wrap{padding-bottom:30px}
+  #appNote{display:none;margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(43,182,230,.12);border:1px solid rgba(43,182,230,.35);font-size:14px;line-height:1.45}
+  body.appdl #appNote{display:block}
 </style>
 </head>
 <body>
@@ -212,7 +217,8 @@
     <div class="tools"><select id="lang" aria-label="Language"></select><a class="back" href="index.html" data-t="back"></a></div>
   </header>
 
-  <div class="card">
+  <div class="card" id="pickCard">
+    <div id="appNote"></div>
     <h2><span class="n">1</span><span data-t="step1"></span></h2>
     <div class="seg" id="seg"><button data-mode="chat" data-t="mChat"></button><button data-mode="code" data-t="mCode"></button><button data-mode="vision" data-t="mVis"></button></div>
     <div class="visNote" data-t="visNote"></div>
@@ -827,6 +833,7 @@ const MODELS = [
 ];
 const have = JSON.parse(localStorage.getItem('jm_have') || '{}');
 const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth < 700;
+const APP = window.JarvisApp ? new URLSearchParams(location.search).get('app') : null; // 'dl' — только скачать, 'engine' — невидимый мозг для приложения
 let gpuOK = false, gpuUsed = false, usedThreads = 0; let sel = localStorage.getItem('jm_sel') || (isPhone ? 's' : 'm');
 let wl = null, loadedId = null, busy = false, abort = null, history = [];
 let mode = ['code', 'vision'].includes(localStorage.getItem('jm_mode')) ? localStorage.getItem('jm_mode') : 'chat';
@@ -849,7 +856,7 @@ function drawModels() {
     <div class="sz"><span>💾 ${fmtGB(mGB(m))}</span><span class="ok">${T('have')}</span></div></div></div>`; }).join('');
   for (const el of document.querySelectorAll('.m')) el.onclick = () => { if (busy || el.classList.contains('off')) return; sel = el.dataset.id; localStorage.setItem('jm_sel', sel); drawModels(); updBtn(); };
 }
-function updBtn() { const m = MODELS.find(x => x.id === sel) || MODELS[0]; $('bLoad').textContent = loadedId === key(sel) ? T('working') : have[key(sel)] ? T('run', { b: mB(m) }) : '⬇ ' + T('dl', { b: mB(m), s: fmtGB(mGB(m)) }); $('bLoad').disabled = busy || loadedId === key(sel) || isOff(m); }
+function updBtn() { const m = MODELS.find(x => x.id === sel) || MODELS[0]; $('bLoad').textContent = loadedId === key(sel) ? T('working') : have[key(sel)] ? T('run', { b: mB(m) }) : '⬇ ' + T('dl', { b: mB(m), s: fmtGB(mGB(m)) }); $('bLoad').disabled = busy || loadedId === key(sel) || isOff(m); if (APP === 'dl' && have[key(sel)] && loadedId !== key(sel)) $('bLoad').textContent = (lang === 'en' ? '✅ Activate ' : '✅ Активировать ') + mName(m) + ' ' + mB(m); }
 const status = t => { $('status').innerHTML = t; const b = document.getElementById('bigSt'); if (b) b.innerHTML = t; };
 function ring(p, text) { $('prog').style.display = p == null ? 'none' : 'flex'; if (p == null) return; $('ring').style.strokeDashoffset = 138.2 * (1 - p / 100); $('pct').textContent = p + '%'; $('status2').textContent = text || ''; const b = document.getElementById('bigSt'); if (b && big) b.textContent = '⏳ ' + p + '% ' + (text || ''); }
 const mb = x => (x / 1048576).toFixed(0);
@@ -897,6 +904,7 @@ async function load() {
     status(T('ready', { n: mName(m), b: mB(m), s: ((performance.now() - t0) / 1000).toFixed(1), dev: (gpuUsed ? T('gpu') : T('cpu')) + (crossOriginIsolated && usedThreads !== 1 ? ' · 🚀 ' + T('thr', { n: Math.max(1, (navigator.hardwareConcurrency || 2) >> 1) }) : '') }));
     $('q').disabled = false; $('bSend').disabled = false; $('q').focus(); burst = 1;
     if (!history.length) $('hintT').textContent = T('hintReady');
+    if (APP === 'dl') appReady(m);
   } catch (e) {
     console.error(e); ring(null); loadedId = null; try { wl && await wl.exit(); } catch (_) {} wl = null;
     const s = String(e && e.message || e) || 'unknown';
@@ -923,6 +931,7 @@ async function brainInCache(m) {
   } catch (_) { return true; } // не смогли проверить — пусть load() решит сам
 }
 async function autoStart() {
+  if (APP === 'engine') return engStart(); if (APP === 'dl') return;
   if (!autoOn || wl || busy) return; const m = MODELS.find(x => x.id === sel); if (!m || isOff(m) || !have[key(m.id)]) return;
   if (!(await brainInCache(m))) { if (big) setBig(false); delete have[key(m.id)]; localStorage.setItem('jm_have', JSON.stringify(have)); drawModels(); updBtn(); status(T('autoGone')); return; }
   if (wl || busy) return;
@@ -1549,6 +1558,60 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('ai-sw.js').catch(() => {});
   // СВ добавляет заголовки изоляции → движок может работать в несколько потоков (в 2–4 раза быстрее). Нужна одна перезагрузка.
   if (!crossOriginIsolated && !sessionStorage.getItem('jm_coi')) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!busy && !wl) { sessionStorage.setItem('jm_coi', '1'); location.reload(); } });
+}
+
+// ================= 📱 ПРИЛОЖЕНИЕ «ДЖАРВИС ПОМОЩНИК» =================
+// dl: окно только для скачивания. Скачал → приложение запоминает мозг и закрывает окно.
+// engine: невидимая страница внутри приложения. Приложение присылает вопрос → мозг отвечает → ответ уходит в чат приложения.
+function appReady(m) {
+  try { JarvisApp.ready(JSON.stringify({ sel, mode, key: key(sel), name: mName(m).replace(' 👁', '') + ' ' + mB(m), vision: mode === 'vision' })); } catch (e) { console.warn(e); }
+}
+if (APP === 'dl') {
+  document.body.classList.add('appdl'); if (mode === 'code') mode = 'chat';
+  $('appNote').innerHTML = lang === 'en' ? '📱 Pick a brain and tap <b>Download</b>. When it is ready, this window closes by itself and Jarvis will answer with it right in the app chat — even without internet.' : '📱 Выбери мозг и нажми <b>Скачать</b>. Когда он будет готов, окно закроется само, и Джарвис будет отвечать им прямо в чате приложения — даже без интернета.';
+}
+let engHist = [], engQ = Promise.resolve(), engLoading = null;
+function engSay(fn, ...a) { try { JarvisApp[fn](...a.map(String)); } catch (_) {} }
+async function engStart() {
+  if (engLoading) return engLoading;
+  engLoading = (async () => {
+    const want = new URLSearchParams(location.search);
+    const ws = want.get('sel'), wm = want.get('mode');
+    if (ws && MODELS.some(x => x.id === ws)) sel = ws;
+    if (wm && ['chat', 'vision', 'code'].includes(wm)) mode = wm;
+    engSay('state', 'loading');
+    await load();
+    if (wl && loadedId) { engSay('state', 'ready'); return true; }
+    engSay('state', 'fail:' + ($('status').textContent || 'unknown').slice(0, 200)); engLoading = null; return false;
+  })();
+  return engLoading;
+}
+// вопрос из приложения: id — номер вопроса, text — сам вопрос, extra — что приложение знает о человеке (имя и т.п.)
+window.jmAppAsk = (id, text, extra) => { engQ = engQ.then(() => engAsk(id, text, extra)).catch(() => {}); };
+window.jmAppStop = () => { try { abort && abort.abort(); } catch (_) {} };
+window.jmAppForget = () => { engHist = []; };
+async function engAsk(id, text, extra) {
+  if (!wl) { const ok = await engStart(); if (!ok) { engSay('fail', id, 'not loaded'); return; } }
+  const qwen3 = /^[xtqu]$/.test(loadedId || '') || loadedId === 'own3';
+  let sys = T('sys') + ' Always answer in ' + (lang === 'en' ? 'English' : 'Russian') + '.' + IDENT.replace('Jarvis Mini (Джарвис Мини)', 'Jarvis (Джарвис)').replace('creator of this website', 'creator of this app') +
+    ' The user is a teenager and may write in modern slang: understand it and reply naturally. Your answer will be read aloud, so do not use markdown, tables or emoji lists. Never use LaTeX.' +
+    ' Keep answers short: 1-3 sentences, unless the user asks for details or a long text.' + (extra ? ' Facts about the user: ' + String(extra).slice(0, 600) : '') +
+    ' Today is ' + new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '.' + (qwen3 ? ' /no_think' : '');
+  const tools = runTools(text); let ut = text;
+  if (tools.length) ut = 'Tool results (100% correct, use these exact values):\n' + tools.map(t => '- ' + t.info).join('\n') + '\n\nMessage: ' + text;
+  if (engHist.length > 8) engHist.splice(0, engHist.length - 4);
+  const msgs = [{ role: 'system', content: sys }, ...engHist, { role: 'user', content: ut }];
+  abort = new AbortController(); let acc = '', last = 0; const mathy = /\d\s*[a-zа-я]|[=√±]|реш|уравн|задач/i.test(text);
+  try {
+    await wl.createChatCompletion({ messages: msgs, max_tokens: mathy ? 500 : 260, temperature: 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
+      ...(qwen3 ? { chat_template_kwargs: { enable_thinking: false } } : {}), stream: true, abortSignal: abort.signal,
+      onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { acc += c; const t = performance.now(); if (t - last > 400) { last = t; engSay('part', id, splitThink(acc).ans); } } } });
+  } catch (e) { if (!(e && (e.name === 'AbortError' || /abort/i.test(e.message)))) { abort = null; engSay('fail', id, e && e.message || e); return; } }
+  abort = null;
+  const ans = splitThink(acc).ans.replace(/\*\*|__|`/g, '').trim();
+  if (!ans) { engSay('fail', id, 'empty'); return; }
+  engHist.push({ role: 'user', content: text }, { role: 'assistant', content: ans });
+  engSay('done', id, ans);
 }
 
 // ================= АНИМАЦИИ =================
