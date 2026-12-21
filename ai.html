@@ -139,6 +139,17 @@
   #slangCard .add{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#slangCard input{flex:1;min-width:110px;font:14px system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
   #slangCard .sw{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.07);font-size:13.5px}#slangCard .sw b{color:var(--c2);flex:none}#slangCard .sw span{flex:1;color:var(--mut)}#slangCard .sw i{cursor:pointer;font-style:normal}
   #slangList{max-height:320px;overflow:auto}
+  .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 8px}.tools .tg{margin-left:0}
+  .tg.th input:checked+i{background:linear-gradient(90deg,#b388ff,#6a8bff)}.tg.th input:checked~span{color:#d4bfff}
+  #bMem{font-size:12.5px;padding:5px 11px;margin-left:auto}
+  .ai details.th{margin:0 0 8px;border:1px solid rgba(179,136,255,.35);background:rgba(120,80,220,.1);border-radius:12px;padding:6px 10px;font-size:13px}
+  .ai details.th summary{cursor:pointer;color:#d4bfff;font-weight:600;list-style:none}.ai details.th summary::-webkit-details-marker{display:none}
+  .ai details.th .tt{white-space:pre-wrap;color:#b9b2d6;font-size:12.5px;max-height:240px;overflow:auto;margin-top:6px;font-style:italic}
+  .ai details.th.live .tt{max-height:110px}
+  .ai .mem{display:block;margin-top:5px;font-size:11.5px;color:#9fe8b0}
+  #memCard .mi{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14px}#memCard .mi span{flex:1}#memCard .mi i{cursor:pointer;font-style:normal;opacity:.7}
+  #memCard .add{display:flex;gap:6px;margin:8px 0}#memCard input{flex:1;font:14px system-ui;color:var(--txt);background:rgba(8,26,42,.96);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+  #memCard .empty{color:var(--mut);font-size:13px;padding:8px 0}
   .ai .src{display:inline-block;margin-top:5px;font-size:11px;color:#ffd38a;opacity:.85}
   @media(max-width:520px){h1{font-size:20px}#orb{width:58px;height:58px}.m .d{min-height:0}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -171,8 +182,16 @@
 
   <div class="card">
     <h2><span class="n">2</span><span data-t="step2"></span><label class="tg" title=""><input type="checkbox" id="teach"><i></i><span data-t="teach"></span></label></h2>
+    <div class="tools"><label class="tg th"><input type="checkbox" id="thinkT"><i></i><span data-t="thinkT"></span></label><button class="ghost" id="bMem"></button></div>
     <div class="pers" id="pers"></div>
     <div id="chat"><div class="hint" id="hint"><span id="hintT" data-t="hintStart"></span><div class="chips" id="chips"></div></div></div>
+  </div>
+  <div class="card" id="memCard">
+    <h2><span class="n">🧠</span><span data-t="memT"></span><label class="tg"><input type="checkbox" id="memOn"><i></i></label></h2>
+    <div class="sub" data-t="memNote"></div>
+    <div id="memList"></div>
+    <div class="add"><input id="memIn" maxlength="150"><button id="memAdd">➕</button></div>
+    <button class="ghost" id="memClr" data-t="memClr"></button>
   </div>
   <div class="card" id="slangCard">
     <h2><span class="n">4</span><span data-t="slT"></span></h2>
@@ -239,6 +258,9 @@ Object.assign(L2.ru, { thr: 'потоков: {n}', cpuRetry: '⚙️ Не выш
 Object.assign(L2.en, { thr: 'threads: {n}', cpuRetry: '⚙️ Didn\'t work — trying another way to start…', ru_net: 'could not download the model. Check the internet and try again (the download resumes).', ru_mem: 'not enough memory. Close other tabs/apps or pick a smaller brain.', ru_disk: 'the browser has no space or blocks saving. Free up storage and don\'t use incognito.', ru_old: 'the browser is too old. Update Chrome.', ru_other: 'something went wrong. Tap «🗑 Delete models» and download again.', errHelp: '📸 Take a screenshot of this message and send it to the developer.' });
 Object.assign(L2.ru, { t_n: 'Титан', t_d: 'Самый большой мозг Джарвиса. Для ПК с 16 ГБ памяти и видеокартой.', tRAM: '🧠 16 ГБ ОЗУ', noPc: 'Только для ПК — в телефон не влезет', slowCpu: 'без видеокарты будет думать медленно', think: 'думаю… {s} с', down: '⬇ Вниз' });
 Object.assign(L2.en, { t_n: 'Titan', t_d: 'Jarvis\'s biggest brain. For PCs with 16 GB RAM and a GPU.', tRAM: '🧠 16 GB RAM', noPc: 'PC only — too big for a phone', slowCpu: 'slow without a GPU', think: 'thinking… {s} s', down: '⬇ Down' });
+Object.assign(L2.ru, { thinkT: '🤔 Думать', thOn: '🤔 Режим «Думать»: сначала рассуждаю по шагам, потом отвечаю. Умнее, но дольше.', thOff: '⚡ Быстрый режим: отвечаю сразу.', thLive: '💭 Думаю… {s} с', thDone: '💭 Мысли · {s} с (нажми, чтобы посмотреть)', memBtn: '🧠 Память: {n}', memT: 'Долгая память', memNote: 'Я запоминаю тебя между чатами: когда ты пишешь «меня зовут…», «мне … лет», «я люблю…», «мой любимый…» или «запомни, что…». «Забудь …» — стираю. Всё хранится только на этом устройстве.', memPh: 'Добавить вручную: например «Я делаю игру Дикая ночь»', memClr: '🗑 Забыть всё', memClrQ: 'Стереть всю память о тебе?', memEmpty: 'Пока ничего не помню. Расскажи о себе в чате 🙂', memSaved: '🧠 Запомнил: {t}', memGone: '🧠 Забыл: {t}', memAll: '🧠 Всё забыл', memOffS: '🧠 Память выключена', memOnS: '🧠 Память включена', k_name: 'Имя', k_age: 'Возраст', k_city: 'Живёт', k_like: 'Любит', k_dislike: 'Не любит', k_fav: 'Любимое', k_do: 'Занимается', k_note: 'Заметка', thCut: '(не успел додумать до ответа — спроси ещё раз или выключи 🤔)' });
+Object.assign(L2.en, { thinkT: '🤔 Think', thOn: '🤔 Think mode: I reason step by step first, then answer. Smarter but slower.', thOff: '⚡ Fast mode: I answer right away.', thLive: '💭 Thinking… {s} s', thDone: '💭 Thoughts · {s} s (tap to view)', memBtn: '🧠 Memory: {n}', memT: 'Long-term memory', memNote: 'I remember you between chats: when you write «my name is…», «I am … years old», «I love…», «my favorite…» or «remember that…». «Forget …» erases. Everything stays only on this device.', memPh: 'Add manually, e.g. «I am making a game»', memClr: '🗑 Forget everything', memClrQ: 'Erase everything I remember about you?', memEmpty: 'I don\'t remember anything yet. Tell me about yourself 🙂', memSaved: '🧠 Remembered: {t}', memGone: '🧠 Forgot: {t}', memAll: '🧠 Forgot everything', memOffS: '🧠 Memory off', memOnS: '🧠 Memory on', k_name: 'Name', k_age: 'Age', k_city: 'Lives in', k_like: 'Loves', k_dislike: 'Dislikes', k_fav: 'Favorite', k_do: 'Does', k_note: 'Note', thCut: '(ran out of space before answering — ask again or turn off 🤔)' });
+Object.assign(L2.uk, { thinkT: '🤔 Думати', memT: 'Довга пам’ять', thLive: '💭 Думаю… {s} с', memClr: '🗑 Забути все' });
 Object.assign(L2.uk, { t_n: 'Титан', t_d: 'Найбільший мозок Джарвіса. Для ПК з 16 ГБ пам’яті та відеокартою.', noPc: 'Тільки для ПК — у телефон не влізе', slowCpu: 'без відеокарти думатиме повільно', think: 'думаю… {s} с', down: '⬇ Вниз' });
 for (const [k, v] of Object.entries({ es: 'Titán', de: 'Titan', fr: 'Titan', it: 'Titano', pt: 'Titã', pl: 'Tytan', tr: 'Titan', zh: '泰坦', ja: 'タイタン' })) L2[k].t_n = v;
 for (const k in L2) Object.assign(L[k], L2[k]);
@@ -300,7 +322,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
   $('q').placeholder = T('ph'); if (loadedId && !history.length) $('hintT').textContent = T('hintReady');
   $('chips').innerHTML = (mode === 'code' ? (L[lang].cc || L.en.cc) : [...L[lang].c, T('quiz')]).map((t, i) => `<span style="--i:${i}">${t}</span>`).join(''); for (const c of $('chips').children) c.onclick = () => send(c.textContent);
-  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang();
+  drawKB(); net(); drawModels(); updBtn(); drawSeg(); drawPers(); drawSlang(); drawMem();
 }
 function drawSeg() { document.body.classList.toggle('coder', mode === 'code'); document.body.classList.toggle('vis', mode === 'vision'); for (const b of $('seg').children) b.classList.toggle('on', b.dataset.mode === mode); }
 for (const b of $('seg').children) b.onclick = () => { if (busy || abort || mode === b.dataset.mode) return; mode = b.dataset.mode; localStorage.setItem('jm_mode', mode); if (mode === 'code') status(T('codeReady')); if (mode === 'vision') status(T('visReady')); applyLang(); $('chat').appendChild($('hint')); $('hint').style.display = ''; };
@@ -348,6 +370,95 @@ let pers = localStorage.getItem('jm_pers'); if (!PERS[pers]) pers = 'norm';
 function drawPers() { $('pers').innerHTML = Object.entries(PERS).map(([k, v]) => `<span data-p="${k}" class="${k === pers ? 'on' : ''}">${v.e} ${T('p_' + k)}</span>`).join('');
   for (const el of $('pers').children) el.onclick = () => { if (abort) return; pers = el.dataset.p; localStorage.setItem('jm_pers', pers); drawPers(); status(PERS[pers].e + ' ' + T('persT', { n: T('p_' + pers) })); }; }
 const IDENT = ' Your name is Jarvis Mini (Джарвис Мини). You were made by the creator of this website. If asked what model is inside, say you run on a small open-source neural network on the user\'s own device. Never call yourself Qwen.';
+
+// ================= ДОЛГАЯ ПАМЯТЬ (только на этом устройстве) =================
+const memGet = () => { try { const m = JSON.parse(localStorage.getItem('jm_mem') || '[]'); return Array.isArray(m) ? m : []; } catch (_) { return []; } };
+const memSet = m => { localStorage.setItem('jm_mem', JSON.stringify(m.slice(-40))); drawMem(); };
+let memOn = localStorage.getItem('jm_memOn') !== '0';
+const MEM_ONE = ['name', 'age', 'city'];
+const MEM_EN = { name: 'Name', age: 'Age', city: 'Lives in', like: 'Loves', dislike: 'Dislikes', fav: 'Favorite', do: 'Is doing / learning', note: 'Note' };
+const MEM_RX = [
+  ['name', /(?:меня зовут|моё имя|мое имя|my name is|call me)\s+([A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё-]{1,20})/i],
+  ['age', /(?:^|[\s,])(?:мне|i am|i'm|im)\s+(\d{1,2})\s*(?:лет|год|years?\b|y\.?o\b)/i],
+  ['city', /(?:я живу|i live)\s+(?:в|во|in)\s+([^.,!?\n]{2,30})/i],
+  ['dislike', /(?:^|[\s,])(?:я\s+)?(?:не люблю|ненавижу|терпеть не могу|i (?:hate|don't like|dont like))\s+([^.,!?\n]{2,40})/i],
+  ['like', /(?:^|[\s,])(?:я\s+)?(?:очень\s+|тоже\s+)?(?:люблю|обожаю)\s+([^.,!?\n]{2,40})|(?:^|[\s,])i (?:really\s+)?(?:love|like|enjoy)\s+([^.,!?\n]{2,40})/i],
+  ['fav', /(?:мой|моя|моё|мое|мои)\s+(любим(?:ый|ая|ое|ые)\s+[^.,!?\n]{3,50})|(my fav(?:ou?rite)?\s+[^.,!?\n]{3,50})/i],
+  ['do', /(?:^|[\s,])(?:я\s+)(делаю|создаю|пишу|строю|учу|изучаю|занимаюсь)\s+([^.,!?\n]{3,50})|(?:^|[\s,])i(?:'m| am)\s+(making|building|learning|creating)\s+([^.,!?\n]{3,50})/i],
+];
+const memClean = x => x.trim().replace(/[\s.,!?;:)»"']+$/, '').replace(/^[«"']+/, '');
+// смотрит, что пользователь рассказал о себе; возвращает подписи того, что запомнил/забыл
+function memLearn(text) {
+  if (!memOn) return [];
+  const m = memGet(), done = [];
+  const add = (k, t) => {
+    t = memClean(t); if (t.length < 2 || /^(тебя|вас|тебе|you|it|this|это)(?![a-zа-яё])/i.test(t)) return false;
+    if (MEM_ONE.includes(k)) { for (let i = m.length - 1; i >= 0; i--) if (m[i].k === k) m.splice(i, 1); }
+    else if (m.some(x => x.k === k && x.t.toLowerCase() === t.toLowerCase())) return true;
+    if (k === 'like' || k === 'dislike') for (let i = m.length - 1; i >= 0; i--) if ((m[i].k === 'like' || m[i].k === 'dislike') && m[i].k !== k && m[i].t.toLowerCase() === t.toLowerCase()) m.splice(i, 1);
+    m.push({ k, t, d: Date.now() }); done.push(T('memSaved', { t: (k === 'note' ? '' : T('k_' + k) + ': ') + t })); return true;
+  };
+  // «забудь …»
+  const fg = text.match(/(?:^|[\s,])(?:забудь|forget)\s*(?:про\s+|о\s+|об\s+|что\s+|about\s+|that\s+)?([^\n]{0,100})/i);
+  if (fg) {
+    const w = memClean(fg[1] || '').toLowerCase();
+    if (!w || /^(вс[её]|everything|all)(?![a-zа-яё])/.test(w)) { if (m.length) { memSet([]); return [T('memAll')]; } return []; }
+    const key = /им(я|ени)|name/.test(w) ? 'name' : /возраст|лет|age/.test(w) ? 'age' : /город|жив|live/.test(w) ? 'city' : null;
+    const stems = w.split(/[^a-zа-яё0-9]+/i).filter(x => x.length >= 4).map(x => x.slice(0, 5));
+    const keep = [], gone = [];
+    for (const x of m) (key ? x.k === key : stems.some(s => x.t.toLowerCase().includes(s))) ? gone.push(x) : keep.push(x);
+    if (gone.length) { memSet(keep); return gone.map(x => T('memGone', { t: x.t })); }
+    return [];
+  }
+  const sents = (text.match(/[^.!?\n]+[.!?]*/g) || []).flatMap(x => /\?\s*$/.test(x) ? [x] : x.split(/,|\s+(?:и|а|но|and|but)\s+(?=я\s|i\s|мне\s|мой|моя|моё|мое|my\s|не\s)/i));
+  let got = false;
+  for (const s of sents) {
+    if (/\?\s*$/.test(s) || /[«"“].*(зовут|люблю|name)/i.test(s)) continue; // вопросы и цитаты не запоминаем
+    let dis = false;
+    for (const [k, rx] of MEM_RX) {
+      if (k === 'like' && dis) continue;
+      const r = s.match(rx); if (!r) continue;
+      let v = k === 'do' ? (r[1] ? r[1] + ' ' + r[2] : r[3] + ' ' + r[4]) : (r[1] || r[2]);
+      if (k === 'age' && (+v < 5 || +v > 99)) continue;
+      if (k === 'name') v = v[0].toUpperCase() + v.slice(1);
+      if (add(k, v)) { got = true; if (k === 'dislike') dis = true; }
+    }
+  }
+  const ex = text.match(/(?:^|[\s,])(?:запомни|remember)[,:!]?\s+(?:что\s+|that\s+)?([^\n]{3,150})/i);
+  if (ex && !got) add('note', ex[1]);
+  if (done.length) memSet(m);
+  return done;
+}
+function memPrompt() {
+  const m = memGet(); if (!memOn || !m.length) return '';
+  return ' Long-term memory — facts about the user from earlier chats (they wrote them themselves; "я/I" means the user). Use them naturally, e.g. call the user by name, but do not list them unless asked; if asked what you remember, list them: ' + m.map(x => MEM_EN[x.k] + ': ' + x.t).join('; ') + '.';
+}
+function drawMem() {
+  const m = memGet();
+  $('bMem').textContent = T('memBtn', { n: memOn ? m.length : 'off' }); $('memOn').checked = memOn; $('memIn').placeholder = T('memPh');
+  $('memList').innerHTML = m.length ? m.map((x, i) => `<div class="mi"><span>${x.k === 'note' ? '📝' : '<b>' + esc(T('k_' + x.k)) + ':</b>'} ${esc(x.t)}</span><i data-i="${i}">✕</i></div>`).join('') : `<div class="empty">${T('memEmpty')}</div>`;
+  for (const b of $('memList').querySelectorAll('i')) b.onclick = () => { const a = memGet(); a.splice(+b.dataset.i, 1); memSet(a); };
+  $('memCard').style.opacity = memOn ? '' : '.6';
+}
+$('bMem').onclick = () => $('memCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+$('memOn').onchange = () => { memOn = $('memOn').checked; localStorage.setItem('jm_memOn', memOn ? '1' : '0'); drawMem(); status(T(memOn ? 'memOnS' : 'memOffS')); };
+$('memAdd').onclick = () => { const v = memClean($('memIn').value); if (v.length < 2) return; const a = memGet(); a.push({ k: 'note', t: v, d: Date.now() }); memSet(a); $('memIn').value = ''; };
+$('memIn').onkeydown = e => { if (e.key === 'Enter') $('memAdd').onclick(); };
+$('memClr').onclick = () => { if (memGet().length && confirm(T('memClrQ'))) { memSet([]); status(T('memAll')); } };
+window.jmMem = { memLearn, memGet, memPrompt };
+// ================= РЕЖИМ «ДУМАТЬ» =================
+let thinkOn = localStorage.getItem('jm_think') === '1';
+$('thinkT').checked = thinkOn;
+$('thinkT').onchange = () => { thinkOn = $('thinkT').checked; localStorage.setItem('jm_think', thinkOn ? '1' : '0'); status(T(thinkOn ? 'thOn' : 'thOff')); };
+// делит ответ на «мысли» и «ответ»
+function splitThink(t) {
+  const o = t.indexOf('<think>'), c = t.indexOf('</think>');
+  if (o < 0 && c < 0) return { th: null, ans: t };
+  if (o < 0) return { th: t.slice(0, c).trim(), ans: t.slice(c + 8).replace(/^\s+/, ''), done: true };
+  const pre = t.slice(0, o);
+  if (c < 0) return { th: t.slice(o + 7).trim(), ans: pre.trim(), done: false };
+  return { th: t.slice(o + 7, c).trim(), ans: (pre + t.slice(c + 8)).replace(/^\s+/, ''), done: true };
+}
 
 // ================= СЛЕНГ =================
 const SLANG_RAW = `имба,имбов,имбу=очень сильный, крутой, «читерский» (из игр)|нерф=ослабить|бафф,бафн=усилить|кринж=стыдно, неловко, позорно|рофл=шутка, прикол|рофлить,рофлиш,рофлю=шутить, прикалываться|рофлан=шуточный, прикольный|ору,орнул,оруу=очень смешно|краш=человек, который очень нравится|вайб=атмосфера, настроение|чилить,чилю,чиллю,чил=отдыхать, расслабляться|флекс,флексить,флексит=хвастаться; или танцевать|агриться,агрится,агришься=злиться|хайп=шумиха, популярность|зашквар=позор|изи=легко|го,гоу=давай, пошли|кек,лол=смешно|пруф=доказательство|нуб=новичок, неумеха|тащить,тащит,тащу=играть лучше всех и вести команду к победе|гг=good game, хорошая игра (или «всё, конец»)|жиза=жизненно, у меня так же|база,базу=правильно, согласен, «по фактам»|рил,реально=правда, по-настоящему|скуф=шутливо: неухоженный ленивый взрослый мужчина|альтушка=девушка в альтернативном стиле (тёмная одежда, цветные волосы)|пикми=человек, который выделывается, чтобы понравиться|сигма=мем: независимый крутой одиночка|тильт=злость после проигрыша|токсик=грубый, злой человек|ливнуть,ливнул,ливай=выйти, уйти|рандом=случайность|ауф=мем-восторг, «сильно»|шеймить=стыдить|донатить,донат=платить деньги в игре или стримеру|душнила=зануда|душно=занудно|абуз,абузить=использовать баг или слабое место игры|гриндить,гринд=долго и упорно прокачиваться|фармить,фарм=собирать ресурсы/опыт|апнуть,апнул=повысить (уровень, ранг)|скилл,скиловый=умение, умелый|лаги,лагает=тормозит|мид=средне, так себе (от mid)|слэй,слей=выглядеть или сделать очень круто|сус,сасный=подозрительный (от sus)|нпс=человек, который ведёт себя как бот в игре|пон=понятно|лан=ладно|мб=может быть|хз=не знаю|спс=спасибо|пж,плз=пожалуйста|кста=кстати|имхо=по-моему|шарить,шарю,шаришь=разбираться в чём-то|запарился=устал, задолбался|чсв=чувство собственной важности, зазнайство|лс=личные сообщения|тт=ТикТок|реки,рек=рекомендации в ТикТоке|бэнгер=очень крутая песня, хит|отлетел=ушёл в себя, устал, «отключился»|аура=крутость (мем «+1000 ауры»)|мьюинг=мем про красивую линию челюсти|скибиди=мем из Skibidi Toilet, ничего не значит|сикс севен,67=мем «six seven», ничего не значит|бро=друг, брат|сис=подруга, сестра|хейтер=тот, кто всех ненавидит и критикует|треш=жесть, ужас|жесть,капец=ужас или «очень сильно»|топ,топчик=лучший|сорян=извини|войс=голосовое сообщение|стрим=прямая трансляция|стэн,стэнить=быть большим фанатом|шипперить=мечтать, чтобы двое были парой|вписка=тусовка, вечеринка дома|ласт=последний|изичный=очень лёгкий|вин=победа|лузер=проигравший|бан,забанить=заблокировать|кд,кулдаун=время ожидания способности|рил ток=честно говоря|по фактам=правда, верно|не душни=не занудствуй|кринжатина=очень кринжово|чел=человек, парень|тюбик=шутливое оскорбление, «лошара»|нормис=обычный человек не в теме|вайбик,вайбово=приятная атмосфера|рил,рилл=правда|rizz=харизма, умение флиртовать|sus=подозрительный|no cap,ноу кэп=без вранья, честно|cap,кэп=враньё|bet=договорились, ок|slay=круто, огонь|mid=средне, так себе|bussin=очень вкусно, очень круто|delulu=живёт в фантазиях|aura=крутость|cooked=всё, ему конец, попал|lowkey=немного, втайне|highkey=очень, открыто|fr=for real, правда|ngl=not gonna lie, честно|tbh=to be honest, честно говоря|glazing=перехваливать|goat=величайший всех времён|npc=человек как бот|ratio=твой комментарий набрал больше лайков|based=смело и честно|w,l=победа (W) или поражение (L)|fire,lit=огонь, круто|vibe=атмосфера|ick=то, что резко отталкивает|touch grass=выйди на улицу, отдохни от интернета|ohio=мем: что-то очень странное|fanum tax=мем: стащить кусочек чужой еды|yap,yapping=болтать без умолку|ong=клянусь|salty=обиженный|ghost=перестать отвечать|bruh=эх, ну что такое|afk=отошёл от компьютера|brb=скоро вернусь|idk=не знаю|imo=по-моему|smh=качаю головой, разочарован`;
@@ -523,6 +634,7 @@ async function send(text) {
   if (!text) text = T('attAsk');
   $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px';
   const me = bubble('me', text);
+  const memNew = memLearn(text);
   if (a) { const h = a.kind === 'image' ? Object.assign(document.createElement('img'), { className: 'ph', src: a.url }) : Object.assign(document.createElement('span'), { className: 'fl', textContent: a.icon + ' ' + a.name }); me.prepend(h); if (a.kind !== 'image') me.insertBefore(document.createElement('br'), h.nextSibling); att = null; showAtt(); }
   if (history.length > 10) history.splice(0, history.length - 4); // редко и сразу много — чтобы начало разговора оставалось в памяти движка
   history.push({ role: 'user', content: a ? `[${a.icon} ${a.name}] ${text}` : text });
@@ -533,7 +645,10 @@ async function send(text) {
   const teach = $('teach').checked, hits = a && a.kind === 'text' ? [] : kbFind(text + ' ' + (teach && history.length > 2 ? history[history.length - 3].content : ''), isPhone ? 1 : 2);
   const code = loadedId && loadedId.endsWith('c'), qwen3 = loadedId === 'x' || loadedId === 't';
   sys += IDENT + ' The user is a teenager and may write in modern slang: understand it and reply naturally.' + PERS[pers].p + (pers === 'cool' ? ' You may use teen slang like имба, кринж, вайб, база, рофл.' : '') + (visLoaded ? ' You can see images and videos the user sends; describe what you actually see, do not invent details.' : '');
-  if (qwen3) sys += ' /no_think';
+  sys += memPrompt();
+  const think = thinkOn;
+  if (qwen3 && !think) sys += ' /no_think';
+  if (think && !qwen3) sys += ' THINK MODE: before answering, think step by step inside <think> and </think>: understand the question, plan, check facts and math. Keep thoughts short. Then write the final answer after </think>.';
   const sysX = (code ? SYS_CODE + sys.replace(T('sys'), '') : sys) + (teach ? ' You are a computer science teacher for a school student: explain step by step, give a simple example (code in Python if useful), and finish with ONE short question to check understanding.' : '');
   // справка из учебника идёт в последнее сообщение, а не в системное: так начало разговора не меняется и движок не пересчитывает его заново (быстрее)
   const msgs = history.map(h => ({ ...h }));
@@ -546,19 +661,35 @@ async function send(text) {
   else if (a && a.kind === 'video') { out.querySelector('.thk').textContent = ' ' + T('attVid'); try { const { sampleVideo } = await import(WL_URL); msgs[msgs.length - 1].content = [{ type: 'video', data: await sampleVideo(a.file, { maxFrames: isPhone ? 4 : 8, maxEdge: isPhone ? 384 : 512 }) }, { type: 'text', text: ut }]; } catch (e) { console.warn(e); msgs[msgs.length - 1].content = ut; } }
   else msgs[msgs.length - 1].content = ut;
   window.jmLast = msgs;
-  const paint = () => { raf = 0; md(out, unthink(acc)); if (out.getBoundingClientRect().bottom > innerHeight - 80) $('down').classList.add('on'); };
+  let thEnd = 0;
+  const render = fin => {
+    const r = splitThink(acc);
+    if (!r.th) { md(out, r.ans); return; }
+    if (r.done && !thEnd) thEnd = performance.now();
+    const secs = Math.max(1, Math.round(((thEnd || performance.now()) - tq) / 1000));
+    let d = out.querySelector('details.th'), b = out.querySelector('.ansb');
+    if (!d) { out.innerHTML = ''; d = document.createElement('details'); d.className = 'th live'; d.open = true; d.innerHTML = '<summary></summary><div class="tt"></div>'; b = document.createElement('div'); b.className = 'ansb'; out.append(d, b); }
+    const live = !fin && !r.done;
+    d.classList.toggle('live', live); if (!live && d.dataset.st !== 'x') { d.open = !!fin && !r.ans; d.dataset.st = 'x'; }
+    d.firstChild.textContent = live ? T('thLive', { s: secs }) : T('thDone', { s: secs });
+    const tt = d.lastChild; tt.textContent = r.th; if (live) tt.scrollTop = 1e9;
+    md(b, fin && !r.ans ? T('thCut') : r.ans);
+  };
+  const paint = () => { raf = 0; render(false); if (out.getBoundingClientRect().bottom > innerHeight - 80) $('down').classList.add('on'); };
   try {
     await wl.createChatCompletion({
       messages: [{ role: 'system', content: sysX }, ...msgs],
-      max_tokens: code ? 1600 : 400, temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
-      ...(qwen3 ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+      max_tokens: think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : 400, temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
+      ...(qwen3 ? { chat_template_kwargs: { enable_thinking: think } } : {}),
       stream: true, abortSignal: abort.signal,
       onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) t0 = performance.now(); n++; acc += c; kick = 1; if (!raf) raf = requestAnimationFrame(paint); } },
     });
   } catch (e) { if (!(e && (e.name === 'AbortError' || /abort/i.test(e.message)))) { acc += (acc ? '\n' : '') + T('err') + ' ' + (e.message || e); } }
   clearInterval(tick); if (raf) cancelAnimationFrame(raf);
   const sp = n > 1 ? (n - 1) / ((performance.now() - t0) / 1000) : 0;
-  acc = unthink(acc); if (!acc) out.textContent = T('silent'); else { md(out, acc); codeBtns(out); }
+  const fin = splitThink(acc); if (!fin.th && !fin.ans.trim()) out.textContent = T('silent'); else { render(true); codeBtns(out); }
+  acc = fin.ans.trim();
+  if (memNew.length) { const mm = document.createElement('span'); mm.className = 'mem'; mm.textContent = memNew.join(' · '); out.appendChild(mm); }
   const s = document.createElement('span'); s.className = 'sp'; s.textContent = sp ? T('tps', { v: sp.toFixed(1) }) : ''; out.appendChild(s);
   if (hits.length) { const r = document.createElement('span'); r.className = 'src'; r.textContent = T('fromKB') + ': ' + hits.map(a => a[1]).join(', '); out.appendChild(r); }
   history.push({ role: 'assistant', content: acc });
