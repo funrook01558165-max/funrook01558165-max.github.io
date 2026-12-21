@@ -1313,7 +1313,9 @@ function drawShow(out, e, again) {
 }
 async function drawSave(e) {
   const name = 'jarvis-' + (e.d || 'art').replace(/[^\wа-яё]+/gi, '-').slice(0, 30) + '-' + Date.now() % 100000;
-  const dl = (blob, ext) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + ext; document.body.appendChild(a); a.click(); a.remove(); status(T('drSaved')); };
+  const dl = (blob, ext) => {
+    if (window.JarvisApp && JarvisApp.saveImage) { const fr = new FileReader(); fr.onload = () => JarvisApp.saveImage(fr.result, name + ext); fr.readAsDataURL(blob); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + ext; document.body.appendChild(a); a.click(); a.remove(); status(T('drSaved')); };
   try {
     if (e.img || e.jpg) { const r = await fetch(e.img || e.jpg); if (!r.ok) throw 0; dl(await r.blob(), '.jpg'); return; }
     const im = new Image(); im.src = drSrc(e); await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(im, 0, 0, 1024, 1024);
@@ -1376,7 +1378,7 @@ async function drawReq(text, mode, again, seed) {
   abort = null; $('bSend').textContent = '➤'; keepAwake(false);
   if (big) $('chat').scrollTop = 1e9; else out.scrollIntoView({ block: 'end', behavior: 'smooth' });
 }
-$('bDraw').onclick = () => { const t = $('q').value.trim(); if (!t) { status(T('drHint')); $('q').focus(); return; } if (busy || abort) return; $('q').value = ''; $('q').style.height = '48px'; drawReq(t); };
+$('bDraw').onclick = () => { setTimeout(keepKb, 0); const t = $('q').value.trim(); if (!t) { status(T('drHint')); $('q').focus(); return; } if (busy || abort) return; $('q').value = ''; $('q').style.height = '48px'; drawReq(t); };
 
 function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (text != null) d.textContent = text; $('chat').appendChild(d); if (cls === 'me') d.scrollIntoView({ block: 'center', behavior: 'smooth' }); return d; }
 const unthink = t => t.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g, '').replace(/^\s+/, '');
@@ -1520,9 +1522,14 @@ addEventListener('scroll', () => { if (innerHeight + scrollY >= document.documen
 // 📲 значок на главном экране (как приложение). Мозги общие с Chrome — второй раз качать не надо.
 let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; });
 addEventListener('appinstalled', () => { instEv = null; status(T('instDone')); });
-if (matchMedia('(display-mode: standalone)').matches) $('bInst').style.display = 'none';
+if (matchMedia('(display-mode: standalone)').matches || /JarvisApp/.test(navigator.userAgent)) $('bInst').style.display = 'none';
 $('bInst').onclick = async () => { if (instEv) { instEv.prompt(); const r = await instEv.userChoice.catch(() => null); instEv = null; if (r && r.outcome === 'accepted') status(T('instDone')); } else status(T('instHow')); };
-$('bSend').onclick = () => { if (abort) abort.abort(); else send(); };
+// ⌨ клавиатура не закрывается после отправки: можно сразу писать дальше
+let qFocused = false; $('q').addEventListener('focus', () => { qFocused = true; }); $('q').addEventListener('blur', () => { setTimeout(() => { qFocused = document.activeElement === $('q'); }, 0); });
+for (const id of ['bSend', 'bDraw']) for (const ev of ['pointerdown', 'mousedown']) $(id).addEventListener(ev, e => { if (document.activeElement === $('q')) e.preventDefault(); });
+const keepKb = () => { if (qFocused && !$('q').disabled) $('q').focus({ preventScroll: true }); };
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (big) { const ch = $('chat'); if (ch.scrollHeight - ch.scrollTop - ch.clientHeight < 300) ch.scrollTop = ch.scrollHeight; } });
+$('bSend').onclick = () => { const kf = document.activeElement === $('q') || qFocused; if (abort) abort.abort(); else send(); if (kf) { qFocused = true; keepKb(); } };
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
 $('q').addEventListener('input', () => { const t = $('q'); t.style.height = '48px'; t.style.height = Math.min(130, t.scrollHeight) + 'px'; });
 $('bLoad').onclick = load;
