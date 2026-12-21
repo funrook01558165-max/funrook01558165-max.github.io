@@ -123,6 +123,9 @@
   #pv{position:fixed;inset:0;z-index:50;background:rgba(2,8,14,.85);display:none;flex-direction:column;padding:12px;gap:8px}
   #pv.on{display:flex}#pv .bar{display:flex;gap:8px;align-items:center;color:#cfefff;font-weight:700}#pv .bar button{margin-left:auto}
   #pv iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+  #down{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:20;padding:8px 16px;font-size:13px;border-radius:999px;transition:.25s;animation:none}
+  #down.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .ai .thk{font-size:12px;color:var(--mut)}
   .ai .src{display:inline-block;margin-top:5px;font-size:11px;color:#ffd38a;opacity:.85}
   @media(max-width:520px){h1{font-size:20px}#orb{width:58px;height:58px}.m .d{min-height:0}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -163,6 +166,7 @@
   </div>
 </div>
 <div id="pv"><div class="bar"><span data-t="pvT"></span><button id="pvX" data-t="close"></button></div><iframe id="pvF" sandbox="allow-scripts allow-modals"></iframe></div>
+<button id="down" data-t="down"></button>
 <div class="inp"><div class="in">
   <textarea id="q" disabled></textarea>
   <button id="bSend" disabled>➤</button>
@@ -205,6 +209,10 @@ ja: { mChat: '💬 ふつう', mCode: '👨‍💻 プログラマー', codeNote
 };
 Object.assign(L2.ru, { thr: 'потоков: {n}', cpuRetry: '⚙️ Не вышло — пробую другой способ запуска…', ru_net: 'не получилось скачать модель. Проверь интернет и попробуй ещё раз (скачивание продолжится).', ru_mem: 'телефону не хватило памяти. Закрой другие вкладки и приложения или выбери мозг поменьше.', ru_disk: 'в браузере не хватает места или он не даёт сохранить файл. Освободи память телефона и не используй режим инкогнито.', ru_old: 'браузер устарел. Обнови Chrome в Play Маркете.', ru_other: 'что-то пошло не так. Нажми «🗑 Удалить модели» и скачай мозг заново.', errHelp: '📸 Сделай скриншот этого сообщения и пришли мне — я пойму, что исправить.' });
 Object.assign(L2.en, { thr: 'threads: {n}', cpuRetry: '⚙️ Didn\'t work — trying another way to start…', ru_net: 'could not download the model. Check the internet and try again (the download resumes).', ru_mem: 'not enough memory. Close other tabs/apps or pick a smaller brain.', ru_disk: 'the browser has no space or blocks saving. Free up storage and don\'t use incognito.', ru_old: 'the browser is too old. Update Chrome.', ru_other: 'something went wrong. Tap «🗑 Delete models» and download again.', errHelp: '📸 Take a screenshot of this message and send it to the developer.' });
+Object.assign(L2.ru, { t_n: 'Титан', t_d: 'Самый большой мозг: Qwen3 14B. Для ПК с 16 ГБ памяти и видеокартой.', tRAM: '🧠 16 ГБ ОЗУ', noPc: 'Только для ПК — в телефон не влезет', slowCpu: 'без видеокарты будет думать медленно', think: 'думаю… {s} с', down: '⬇ Вниз' });
+Object.assign(L2.en, { t_n: 'Titan', t_d: 'The biggest brain: Qwen3 14B. For PCs with 16 GB RAM and a GPU.', tRAM: '🧠 16 GB RAM', noPc: 'PC only — too big for a phone', slowCpu: 'slow without a GPU', think: 'thinking… {s} s', down: '⬇ Down' });
+Object.assign(L2.uk, { t_n: 'Титан', t_d: 'Найбільший мозок: Qwen3 14B. Для ПК з 16 ГБ пам’яті та відеокартою.', noPc: 'Тільки для ПК — у телефон не влізе', slowCpu: 'без відеокарти думатиме повільно', think: 'думаю… {s} с', down: '⬇ Вниз' });
+for (const [k, v] of Object.entries({ es: 'Titán', de: 'Titan', fr: 'Titan', it: 'Titano', pt: 'Titã', pl: 'Tytan', tr: 'Titan', zh: '泰坦', ja: 'タイタン' })) L2[k].t_n = v;
 for (const k in L2) Object.assign(L[k], L2[k]);
 const SYS_CODE = 'You are Jarvis Mini Coder, an expert programmer who knows C++, C, Python, Java, Kotlin, JavaScript, TypeScript, HTML, CSS, C#, Go, Rust, Swift, PHP, Ruby, Lua, SQL, Bash and other languages. When the user asks to make an app or a game without naming a language, write ONE complete self-contained HTML file (HTML + CSS + JavaScript in one file, no external libraries) that works on a phone. Always give the FULL code in one fenced code block with the language name (```html, ```cpp, ```python ...), then 2-4 short sentences explaining how it works. Write correct, simple, well-commented code.';
 
@@ -289,7 +297,8 @@ const MODELS = [
   { id: 's', b: '0.5B', gb: 0.4, sp: 5, sm: 1, col: '#5ff0c0', tags: ['tPhone', 'tFast'], src: [['Qwen/Qwen2.5-0.5B-Instruct-GGUF', 'qwen2.5-0.5b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-0.5B-Instruct-GGUF', 'Qwen2.5-0.5B-Instruct-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF", "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF", "Qwen2.5-Coder-0.5B-Instruct-Q4_K_M.gguf"]] },
   { id: 'm', b: '1.5B', gb: 1.1, sp: 4, sm: 2, col: '#3ad8ff', tags: ['tRec', 'tPhone', 'tPC'], src: [['Qwen/Qwen2.5-1.5B-Instruct-GGUF', 'qwen2.5-1.5b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-1.5B-Instruct-GGUF', 'Qwen2.5-1.5B-Instruct-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF", "Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf"]] },
   { id: 'l', b: '3B', gb: 2.0, sp: 3, sm: 3, col: '#8a7bff', tags: ['tPC'], src: [['Qwen/Qwen2.5-3B-Instruct-GGUF', 'qwen2.5-3b-instruct-q4_k_m.gguf'], ['bartowski/Qwen2.5-3B-Instruct-GGUF', 'Qwen2.5-3B-Instruct-Q4_K_M.gguf']], csrc: [["Qwen/Qwen2.5-Coder-3B-Instruct-GGUF", "qwen2.5-coder-3b-instruct-q4_k_m.gguf"], ["bartowski/Qwen2.5-Coder-3B-Instruct-GGUF", "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf"]] },
-  { id: 'x', b: '8B', gb: 5.0, sp: 2, sm: 5, col: '#ff8a4a', tags: ['tTop', 'tPC', 'tGPU'], gpu: true, src: [['Qwen/Qwen3-8B-GGUF', 'Qwen3-8B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-8B-GGUF', 'Qwen_Qwen3-8B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-7B-Instruct-GGUF', 'Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf']], cb: '7B' },
+  { id: 'x', b: '8B', gb: 5.0, sp: 2, sm: 4, col: '#ff8a4a', tags: ['tPC', 'tGPU'], gpu: true, src: [['Qwen/Qwen3-8B-GGUF', 'Qwen3-8B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-8B-GGUF', 'Qwen_Qwen3-8B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-7B-Instruct-GGUF', 'Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf']], cb: '7B' },
+  { id: 't', b: '14B', gb: 9.0, sp: 1, sm: 5, col: '#ff4a8a', tags: ['tTop', 'tPC', 'tRAM'], gpu: true, src: [['Qwen/Qwen3-14B-GGUF', 'Qwen3-14B-Q4_K_M.gguf'], ['bartowski/Qwen_Qwen3-14B-GGUF', 'Qwen_Qwen3-14B-Q4_K_M.gguf']], csrc: [['bartowski/Qwen2.5-Coder-14B-Instruct-GGUF', 'Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf']], cb: '14B' },
 ];
 const have = JSON.parse(localStorage.getItem('jm_have') || '{}');
 const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth < 700;
@@ -297,21 +306,22 @@ let gpuOK = false, gpuUsed = false, usedThreads = 0; let sel = localStorage.getI
 let wl = null, loadedId = null, busy = false, abort = null, history = [];
 let mode = localStorage.getItem('jm_mode') === 'code' ? 'code' : 'chat';
 const key = id => id + (mode === 'code' ? 'c' : '');
+const isOff = m => !!m.gpu && isPhone;
 const mName = m => T(m.id + '_n') + (mode === 'code' ? ' Coder' : '');
 const mB = m => mode === 'code' && m.cb ? m.cb : m.b;
 const fmtGB = g => `~${String(g).replace('.', lang === 'ru' || lang === 'uk' || lang === 'de' || lang === 'fr' || lang === 'it' || lang === 'es' || lang === 'pt' || lang === 'pl' || lang === 'tr' ? ',' : '.')} ${T('gb')}`;
 function drawModels() {
-  $('models').innerHTML = MODELS.map((m, i) => { const off = m.gpu && !gpuOK, bars = n => Array.from({ length: 5 }, (_, k) => `<u class="${k < n ? 'on' : ''}"></u>`).join('');
+  $('models').innerHTML = MODELS.map((m, i) => { const off = isOff(m), bars = n => Array.from({ length: 5 }, (_, k) => `<u class="${k < n ? 'on' : ''}"></u>`).join('');
     return `<div class="m${m.id === sel ? ' sel' : ''}${have[key(m.id)] ? ' have' : ''}${off ? ' off' : ''}" data-id="${m.id}" style="--mc:${m.col};--i:${i}"><div class="in">
     <div class="brain" style="--s:${14 + m.sm * 5}px"><i></i><i></i><i></i><b></b></div>
     <div class="t">${mName(m)}<span class="b">${mB(m)}</span></div>
-    <div class="d">${off ? '🔒 ' + T('noGpu') : T(m.id + '_d')}</div>
+    <div class="d">${off ? '🔒 ' + T('noPc') : T(m.id + '_d') + (m.gpu && !gpuOK ? '<br><span class="warn">🐢 ' + T('slowCpu') + '</span>' : '')}</div>
     <div class="tags">${m.tags.map(t => `<span class="${t === 'tRec' || t === 'tTop' ? 'hot' : ''}">${T(t)}</span>`).join('')}</div>
     <div class="meter"><span>${T('speed')}</span><div class="bars">${bars(m.sp)}</div><span>${T('smart')}</span><div class="bars">${bars(m.sm)}</div></div>
     <div class="sz"><span>💾 ${fmtGB(m.gb)}</span><span class="ok">${T('have')}</span></div></div></div>`; }).join('');
   for (const el of document.querySelectorAll('.m')) el.onclick = () => { if (busy || el.classList.contains('off')) return; sel = el.dataset.id; localStorage.setItem('jm_sel', sel); drawModels(); updBtn(); };
 }
-function updBtn() { const m = MODELS.find(x => x.id === sel) || MODELS[0]; $('bLoad').textContent = loadedId === key(sel) ? T('working') : have[key(sel)] ? T('run', { b: mB(m) }) : '⬇ ' + T('dl', { b: mB(m), s: fmtGB(m.gb) }); $('bLoad').disabled = busy || loadedId === key(sel) || (m.gpu && !gpuOK); }
+function updBtn() { const m = MODELS.find(x => x.id === sel) || MODELS[0]; $('bLoad').textContent = loadedId === key(sel) ? T('working') : have[key(sel)] ? T('run', { b: mB(m) }) : '⬇ ' + T('dl', { b: mB(m), s: fmtGB(m.gb) }); $('bLoad').disabled = busy || loadedId === key(sel) || isOff(m); }
 const status = t => { $('status').innerHTML = t; };
 function ring(p, text) { $('prog').style.display = p == null ? 'none' : 'flex'; if (p == null) return; $('ring').style.strokeDashoffset = 138.2 * (1 - p / 100); $('pct').textContent = p + '%'; $('status2').textContent = text || ''; }
 const mb = x => (x / 1048576).toFixed(0);
@@ -355,7 +365,7 @@ async function load() {
 
 const errKind = s => /fetch|network|NetworkError|Failed to fetch|DownloadHttp|Incomplete|load failed|HF API|ERR_/i.test(s) ? 'net' : /memory|Memory|alloc|OOM|out of/i.test(s) ? 'mem' : /storage|Quota|OPFS|backend/i.test(s) ? 'disk' : /SIMD|exception handling|WebAssembly/i.test(s) ? 'old' : 'other';
 // ================= ЧАТ =================
-function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (text != null) d.textContent = text; $('chat').appendChild(d); d.scrollIntoView({ block: 'end', behavior: 'smooth' }); return d; }
+function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (text != null) d.textContent = text; $('chat').appendChild(d); if (cls === 'me') d.scrollIntoView({ block: 'center', behavior: 'smooth' }); return d; }
 const unthink = t => t.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g, '').replace(/^\s+/, '');
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function md(el, t) {
@@ -384,23 +394,31 @@ window.jmTest = { md, codeBtns };
 $('pvX').onclick = () => { $('pv').classList.remove('on'); $('pvF').srcdoc = ''; };
 async function send(text) {
   text = (text ?? $('q').value).trim(); if (!text || !wl || busy || abort) return;
-  $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px'; bubble('me', text); history.push({ role: 'user', content: text });
-  const out = bubble('ai'); out.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; let acc = '', n = 0, t0 = 0;
+  $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px'; bubble('me', text);
+  if (history.length > 10) history.splice(0, history.length - 4); // редко и сразу много — чтобы начало разговора оставалось в памяти движка
+  history.push({ role: 'user', content: text });
+  const out = bubble('ai'); out.innerHTML = '<span class="dots"><i></i><i></i><i></i></span><span class="thk"></span>'; let acc = '', n = 0, t0 = 0, raf = 0; const tq = performance.now();
+  const tick = setInterval(() => { const e = out.querySelector('.thk'); if (e && !n) e.textContent = ' ' + T('think', { s: Math.round((performance.now() - tq) / 1000) }); }, 1000);
   abort = new AbortController(); $('bSend').textContent = '■'; $('bSend').disabled = false; talking = 1;
   let sys = T('sys') + (lang === 'en' ? '' : ` Always answer in ${L[lang]._ai === 'русском' ? 'Russian' : L[lang]._ai === 'українській' ? 'Ukrainian' : L[lang]._ai === 'polsku' ? 'Polish' : L[lang]._ai}.`);
-  const teach = $('teach').checked, hits = kbFind(text + ' ' + (teach && history.length > 2 ? history[history.length - 3].content : ''));
-  const code = loadedId && loadedId.endsWith('c');
-  if (loadedId === 'x') sys += ' /no_think';
-  let sysX = (code ? SYS_CODE + sys.replace(T('sys'), '') : sys) + (teach ? ' You are a computer science teacher for a school student: explain step by step, give a simple example (code in Python if useful), and finish with ONE short question to check understanding.' : '');
-  if (hits.length) sysX += '\n\nReference from the textbook (use it if relevant, it is correct):\n' + hits.map(a => '### ' + a[1] + '\n' + a[3]).join('\n');
+  const teach = $('teach').checked, hits = kbFind(text + ' ' + (teach && history.length > 2 ? history[history.length - 3].content : ''), isPhone ? 1 : 2);
+  const code = loadedId && loadedId.endsWith('c'), qwen3 = loadedId === 'x' || loadedId === 't';
+  if (qwen3) sys += ' /no_think';
+  const sysX = (code ? SYS_CODE + sys.replace(T('sys'), '') : sys) + (teach ? ' You are a computer science teacher for a school student: explain step by step, give a simple example (code in Python if useful), and finish with ONE short question to check understanding.' : '');
+  // справка из учебника идёт в последнее сообщение, а не в системное: так начало разговора не меняется и движок не пересчитывает его заново (быстрее)
+  const msgs = history.map(h => ({ ...h }));
+  if (hits.length) msgs[msgs.length - 1].content = 'Reference from the textbook (correct, use it if relevant):\n' + hits.map(a => '### ' + a[1] + '\n' + (isPhone ? a[3].slice(0, 700) : a[3])).join('\n') + '\n\nQuestion: ' + text;
+  const paint = () => { raf = 0; md(out, unthink(acc)); if (out.getBoundingClientRect().bottom > innerHeight - 80) $('down').classList.add('on'); };
   try {
     await wl.createChatCompletion({
-      messages: [{ role: 'system', content: sysX }, ...history.slice(-6)],
-      max_tokens: code ? 1600 : 400, temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40,
+      messages: [{ role: 'system', content: sysX }, ...msgs],
+      max_tokens: code ? 1600 : 400, temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
+      ...(qwen3 ? { chat_template_kwargs: { enable_thinking: false } } : {}),
       stream: true, abortSignal: abort.signal,
-      onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) t0 = performance.now(); n++; acc += c; md(out, unthink(acc)); kick = 1; out.scrollIntoView({ block: 'end' }); } },
+      onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) t0 = performance.now(); n++; acc += c; kick = 1; if (!raf) raf = requestAnimationFrame(paint); } },
     });
-  } catch (e) { if (!(e && (e.name === 'AbortError' || /abort/i.test(e.message)))) { acc += (acc ? '\n' : '') + T('err') + ' ' + (e.message || e); out.textContent = acc; } }
+  } catch (e) { if (!(e && (e.name === 'AbortError' || /abort/i.test(e.message)))) { acc += (acc ? '\n' : '') + T('err') + ' ' + (e.message || e); } }
+  clearInterval(tick); if (raf) cancelAnimationFrame(raf);
   const sp = n > 1 ? (n - 1) / ((performance.now() - t0) / 1000) : 0;
   acc = unthink(acc); if (!acc) out.textContent = T('silent'); else { md(out, acc); codeBtns(out); }
   const s = document.createElement('span'); s.className = 'sp'; s.textContent = sp ? T('tps', { v: sp.toFixed(1) }) : ''; out.appendChild(s);
@@ -408,6 +426,8 @@ async function send(text) {
   history.push({ role: 'assistant', content: acc });
   abort = null; talking = 0; $('bSend').textContent = '➤';
 }
+$('down').onclick = () => { $('down').classList.remove('on'); scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); };
+addEventListener('scroll', () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 100) $('down').classList.remove('on'); }, { passive: true });
 $('bSend').onclick = () => { if (abort) abort.abort(); else send(); };
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
 $('q').addEventListener('input', () => { const t = $('q'); t.style.height = '48px'; t.style.height = Math.min(130, t.scrollHeight) + 'px'; });
