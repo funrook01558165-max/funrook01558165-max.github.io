@@ -81,6 +81,27 @@
   .road input{margin-top:4px;accent-color:var(--g);transform:scale(1.2)}
   .road label.done span{color:var(--mut);text-decoration:line-through}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .les{display:none}
+  .st{animation:none}.st.pop{animation:stp .45s cubic-bezier(.2,.9,.3,1.2)}@keyframes stp{from{opacity:0;transform:translateY(14px)}}
+  .st+.st{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.08)}
+  .st p{margin:0 0 9px;font-size:16px;line-height:1.55}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}.nav button[data-a=next],.nav button[data-a=done]{margin-left:auto}
+  .nav .okb{background:linear-gradient(135deg,var(--g),#3ad8a0)}
+  .dots2{display:flex;gap:5px}.dots2 i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.15)}.dots2 i.on{background:var(--c2)}
+  .easy{margin-top:10px;background:rgba(109,255,176,.08);border:1px solid rgba(109,255,176,.3);border-radius:12px;padding:10px 12px;font-size:15px}
+  .toc a.cur{border-color:var(--c2);background:rgba(95,224,255,.15)}
+  .w{border-bottom:2px dotted var(--c2);cursor:help;color:#d9f6ff}
+  #gl{position:absolute;z-index:30;max-width:280px;background:#241650;border:1px solid var(--c);border-radius:12px;padding:9px 11px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}#gl.on{display:block;animation:stp .25s}
+  .quiz{display:flex;flex-direction:column;gap:6px;margin-top:6px}.quiz button{text-align:left}.quiz .right{border-color:var(--g);background:rgba(109,255,176,.18)}.quiz .wrong{border-color:#ff7a9a;background:rgba(255,122,154,.15)}
+  .fac{display:flex;align-items:center;gap:8px;padding:7px;border-radius:12px;margin:5px 0;background:rgba(0,0,0,.22);border:1px solid transparent;transition:.2s}.fac.on{border-color:var(--line);background:rgba(176,123,255,.12)}
+  .fac .tgl{padding:7px 10px;font-size:18px;background:rgba(255,255,255,.08);color:var(--txt);box-shadow:none;min-width:72px}.fac .tgl:disabled{filter:none;opacity:.85}
+  .fac .fn{flex:1;font-size:14.5px}.fac .pm{padding:5px 12px;font-size:18px}
+  .wv{display:inline-block;min-width:30px;text-align:center;font-size:17px}.wv.p{color:var(--g)}.wv.m{color:#ff7a9a}
+  .big{text-align:center;margin-top:10px}
+  .day{display:inline-block;margin:3px;padding:5px 9px;border-radius:10px;background:rgba(0,0,0,.25);font-size:14px;border:1px solid transparent;transition:.2s}.day.hl{border-color:var(--c2);background:rgba(95,224,255,.15);transform:scale(1.06)}
+  .lw{margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(176,123,255,.12);font-size:15px}
+  .log{margin-top:8px;max-height:220px;overflow:auto;font-size:14px}.log div{padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.07)}.log .win{color:var(--g);font-size:15px}
+
 </style>
 </head>
 <body>
@@ -101,140 +122,149 @@
   </header>
   <div id="xpBox"><div class="row" style="justify-content:space-between"><b id="lvl"></b><span class="mut" id="xpT"></span></div><div class="xpb"><i id="xpI"></i></div></div>
   <div class="toc" id="toc"></div>
+  <div class="mut" style="margin-top:8px">💡 Слова с <span class="w">точечками</span> можно нажать — появится объяснение.</div>
 
   <!-- 1 -->
-  <div class="card" id="l1">
-    <h2><span class="n">1</span>Нейрон — кирпичик ИИ</h2>
-    <p>Нейрон берёт числа на входе, умножает каждое на свой <b>вес</b>, складывает, добавляет <b>сдвиг</b> и решает, насколько «включиться» (от 0 до 1). В ИИ вроде Титана таких весов 14 миллиардов — это и есть «14B».</p>
-    <canvas id="nc" width="640" height="260"></canvas>
-    <div class="grid2" style="margin-top:8px">
-      <div class="sl">Вход x1 = <b id="vx1"></b><input type="range" id="x1" min="0" max="1" step="1" value="1"></div>
-      <div class="sl">Вход x2 = <b id="vx2"></b><input type="range" id="x2" min="0" max="1" step="1" value="0"></div>
-      <div class="sl">Вес w1 = <b id="vw1"></b><input type="range" id="w1" min="-6" max="6" step="0.5" value="1"></div>
-      <div class="sl">Вес w2 = <b id="vw2"></b><input type="range" id="w2" min="-6" max="6" step="0.5" value="1"></div>
-      <div class="sl">Сдвиг b = <b id="vb"></b><input type="range" id="b" min="-10" max="10" step="0.5" value="0"></div>
-      <div class="sl" style="display:flex;align-items:flex-end">Выход: <b id="vo" style="font-size:22px;margin-left:8px"></b></div>
-    </div>
-    <div class="tip">🎯 <b>Задание:</b> подбери веса и сдвиг так, чтобы нейрон включался (&gt;0.5) <b>только когда оба входа = 1</b>. Это логика «И».</div>
-    <button id="chk1">Проверить</button> <span id="r1"></span>
-    <div><button class="doneBtn" data-l="1">✅ Урок пройден</button></div>
+  <div class="card les" id="l1">
+    <h2><span class="n">1</span>Что такое ИИ? 🤖</h2>
+    <div class="st"><p><span class="w" data-w="ИИ">ИИ</span> — это программа, которая умеет <b>учиться</b>.</p>
+      <p>Обычная программа делает только то, что ей написали: «нажали кнопку — покажи картинку».</p>
+      <p>А ИИ смотрит на <b>много примеров</b> и сам догадывается, как надо. Как ты: тебе никто не писал правил, как узнавать кошку, — ты просто видел много кошек 🐱</p></div>
+    <div class="st"><p>Внутри ИИ — много-много маленьких «решалок». Они называются <span class="w" data-w="нейрон">нейроны</span>.</p>
+      <p>Один нейрон глупый: он умеет только сложить несколько чисел и сказать «да» или «нет».</p>
+      <p>Но когда их <b>миллиарды</b> и они работают вместе — получается умный ИИ. Как один муравей ничего не может, а муравейник строит целый город 🐜🐜🐜</p></div>
+    <div class="st"><p><b>🧪 Проверь себя:</b> чем ИИ отличается от обычной программы?</p>
+      <div class="quiz" data-ok="1"><button class="gh">Он быстрее считает</button><button class="gh">Он учится на примерах</button><button class="gh">Он работает без электричества</button></div>
+      <div class="qr"></div></div>
+    <div class="nav"></div>
+    <div class="easy" hidden>🤔 <b>Ещё проще:</b> обычная программа — как рецепт: делай шаг 1, шаг 2. А ИИ — как ученик: ему показывают примеры, и он сам понимает, как делать.</div>
   </div>
 
   <!-- 2 -->
-  <div class="card" id="l2">
-    <h2><span class="n">2</span>Как ИИ учится сам</h2>
-    <p>Подбирать веса руками долго. Поэтому ИИ <b>учится</b>: смотрит на примеры, считает свою <b>ошибку</b> и чуть-чуть двигает веса туда, где ошибка меньше. Это называется <b>градиентный спуск</b>. Нажми «Учить» и смотри, как падает ошибка.</p>
-    <div class="chips" id="g2"><span data-g="and" class="on">И (AND)</span><span data-g="or">ИЛИ (OR)</span><span data-g="xor">Исключающее ИЛИ (XOR)</span></div>
-    <canvas id="ec" width="640" height="200" style="margin-top:10px;background:rgba(0,0,0,.25)"></canvas>
-    <div class="row" style="margin-top:8px"><button id="t2">▶ Учить</button><button class="gh" id="z2">↺ Сначала</button><span class="mut" id="s2"></span></div>
-    <div id="o2" class="mut" style="margin-top:6px"></div>
-    <div class="tip">🤔 Попробуй <b>XOR</b>: один нейрон его не выучит, как ни старайся! Нужно несколько нейронов в слоях — это и есть <b>нейросеть</b>. Смотри урок 3.</div>
-    <div><button class="doneBtn" data-l="2">✅ Урок пройден</button></div>
+  <div class="card les" id="l2">
+    <h2><span class="n">2</span>Нейрон: идти гулять? 🚶</h2>
+    <div class="st"><p>Представь, что ты решаешь, идти ли гулять. Ты думаешь о разных вещах:</p>
+      <p>☀️ Солнце — это <b>хорошо</b> (+)<br>👋 Друг зовёт — <b>хорошо</b> (+)<br>🌧 Дождь — <b>плохо</b> (−)<br>😴 Лень — всегда немного мешает (−)</p>
+      <p>Складываешь плюсы и минусы. Если получилось <b>больше 0</b> — идёшь гулять. Вот так и думает один <span class="w" data-w="нейрон">нейрон</span>!</p></div>
+    <div class="st"><p>👇 Нажимай на картинки, чтобы включать и выключать (✅/❌). Кнопки <b>−</b> и <b>+</b> меняют, насколько это важно. Это называется <span class="w" data-w="вес">вес</span>.</p>
+      <div id="walk"></div>
+      <div id="walkRes" class="big"></div></div>
+    <div class="st"><div class="tip">🎯 <b>Задание:</b> сделай так, чтобы человечек шёл гулять, <b>только когда И солнце, И друг зовёт</b>. Если что-то одно — пусть сидит дома.</div>
+      <button id="chk2">Проверить</button><div id="r2" style="margin-top:6px"></div></div>
+    <div class="nav"></div>
+    <div class="easy" hidden>🤔 <b>Подсказка:</b> поставь солнцу <b>+1</b>, другу <b>+1</b>, а лени <b>−1</b>. Тогда: только солнце = 1 − 1 = 0 (не больше 0 — дома). Солнце и друг = 1 + 1 − 1 = 1 — гулять! 🚶</div>
   </div>
 
   <!-- 3 -->
-  <div class="card" id="l3">
-    <h2><span class="n">3</span>Живая нейросеть-художник</h2>
-    <p>Тыкай по полю, чтобы ставить точки двух цветов. Нейросеть из нескольких слоёв учится <b>прямо сейчас</b> разделять цвета — фон показывает, что она «думает» о каждом месте.</p>
-    <div class="row" style="margin-bottom:8px"><div class="chips" id="col3"><span data-c="1" class="on">🟣 Фиолетовые</span><span data-c="0">🔵 Голубые</span></div></div>
-    <canvas id="pc" width="360" height="360" style="width:100%;max-width:420px;margin:0 auto;border:1px solid var(--line)"></canvas>
-    <div class="row" style="margin-top:8px;justify-content:center"><div class="chips" id="pre3"><span data-p="circle">⭕ Круг</span><span data-p="spiral">🌀 Спираль</span><span data-p="blobs">☁ Облака</span><span data-p="clear">🧹 Очистить</span></div></div>
-    <div class="sl" style="margin-top:10px">Нейронов в слое: <b id="vh3">8</b><input type="range" id="h3" min="2" max="16" value="8"></div>
-    <div class="row"><button id="t3">⏸ Пауза</button><span class="mut" id="s3"></span></div>
-    <div class="tip">🧪 Сделай <b>спираль</b> и поставь 2 нейрона — не справится. Поставь 12 — справится! Больше нейронов = умнее, но медленнее. Совсем как B у Малыша и Титана.</div>
-    <div><button class="doneBtn" data-l="3">✅ Урок пройден</button></div>
+  <div class="card les" id="l3">
+    <h2><span class="n">3</span>Как ИИ учится сам 🎓</h2>
+    <div class="st"><p>В уроке 2 веса (плюсы и минусы) ставил <b>ты</b>. А ИИ ставит их <b>сам</b>!</p>
+      <p>Как? Очень просто:<br>1️⃣ ИИ угадывает ответ.<br>2️⃣ Если <b>ошибся</b> — чуть-чуть меняет веса.<br>3️⃣ Повторяет много раз, пока не перестанет ошибаться.</p>
+      <p>Это и есть <span class="w" data-w="обучение">обучение</span>.</p></div>
+    <div class="st"><p>Тут ИИ сначала <b>ничего не знает</b> (все веса = 0). Ему показывают дни и говорят, гулял человек или нет. Сможет ли он сам понять правило? 🕵️</p>
+      <div id="days"></div>
+      <div id="lw" class="lw"></div>
+      <div class="row" style="margin-top:8px"><button id="b3">▶ Следующий день</button><button class="gh" id="f3">⏩ Учить до конца</button><button class="gh" id="z3">↺</button></div>
+      <div id="log3" class="log"></div></div>
+    <div class="nav"></div>
+    <div class="easy" hidden>🤔 <b>Ещё проще:</b> это как игра «горячо-холодно». ИИ пробует, ему говорят «неправильно», и он двигается чуть в другую сторону. Много попыток — и он находит ответ.</div>
   </div>
 
   <!-- 4 -->
-  <div class="card" id="l4">
-    <h2><span class="n">4</span>Научи ИИ узнавать рисунки</h2>
-    <p>Так ИИ учится видеть: картинку превращают в числа (каждый пиксель — число), а нейросеть ищет закономерности. Нарисуй по 5+ примеров каждого вида, обучи — и проверь!</p>
-    <div class="row"><input type="text" id="na" value="⭕ Круг" style="flex:1;min-width:120px"><input type="text" id="nb" value="❌ Крестик" style="flex:1;min-width:120px"></div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;align-items:flex-start">
-      <canvas id="dp" class="pad" width="200" height="200" style="width:200px;height:200px"></canvas>
-      <div style="flex:1;min-width:150px">
-        <div class="row"><button id="addA">+ <span id="la"></span> (<span id="ca">0</span>)</button></div>
-        <div class="row" style="margin-top:6px"><button id="addB">+ <span id="lb"></span> (<span id="cb">0</span>)</button></div>
-        <div class="row" style="margin-top:6px"><button class="gh" id="clr4">🧹 Стереть</button></div>
-        <div class="row" style="margin-top:6px"><button id="tr4">🧠 Обучить</button><button id="gu4">🔮 Угадать</button></div>
-        <div class="mut" id="s4" style="margin-top:6px"></div>
-      </div>
-    </div>
-    <div class="bars" id="br4"></div>
-    <div class="tip">💡 Чем больше и разнообразнее примеры, тем умнее ИИ. Настоящие ИИ учатся на <b>миллионах</b> картинок.</div>
-    <div><button class="doneBtn" data-l="4">✅ Урок пройден</button></div>
+  <div class="card les" id="l4">
+    <h2><span class="n">4</span>ИИ-художник 🎨</h2>
+    <div class="st"><p>Когда нейронов много и они соединены вместе — это <span class="w" data-w="нейросеть">нейросеть</span>. Она умнее одного нейрона.</p>
+      <p>👇 <b>Тыкай по полю</b>, чтобы ставить точки двух цветов. Нейросеть пытается угадать, где какой цвет, и <b>раскрашивает фон</b>. Смотри, как она учится прямо сейчас!</p>
+      <div class="row" style="margin-bottom:8px"><div class="chips" id="col3"><span data-c="1" class="on">🟣 Фиолетовые</span><span data-c="0">🔵 Голубые</span></div></div>
+      <canvas id="pc" width="360" height="360" style="width:100%;max-width:420px;margin:0 auto;border:1px solid var(--line)"></canvas>
+      <div class="row" style="margin-top:8px;justify-content:center"><div class="chips" id="pre3"><span data-p="circle">⭕ Круг</span><span data-p="spiral">🌀 Спираль</span><span data-p="blobs">☁ Облака</span><span data-p="clear">🧹 Очистить</span></div></div>
+      <div class="sl" style="margin-top:10px">🧠 Размер мозга: <b id="vh3">8</b> нейронов<input type="range" id="h3" min="2" max="16" value="8"></div>
+      <div class="row"><button id="t3">⏸ Пауза</button><span class="mut" id="s3"></span></div></div>
+    <div class="st"><div class="tip">🧪 <b>Опыт:</b> нажми 🌀 Спираль и поставь мозг <b>2</b> — нейросеть запутается. Поставь <b>12</b> — справится!<br>Вывод: <b>больше мозг — умнее ИИ.</b> Вот почему Титан (14B) умнее Малыша (0.5B) 😉</div></div>
+    <div class="nav"></div>
+    <div class="easy" hidden>🤔 <b>Ещё проще:</b> нейросеть — это команда нейронов. Каждый решает маленький кусочек задачи, а вместе они решают большую.</div>
   </div>
 
   <!-- 5 -->
-  <div class="card" id="l5">
-    <h2><span class="n">5</span>Как ИИ пишет текст</h2>
-    <p>ИИ вроде меня или Джарвиса Мини пишет <b>по одному кусочку</b>: смотрит на текст и угадывает, что вероятнее всего идёт дальше. Здесь мини-модель, которая учится на твоём тексте угадывать следующую букву по 3 предыдущим. (Это упрощённая модель без нейросети, но идея та же!)</p>
-    <textarea id="tx5" rows="5">Джарвис — умный помощник. Он помогает писать код, учит информатику и отвечает на вопросы. Нейросеть учится на примерах и угадывает, что будет дальше. Чем больше примеров, тем умнее нейросеть. Я учусь делать искусственный интеллект, и у меня всё получится.</textarea>
-    <div class="row" style="margin-top:8px"><button id="tr5">🧠 Обучить на тексте</button><span class="mut" id="s5"></span></div>
-    <div style="margin-top:10px">Напиши начало: <input type="text" id="in5" value="Нейросеть учи" style="margin-top:6px"></div>
-    <div class="mut" style="margin-top:6px">Что модель думает о следующей букве:</div><div id="nx5"></div>
-    <div class="sl" style="margin-top:8px">«Температура» (фантазия) = <b id="vt5">0.7</b><input type="range" id="t5" min="0.1" max="2" step="0.1" value="0.7"></div>
-    <button id="g5">✍️ Пусть допишет</button>
-    <pre id="o5" style="white-space:pre-wrap;margin-top:8px;min-height:60px"></pre>
-    <div class="tip">🌡 Низкая температура — модель пишет самое вероятное (скучно, но правильно). Высокая — фантазирует и путается. В настоящих ИИ тоже есть такая настройка!</div>
-    <div><button class="doneBtn" data-l="5">✅ Урок пройден</button></div>
+  <div class="card les" id="l5">
+    <h2><span class="n">5</span>Научи ИИ узнавать рисунки ✏️</h2>
+    <div class="st"><p>Для компьютера картинка — это просто <b>много чисел</b>: каждая точка (<span class="w" data-w="пиксель">пиксель</span>) — светлая или тёмная.</p>
+      <p>Ты нарисуешь примеры, а ИИ сам найдёт, чем круг отличается от крестика.</p></div>
+    <div class="st"><p><b>Шаг 1.</b> Нарисуй ⭕ круг и нажми «+ Круг». Повтори <b>5 раз</b>.<br><b>Шаг 2.</b> Нарисуй ❌ крестик и нажми «+ Крестик». Тоже <b>5 раз</b>.<br><b>Шаг 3.</b> Нажми 🧠 «Обучить».<br><b>Шаг 4.</b> Нарисуй что-то новое и нажми 🔮 «Угадать»!</p>
+      <div class="row"><input type="text" id="na" value="⭕ Круг" style="flex:1;min-width:120px"><input type="text" id="nb" value="❌ Крестик" style="flex:1;min-width:120px"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;align-items:flex-start">
+        <canvas id="dp" class="pad" width="200" height="200" style="width:200px;height:200px"></canvas>
+        <div style="flex:1;min-width:150px">
+          <div class="row"><button id="addA">+ <span id="la"></span> (<span id="ca">0</span>)</button></div>
+          <div class="row" style="margin-top:6px"><button id="addB">+ <span id="lb"></span> (<span id="cb">0</span>)</button></div>
+          <div class="row" style="margin-top:6px"><button class="gh" id="clr4">🧹 Стереть</button></div>
+          <div class="row" style="margin-top:6px"><button id="tr4">🧠 Обучить</button><button id="gu4">🔮 Угадать</button></div>
+          <div class="mut" id="s4" style="margin-top:6px"></div>
+        </div>
+      </div>
+      <div class="bars" id="br4"></div>
+      <div class="tip">💡 Можешь поменять названия и научить чему угодно: 😀 и 😢, 🏠 и 🌲, буквы А и Б!</div></div>
+    <div class="nav"></div>
+    <div class="easy" hidden>🤔 <b>Ещё проще:</b> ты показываешь ИИ: «вот это круг, и это круг… а вот это крестик». Он запоминает, чем они отличаются, и потом узнаёт новые.</div>
   </div>
 
   <!-- 6 -->
-  <div class="card" id="l6">
-    <h2><span class="n">6</span>Настоящий код ИИ на Python</h2>
-    <p>Всё, что ты делал выше, программисты пишут на Python. Вот нейрон из урока 2 — он сам учится логике «ИЛИ»:</p>
-<pre id="py1">import math, random
-
-# примеры: (x1, x2) -> ответ
-data = [((0,0),0), ((0,1),1), ((1,0),1), ((1,1),1)]
-w1, w2, b = random.random(), random.random(), 0.0
-lr = 0.5   # скорость обучения
-
-def neuron(x1, x2):
-    return 1 / (1 + math.exp(-(w1*x1 + w2*x2 + b)))  # сигмоида
-
-for epoch in range(2000):
-    for (x1, x2), y in data:
-        out = neuron(x1, x2)
-        err = out - y              # ошибка
-        w1 -= lr * err * x1        # двигаем веса
-        w2 -= lr * err * x2
-        b  -= lr * err
-
-for (x1, x2), y in data:
-    print(x1, x2, '->', round(neuron(x1, x2), 2))</pre>
-    <button class="gh cp" data-p="py1">📋 Копировать</button>
-    <p>А так выглядит нейросеть из урока 3 в <b>PyTorch</b> — библиотеке, на которой учат настоящие ИИ:</p>
-<pre id="py2">import torch, torch.nn as nn
-
-net = nn.Sequential(
-    nn.Linear(2, 12), nn.Tanh(),   # слой 1: 12 нейронов
-    nn.Linear(12, 12), nn.Tanh(),  # слой 2
-    nn.Linear(12, 1), nn.Sigmoid() # выход: 0..1
-)
-opt = torch.optim.Adam(net.parameters(), lr=0.01)
-X = torch.rand(200, 2) * 2 - 1
-Y = ((X**2).sum(1) < 0.4).float().unsqueeze(1)  # точки внутри круга
-
-for step in range(1000):
-    loss = nn.functional.binary_cross_entropy(net(X), Y)
-    opt.zero_grad(); loss.backward(); opt.step()
-print('ошибка:', loss.item())</pre>
-    <button class="gh cp" data-p="py2">📋 Копировать</button>
-    <div class="tip">▶ Запустить можно бесплатно в <b>Google Colab</b> (colab.research.google.com) — там Python и даже видеокарта прямо в браузере.</div>
-    <div><button class="doneBtn" data-l="6">✅ Урок пройден</button></div>
+  <div class="card les" id="l6">
+    <h2><span class="n">6</span>Как ИИ пишет текст 💬</h2>
+    <div class="st"><p>Знаешь, как ИИ (и я тоже!) пишет ответ? Он <b>угадывает, что будет дальше</b>. Кусочек за кусочком.</p>
+      <p>Например: «Мама мыла ...» — что дальше? Скорее всего «раму»! ИИ делает так же, только очень много раз подряд.</p></div>
+    <div class="st"><p>Эта мини-модель прочитала текст ниже и запомнила, какие буквы часто идут друг за другом. Напиши начало — и посмотри, какую букву она ждёт дальше:</p>
+      <input type="text" id="in5" value="Нейросеть учи">
+      <div id="nx5" style="margin-top:6px"></div>
+      <div class="sl" style="margin-top:8px">🌡 Фантазия: <b id="vt5">0.7</b> <span class="mut">(мало — пишет обычно, много — выдумывает)</span><input type="range" id="t5" min="0.1" max="2" step="0.1" value="0.7"></div>
+      <button id="g5">✍️ Пусть допишет</button>
+      <pre id="o5" style="white-space:pre-wrap;margin-top:8px;min-height:60px"></pre>
+      <details><summary class="mut">📖 Текст, на котором она учится (можно поменять)</summary>
+      <textarea id="tx5" rows="5">Джарвис — умный помощник. Он помогает писать код, учит информатику и отвечает на вопросы. Нейросеть учится на примерах и угадывает, что будет дальше. Чем больше примеров, тем умнее нейросеть. Я учусь делать искусственный интеллект, и у меня всё получится.</textarea>
+      <button class="gh" id="tr5" style="margin-top:6px">🧠 Выучить этот текст</button> <span class="mut" id="s5"></span></details></div>
+    <div class="nav"></div>
+    <div class="easy" hidden>🤔 <b>Ещё проще:</b> как игра «продолжи фразу». Если часто слышал «С днём…», то угадаешь «рождения» 🎂. ИИ прочитал очень-очень много текстов, поэтому хорошо угадывает.</div>
   </div>
 
   <!-- 7 -->
-  <div class="card" id="l7">
-    <h2><span class="n">7</span>Мой путь к своему ИИ</h2>
-    <p class="mut">Отмечай, что уже сделал. Сохраняется на этом устройстве.</p>
+  <div class="card les" id="l7">
+    <h2><span class="n">7</span>Первая программа на Python 🐍</h2>
+    <div class="st"><p>ИИ делают на языке <span class="w" data-w="Python">Python</span>. Он самый простой! Смотри — программа из одной строчки:</p>
+<pre>print("Привет!")</pre>
+      <p><b>print</b> — значит «напечатай». Компьютер покажет: <b>Привет!</b></p></div>
+    <div class="st"><p>Теперь с <span class="w" data-w="переменная">переменной</span> — это «коробочка» с названием, куда кладут что-то:</p>
+<pre>имя = "Джарвис"
+print("Привет,", имя)</pre>
+      <p>Компьютер покажет: <b>Привет, Джарвис</b></p></div>
+    <div class="st"><p>А вот наш нейрон «идти гулять?» из урока 2 — уже на Python:</p>
+<pre id="py1">солнце = 1    # 1 = да, 0 = нет
+друг = 1
+дождь = 0
+
+сумма = солнце*1 + друг*1 + дождь*(-2) - 1
+
+if сумма > 0:          # если больше 0
+    print("Иду гулять! 🚶")
+else:                  # иначе
+    print("Сижу дома 🏠")</pre>
+      <p>Видишь? Ты уже понимаешь, что тут происходит! 😎</p>
+      <button class="gh cp" data-p="py1">📋 Копировать</button>
+      <div class="tip">▶ Запустить можно бесплатно на сайте <b>Google Colab</b> (colab.research.google.com) — лучше вместе с родителями, там нужен аккаунт Google.</div></div>
+    <div class="nav"></div>
+    <div class="easy" hidden>🤔 <b>Ещё проще:</b> программа — это список команд для компьютера, по одной на строчке. Он выполняет их сверху вниз.</div>
+  </div>
+
+  <!-- 8 -->
+  <div class="card les" id="l8">
+    <h2><span class="n">8</span>Мой путь к своему ИИ 🗺</h2>
+    <p class="mut">Маленькие шаги. Отмечай, что уже сделал — за каждый +10 XP.</p>
     <div class="road" id="road"></div>
-    <div><button class="doneBtn" data-l="7">✅ Урок пройден</button></div>
+    <div class="nav"></div>
   </div>
   <p class="mut" style="text-align:center">🔐 Этот раздел знаешь только ты · <a href="index.html" style="color:var(--c2)">← на сайт</a></p>
 </div>
+<div id="gl"></div>
+
 
 <!-- секретное меню -->
 <div id="menu"><div class="sh">
@@ -323,7 +353,7 @@ $('mClose').onclick = () => $('menu').classList.remove('on');
 $('menu').onclick = e => { if (e.target.id === 'menu') $('menu').classList.remove('on'); };
 $('mLock').onclick = () => { store.set('dev', null); location.reload(); };
 $('mForget').onclick = () => { store.set('dev', null); toast('📵 Устройство забыто: в следующий раз спросит пароль'); $('menu').classList.remove('on'); };
-$('mReset').onclick = () => { if (!confirm('Сбросить весь прогресс и XP?')) return; store.set('done', {}); store.set('road', {}); drawXP(); drawRoad(); toast('🧹 Прогресс сброшен'); };
+$('mReset').onclick = () => { if (!confirm('Сбросить весь прогресс и XP?')) return; store.set('done', {}); store.set('road', {}); for (const k in stepAt) delete stepAt[k]; show(1); drawRoad(); toast('🧹 Прогресс сброшен'); };
 $('mPass').onclick = () => {
   $('menu').classList.remove('on'); $('lock').classList.remove('hide'); $('lIcon').textContent = '🔑'; lm.textContent = '';
   newPassForm('Новый пароль', 'Старый перестанет работать, когда загрузишь новый ключ на GitHub.', k => {
@@ -332,30 +362,6 @@ $('mPass').onclick = () => {
   });
   lb.insertAdjacentHTML('beforeend', '<div style="margin-top:8px"><button class="gh" id="pCancel">Отмена</button></div>'); $('pCancel').onclick = () => $('lock').classList.add('hide');
 };
-
-// ======================================================================
-// XP И ПРОГРЕСС
-// ======================================================================
-const LESSONS = ['Нейрон', 'Обучение', 'Нейросеть', 'Рисунки', 'Текст', 'Python', 'Мой путь'];
-const LEVELS = [[0, '🐣 Новичок'], [100, '📘 Ученик'], [250, '🔧 Инженер ИИ'], [450, '🧪 Исследователь'], [650, '🚀 Создатель ИИ']];
-function xp() { const d = store.get('done', {}), r = store.get('road', {}); return Object.keys(d).length * 80 + Object.values(r).filter(Boolean).length * 10; }
-function drawXP() {
-  const x = xp(); let i = 0; while (i + 1 < LEVELS.length && x >= LEVELS[i + 1][0]) i++;
-  const lo = LEVELS[i][0], hi = LEVELS[i + 1] ? LEVELS[i + 1][0] : lo + 1;
-  $('lvl').textContent = LEVELS[i][1]; $('xpT').textContent = x + ' XP' + (LEVELS[i + 1] ? ` · до «${LEVELS[i + 1][1]}» ${hi - x}` : ' · максимум!');
-  $('xpI').style.width = (LEVELS[i + 1] ? Math.min(100, (x - lo) / (hi - lo) * 100) : 100) + '%';
-  const d = store.get('done', {});
-  $('toc').innerHTML = LESSONS.map((n, k) => `<a href="#l${k + 1}" class="${d[k + 1] ? 'done' : ''}">${d[k + 1] ? '✅' : (k + 1) + '.'} ${n}</a>`).join('');
-  for (const b of document.querySelectorAll('.doneBtn')) { const ok = d[b.dataset.l]; b.classList.toggle('ok', !!ok); b.textContent = ok ? '🏆 Пройдено (+80 XP)' : '✅ Урок пройден'; }
-}
-for (const b of document.querySelectorAll('.doneBtn')) b.onclick = () => { const d = store.get('done', {}); const was = d[b.dataset.l]; d[b.dataset.l] = !was; if (was) delete d[b.dataset.l]; store.set('done', d); const before = $('lvl').textContent; drawXP(); if (!was) toast($('lvl').textContent !== before ? '🎉 Новый уровень: ' + $('lvl').textContent : '+80 XP 🧠'); };
-const ROAD = ['Выучить основы Python: переменные, условия, циклы, функции', 'Написать 5 маленьких программ на Python', 'Понять, что такое нейрон, вес и ошибка (уроки 1–2 ✔)', 'Обучить свою нейросеть в браузере (уроки 3–4)', 'Запустить код из урока 6 в Google Colab', 'Подтянуть математику: уравнения, графики, проценты', 'Пройти бесплатный курс по машинному обучению', 'Обучить нейросеть узнавать цифры (набор MNIST) в PyTorch', 'Дообучить маленькую языковую модель (например, Qwen 0.5B) на своих текстах', 'Сделать своего ИИ со своим характером — настоящего Джарвиса 😎'];
-function drawRoad() {
-  const r = store.get('road', {});
-  $('road').innerHTML = ROAD.map((t, i) => `<label class="${r[i] ? 'done' : ''}"><input type="checkbox" data-i="${i}" ${r[i] ? 'checked' : ''}><span>${i + 1}. ${t}</span></label>`).join('');
-  for (const c of $('road').querySelectorAll('input')) c.onchange = () => { const r = store.get('road', {}); r[c.dataset.i] = c.checked; store.set('road', r); c.parentNode.classList.toggle('done', c.checked); drawXP(); if (c.checked) toast('+10 XP ✔'); };
-}
-for (const b of document.querySelectorAll('.cp')) b.onclick = async () => { const t = $(b.dataset.p).textContent; try { await navigator.clipboard.writeText(t); } catch (_) {} b.textContent = '✓ Скопировано'; setTimeout(() => b.textContent = '📋 Копировать', 1500); };
 
 // ======================================================================
 // МАЛЕНЬКАЯ БИБЛИОТЕКА НЕЙРОСЕТЕЙ (как PyTorch, только крошечная)
@@ -391,48 +397,124 @@ class MLP {
 }
 
 // ======================================================================
-// УРОК 1 — нейрон руками
+// УРОКИ: по одному, шаг за шагом
 // ======================================================================
-function lesson1() {
-  const c = $('nc'), g = c.getContext('2d'); const v = id => +$(id).value;
+const LESSONS = ['Что такое ИИ', 'Нейрон', 'Обучение', 'Художник', 'Рисунки', 'Текст', 'Python', 'Мой путь'];
+const LEVELS = [[0, '🐣 Новичок'], [100, '📘 Ученик'], [250, '🔧 Юный инженер'], [450, '🧪 Исследователь'], [650, '🚀 Создатель ИИ']];
+const GLOSS = {
+  'ИИ': 'Искусственный интеллект — программа, которая умеет учиться на примерах и сама находит ответы.',
+  'нейрон': 'Маленькая «решалка» внутри ИИ. Складывает плюсы и минусы и говорит «да» или «нет».',
+  'вес': 'Насколько что-то важно для нейрона. Большой плюс — очень хорошо, минус — плохо. «B» у моделей — это сколько у них весов (B = миллиард).',
+  'обучение': 'Когда ИИ много раз пробует, ошибается и чуть-чуть исправляет свои веса, пока не начнёт отвечать правильно.',
+  'нейросеть': 'Много нейронов, соединённых вместе, как команда. Чем больше нейронов — тем умнее.',
+  'пиксель': 'Самая маленькая точка на экране или картинке. Картинка — это тысячи пикселей.',
+  'Python': 'Язык программирования (читается «пайтон»). Самый популярный для ИИ и самый простой для новичков.',
+  'переменная': 'Коробочка с названием, в которую программа кладёт число или текст, чтобы потом использовать.',
+};
+let cur = Math.min(LESSONS.length, Math.max(1, store.get('cur', 1)));
+const stepAt = {};
+function xp() { const d = store.get('done', {}), r = store.get('road', {}); return Object.keys(d).length * 80 + Object.values(r).filter(Boolean).length * 10; }
+function drawXP() {
+  const x = xp(); let i = 0; while (i + 1 < LEVELS.length && x >= LEVELS[i + 1][0]) i++;
+  const lo = LEVELS[i][0], hi = LEVELS[i + 1] ? LEVELS[i + 1][0] : lo + 1;
+  $('lvl').textContent = LEVELS[i][1]; $('xpT').textContent = x + ' XP' + (LEVELS[i + 1] ? ` · до «${LEVELS[i + 1][1]}» ${hi - x}` : ' · максимум!');
+  $('xpI').style.width = (LEVELS[i + 1] ? Math.min(100, (x - lo) / (hi - lo) * 100) : 100) + '%';
+  const d = store.get('done', {});
+  $('toc').innerHTML = LESSONS.map((n, k) => `<a href="#" data-l="${k + 1}" class="${d[k + 1] ? 'done' : ''}${cur === k + 1 ? ' cur' : ''}">${d[k + 1] ? '✅' : (k + 1) + '.'} ${n}</a>`).join('');
+  for (const a of $('toc').children) a.onclick = e => { e.preventDefault(); show(+a.dataset.l); };
+}
+function show(n) {
+  cur = n; store.set('cur', n);
+  for (const c of document.querySelectorAll('.les')) c.style.display = c.id === 'l' + n ? 'block' : 'none';
+  drawSteps(n); drawXP(); $('l' + n).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (n === 4) window.dispatchEvent(new Event('painter'));
+}
+function drawSteps(n) {
+  const card = $('l' + n), st = [...card.querySelectorAll('.st')], k = stepAt[n] ?? (store.get('done', {})[n] ? st.length : 1);
+  stepAt[n] = Math.max(1, k); st.forEach((s, i) => { const on = i < stepAt[n]; if (on && s.hidden) s.classList.add('pop'); s.hidden = !on; });
+  const nav = card.querySelector('.nav'), d = store.get('done', {});
+  nav.innerHTML = (st.length ? `<span class="dots2">${st.map((_, i) => `<i class="${i < stepAt[n] ? 'on' : ''}"></i>`).join('')}</span>` : '') +
+    (card.querySelector('.easy') ? '<button class="gh" data-a="easy">🤔 Не понял</button>' : '') +
+    (stepAt[n] < st.length ? '<button data-a="next">Дальше ➜</button>' : `<button data-a="done" class="${d[n] ? 'okb' : ''}">${d[n] ? '🏆 Пройдено' : '✅ Понял! Урок пройден'}${n < LESSONS.length ? ' · дальше ➜' : ''}</button>`);
+  nav.querySelector('[data-a=next]')?.addEventListener('click', () => { stepAt[n]++; drawSteps(n); const s = st[stepAt[n] - 1]; s && s.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  nav.querySelector('[data-a=easy]')?.addEventListener('click', () => { const e = card.querySelector('.easy'); e.hidden = !e.hidden; if (!e.hidden) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  nav.querySelector('[data-a=done]')?.addEventListener('click', () => {
+    const d = store.get('done', {}); const was = d[n]; const before = $('lvl').textContent;
+    if (!was) { d[n] = true; store.set('done', d); }
+    drawXP(); if (!was) toast($('lvl').textContent !== before ? '🎉 Новый уровень: ' + $('lvl').textContent : '+80 XP 🧠 Молодец!');
+    if (n < LESSONS.length) show(n + 1); else drawSteps(n);
+  });
+}
+// словарик: нажми на слово
+document.addEventListener('click', e => {
+  const w = e.target.closest('.w[data-w]'), gl = $('gl');
+  if (!w) { gl.classList.remove('on'); return; }
+  gl.innerHTML = `<b>${w.dataset.w}</b> — ${GLOSS[w.dataset.w] || ''}`; const r = w.getBoundingClientRect();
+  gl.style.left = Math.max(8, Math.min(innerWidth - 288, r.left + scrollX - 20)) + 'px'; gl.style.top = (r.bottom + scrollY + 8) + 'px'; gl.classList.add('on');
+});
+// мини-тесты
+for (const q of document.querySelectorAll('.quiz')) [...q.children].forEach((b, i) => b.onclick = () => {
+  const ok = i === +q.dataset.ok, r = q.nextElementSibling; for (const x of q.children) x.classList.remove('right', 'wrong');
+  b.classList.add(ok ? 'right' : 'wrong'); r.innerHTML = ok ? '<span class="ok">🎉 Правильно!</span>' : '<span class="bad">Не совсем 🙂 Попробуй ещё!</span>';
+});
+const ROAD = ['Пройти уроки 1–3 здесь 🧠', 'Пройти уроки 4–8 здесь 🎨', 'Попросить Джарвиса (режим 👨‍💻 Код) написать простую программу и прочитать её', 'Запустить свою первую строчку print("Привет!") в Google Colab', 'Научиться в Python: переменные, if, циклы', 'Написать игру «Угадай число» на Python', 'Обучить ИИ из урока 5 узнавать 3 разных рисунка (по-своему!)', 'Пройти бесплатный курс по Python для начинающих', 'Узнать, что такое PyTorch, и запустить пример', 'Сделать своего ИИ со своим характером — настоящего Джарвиса 😎'];
+function drawRoad() {
+  const r = store.get('road', {});
+  $('road').innerHTML = ROAD.map((t, i) => `<label class="${r[i] ? 'done' : ''}"><input type="checkbox" data-i="${i}" ${r[i] ? 'checked' : ''}><span>${i + 1}. ${t}</span></label>`).join('');
+  for (const c of $('road').querySelectorAll('input')) c.onchange = () => { const r = store.get('road', {}); r[c.dataset.i] = c.checked; store.set('road', r); c.parentNode.classList.toggle('done', c.checked); drawXP(); if (c.checked) toast('+10 XP ✔'); };
+}
+for (const b of document.querySelectorAll('.cp')) b.onclick = async () => { const t = $(b.dataset.p).textContent; try { await navigator.clipboard.writeText(t); } catch (_) {} b.textContent = '✓ Скопировано'; setTimeout(() => b.textContent = '📋 Копировать', 1500); };
+
+// ======================================================================
+// УРОК 2 — нейрон «идти гулять?»
+// ======================================================================
+function lessonWalk() {
+  const F = [{ e: '☀️', n: 'Солнце', w: 1, on: true }, { e: '👋', n: 'Друг зовёт', w: 1, on: false }, { e: '🌧', n: 'Дождь', w: -2, on: false }, { e: '😴', n: 'Лень (всегда есть)', w: 0, on: true, fix: true }];
+  const sum = () => F.reduce((s, f) => s + (f.on ? f.w : 0), 0);
   function draw() {
-    const x1 = v('x1'), x2 = v('x2'), w1 = v('w1'), w2 = v('w2'), b = v('b'), z = x1 * w1 + x2 * w2 + b, o = sig(z);
-    $('vx1').textContent = x1; $('vx2').textContent = x2; $('vw1').textContent = w1; $('vw2').textContent = w2; $('vb').textContent = b; $('vo').textContent = o.toFixed(2) + (o > 0.5 ? ' 💡' : ' ⚫');
-    g.clearRect(0, 0, 640, 260); const N = [480, 115];
-    const inp = [[90, 60, x1, w1, 'x1'], [90, 200, x2, w2, 'x2']];
-    for (const [x, y, val, w] of inp) { g.strokeStyle = w >= 0 ? `rgba(95,224,255,${0.25 + Math.min(1, Math.abs(w) / 6) * 0.75})` : `rgba(255,110,150,${0.25 + Math.min(1, Math.abs(w) / 6) * 0.75})`; g.lineWidth = 2 + Math.abs(w) * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(N[0], N[1]); g.stroke();
-      g.fillStyle = '#efeaff'; g.font = '700 24px system-ui'; g.fillText('× ' + w, (x + N[0]) / 2 - 20, (y + N[1]) / 2 - 10); }
-    for (const [x, y, val, , name] of inp) { g.beginPath(); g.arc(x, y, 42, 0, 7); g.fillStyle = val ? '#5fe0ff' : '#2a2050'; g.fill(); g.fillStyle = val ? '#12081f' : '#efeaff'; g.font = '700 24px system-ui'; g.textAlign = 'center'; g.fillText(name + '=' + val, x, y + 6); g.textAlign = 'left'; }
-    const gl = g.createRadialGradient(N[0], N[1], 5, N[0], N[1], 70); gl.addColorStop(0, `rgba(255,220,120,${o})`); gl.addColorStop(1, 'rgba(255,220,120,0)'); g.fillStyle = gl; g.beginPath(); g.arc(N[0], N[1], 70, 0, 7); g.fill();
-    g.beginPath(); g.arc(N[0], N[1], 52, 0, 7); g.fillStyle = `rgb(${60 + 190 * o},${40 + 160 * o},${110 - 30 * o})`; g.fill(); g.strokeStyle = '#b07bff'; g.lineWidth = 3; g.stroke();
-    g.fillStyle = o > 0.5 ? '#12081f' : '#efeaff'; g.font = '700 28px system-ui'; g.textAlign = 'center'; g.fillText(o.toFixed(2), N[0], N[1] + 6); g.fillStyle = '#a79cc9'; g.font = '20px system-ui'; g.fillText('сумма + сдвиг = ' + z.toFixed(1), N[0], N[1] + 80); g.textAlign = 'left';
+    $('walk').innerHTML = F.map((f, i) => `<div class="fac ${f.on ? 'on' : ''}"><button class="tgl" data-i="${i}" ${f.fix ? 'disabled' : ''}>${f.e} ${f.on ? '✅' : '❌'}</button><span class="fn">${f.n}</span><button class="gh pm" data-i="${i}" data-d="-1">−</button><b class="wv ${f.w > 0 ? 'p' : f.w < 0 ? 'm' : ''}">${f.w > 0 ? '+' : ''}${f.w}</b><button class="gh pm" data-i="${i}" data-d="1">+</button></div>`).join('');
+    const parts = F.filter(f => f.on).map(f => (f.w >= 0 ? '+' : '−') + Math.abs(f.w)).join(' '), s = sum();
+    $('walkRes').innerHTML = `<div class="mut">Считаем: ${parts || '0'} = <b>${s}</b></div><div class="${s > 0 ? 'ok' : 'bad'}" style="font-size:30px">${s > 0 ? '🚶 Идёт гулять!' : '🏠 Сидит дома'}</div>`;
+    for (const b of $('walk').querySelectorAll('.tgl')) b.onclick = () => { F[b.dataset.i].on = !F[b.dataset.i].on; draw(); };
+    for (const b of $('walk').querySelectorAll('.pm')) b.onclick = () => { const f = F[b.dataset.i]; f.w = Math.max(-3, Math.min(3, f.w + +b.dataset.d)); draw(); };
   }
-  for (const id of ['x1', 'x2', 'w1', 'w2', 'b']) $(id).oninput = draw; draw();
-  $('chk1').onclick = () => { const w1 = v('w1'), w2 = v('w2'), b = v('b'); const res = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, c]) => sig(a * w1 + c * w2 + b) > 0.5 ? 1 : 0); const ok = res.join('') === '0001';
-    $('r1').innerHTML = (ok ? '<span class="ok">🎉 Верно! Нейрон работает как «И».</span>' : '<span class="bad">Пока нет: </span>') + ' <span class="mut">00→' + res[0] + ' 01→' + res[1] + ' 10→' + res[2] + ' 11→' + res[3] + '</span>' + (ok ? '' : '<br><span class="mut">Подсказка: веса побольше (например 4 и 4), а сдвиг отрицательный (например −6).</span>');
-    if (ok) toast('🎉 Ты настроил нейрон вручную!'); };
+  $('chk2').onclick = () => {
+    const [s, d, r, l] = F.map(f => f.w), go = (a, b) => a * s + b * d + l > 0, res = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => go(a, b));
+    const ok = !res[0] && !res[1] && !res[2] && res[3];
+    $('r2').innerHTML = (ok ? '<span class="ok">🎉 Получилось! Твой нейрон думает: «гуляю, только если И солнце, И друг».</span>' : '<span class="bad">Пока нет 🙂</span>') +
+      `<div class="mut" style="margin-top:4px">Ничего → ${res[0] ? '🚶' : '🏠'} · только ☀️ → ${res[1] ? '🚶' : '🏠'} · только 👋 → ${res[2] ? '🚶' : '🏠'} · ☀️ и 👋 → ${res[3] ? '🚶' : '🏠'}</div>` + (ok ? '' : '<div class="mut">Нажми «🤔 Не понял» внизу — там подсказка.</div>');
+    if (ok) toast('🎉 Ты настроил настоящий нейрон!');
+  };
+  draw();
 }
 
 // ======================================================================
-// УРОК 2 — один нейрон учится
+// УРОК 3 — ИИ сам учится на днях
 // ======================================================================
-function lesson2() {
-  const G = { and: [0, 0, 0, 1], or: [0, 1, 1, 1], xor: [0, 1, 1, 0] }; let gate = 'and', net, hist, run = false, ep = 0;
-  const X = [[0, 0], [0, 1], [1, 0], [1, 1]], c = $('ec'), g = c.getContext('2d');
-  const reset = () => { net = new MLP([2, 1]); hist = []; ep = 0; run = false; $('t2').textContent = '▶ Учить'; show(); };
-  function show() {
-    g.clearRect(0, 0, 640, 200); g.strokeStyle = 'rgba(255,255,255,.08)'; for (let y = 20; y < 200; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(640, y); g.stroke(); }
-    g.fillStyle = '#a79cc9'; g.font = '12px system-ui'; g.fillText('ошибка', 6, 14); g.fillText('эпохи →', 580, 194);
-    if (hist.length > 1) { const mx = Math.max(...hist, 0.8); g.strokeStyle = '#6dffb0'; g.lineWidth = 3; g.beginPath(); hist.forEach((e, i) => { const x = i / Math.max(hist.length - 1, 1) * 630 + 5, y = 190 - e / mx * 170; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
-    const outs = X.map(x => net.forward(x)[0]); const Y = G[gate];
-    $('o2').innerHTML = X.map((x, i) => `${x.join('')} → <b style="color:${(outs[i] > 0.5) === !!Y[i] ? 'var(--g)' : '#ff7a9a'}">${outs[i].toFixed(2)}</b> (нужно ${Y[i]})`).join(' · ');
-    $('s2').textContent = 'эпоха ' + ep + (hist.length ? ' · ошибка ' + hist[hist.length - 1].toFixed(3) : '');
+function lessonLearn() {
+  // правило, которое ИИ должен понять сам: гуляем, если солнце и нет дождя
+  const DAYS = [[1, 0, 0], [1, 1, 1], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [0, 0, 0]].map(([s, f, r]) => ({ s, f, r, y: s && !r ? 1 : 0 }));
+  let w, b, i, round, mistakes, done;
+  const reset = () => { w = [0, 0, 0]; b = 0; i = 0; round = 1; mistakes = 0; done = false; $('log3').innerHTML = ''; draw(); };
+  const icons = d => (d.s ? '☀️' : '') + (d.f ? '👋' : '') + (d.r ? '🌧' : '') || '☁️ ничего';
+  function draw(hl = -1) {
+    $('days').innerHTML = DAYS.map((d, k) => `<span class="day ${k === hl ? 'hl' : ''}">${icons(d)} → ${d.y ? '🚶' : '🏠'}</span>`).join('');
+    const f = v => `<b class="wv ${v > 0 ? 'p' : v < 0 ? 'm' : ''}">${v > 0 ? '+' : ''}${v}</b>`;
+    $('lw').innerHTML = `<span>Мозг ИИ:</span> ☀️ ${f(w[0])} 👋 ${f(w[1])} 🌧 ${f(w[2])} 😴 ${f(b)} <span class="mut">· круг ${round}</span>`;
   }
-  function loop() { if (!run) return; for (let k = 0; k < 4; k++) { const e = net.step(X, G[gate].map(v => [v]), 0.08); ep++; if (ep % 2 === 0) hist.push(e); } if (hist.length > 320) hist = hist.filter((_, i) => i % 2 === 0); show(); if (ep >= 1500) { run = false; $('t2').textContent = '▶ Учить'; if (gate === 'xor') toast('🤔 Один нейрон не смог выучить XOR — нужен ещё слой!', 4000); else toast('🎉 Нейрон выучил ' + gate.toUpperCase() + '!'); return; } requestAnimationFrame(loop); }
-  $('t2').onclick = () => { run = !run; $('t2').textContent = run ? '⏸ Пауза' : '▶ Учить'; if (run) { if (ep >= 1500) reset(), run = true, $('t2').textContent = '⏸ Пауза'; loop(); } };
-  $('z2').onclick = reset;
-  for (const s of $('g2').children) s.onclick = () => { for (const t of $('g2').children) t.classList.toggle('on', t === s); gate = s.dataset.g; reset(); };
-  reset();
+  function stepDay() {
+    if (done) return;
+    const d = DAYS[i], x = [d.s, d.f, d.r], sum = x[0] * w[0] + x[1] * w[1] + x[2] * w[2] + b, guess = sum > 0 ? 1 : 0, err = d.y - guess;
+    let msg = `<b>День ${i + 1}:</b> ${icons(d)} — ИИ думает ${guess ? '🚶' : '🏠'}, правильно ${d.y ? '🚶' : '🏠'}. `;
+    if (err === 0) msg += '<span class="ok">Угадал! ✔</span>';
+    else { mistakes++; for (let k = 0; k < 3; k++) w[k] += err * x[k]; b += err;
+      msg += `<span class="bad">Ошибся!</span> ${err > 0 ? 'Добавляю +1' : 'Убавляю −1'} тому, что было в этот день${err > 0 ? '' : ''}.`; }
+    $('log3').insertAdjacentHTML('afterbegin', `<div>${msg}</div>`); draw(i);
+    i++; if (i === DAYS.length) { if (mistakes === 0) { done = true; $('log3').insertAdjacentHTML('afterbegin', `<div class="win">🎉 За целый круг ни одной ошибки! ИИ <b>сам понял правило</b>: гулять, если ☀️ и нет 🌧. Посмотри на его веса: солнце — плюс, дождь — минус!</div>`); toast('🎉 ИИ выучился сам!'); } else { i = 0; round++; mistakes = 0; $('log3').insertAdjacentHTML('afterbegin', '<div class="mut">— Ещё круг по всем дням —</div>'); } draw(); }
+  }
+  $('b3').onclick = stepDay;
+  $('f3').onclick = async () => { $('f3').disabled = true; let n = 0; while (!done && n++ < 80) { stepDay(); await new Promise(r => setTimeout(r, 220)); } $('f3').disabled = false; };
+  $('z3').onclick = reset; reset();
 }
 
 // ======================================================================
@@ -516,7 +598,7 @@ function lesson5() {
 }
 
 let started = false;
-function startApp() { if (started) return; started = true; drawXP(); drawRoad(); lesson1(); lesson2(); lesson3(); lesson4(); lesson5(); }
+function startApp() { if (started) return; started = true; drawRoad(); lessonWalk(); lessonLearn(); lesson3(); lesson4(); lesson5(); cur = Math.min(cur, LESSONS.length); for (const c of document.querySelectorAll('.les')) c.style.display = c.id === 'l' + cur ? 'block' : 'none'; drawSteps(cur); drawXP(); }
 </script>
 </body>
 </html>
