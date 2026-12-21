@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070614">
+<meta name="robots" content="noindex,nofollow">
+<title>🔒 Учимся делать ИИ</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--c:#b07bff;--c2:#5fe0ff;--g:#6dffb0;--bg:#070614;--card:rgba(22,16,48,.88);--line:rgba(176,123,255,.22);--txt:#efeaff;--mut:#a79cc9}
+  html{scroll-behavior:smooth}
+  body{margin:0;min-height:100vh;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:var(--bg);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+  .bgl{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 10% -10%,rgba(140,80,255,.3),transparent 55%),radial-gradient(ellipse at 100% 40%,rgba(60,200,255,.16),transparent 50%),radial-gradient(ellipse at 30% 110%,rgba(80,255,170,.12),transparent 55%)}
+  button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;color:#12081f;background:linear-gradient(135deg,var(--c2),var(--c));box-shadow:0 6px 20px rgba(150,90,255,.3);transition:transform .15s,filter .2s}
+  button:active{transform:scale(.96)}button:disabled{filter:grayscale(1) brightness(.6)}
+  button.gh{background:rgba(255,255,255,.07);color:var(--txt);box-shadow:none;border:1px solid var(--line)}
+  input[type=password],input[type=text],textarea{font:inherit;color:var(--txt);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+  input:focus,textarea:focus{outline:none;border-color:var(--c)}
+  input[type=range]{width:100%;accent-color:var(--c)}
+  .wrap{max-width:820px;margin:0 auto;padding:16px 14px 90px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+  h1{font-size:clamp(28px,8vw,44px);margin:6px 0 2px;line-height:1.05;background:linear-gradient(90deg,var(--c2),var(--c),#ff8ad0,var(--c2));background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+  @keyframes sh{to{background-position:250% 0}}
+  h2{margin:0 0 8px;font-size:20px;display:flex;align-items:center;gap:8px}
+  h2 .n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;background:linear-gradient(135deg,var(--c2),var(--c));color:#12081f;flex:none}
+  .mut{color:var(--mut);font-size:13.5px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tip{background:rgba(95,224,255,.08);border-left:3px solid var(--c2);padding:8px 11px;border-radius:8px;font-size:14px;margin:10px 0}
+  .ok{color:var(--g);font-weight:700}.bad{color:#ff7a9a;font-weight:700}
+  canvas{display:block;max-width:100%;border-radius:14px;touch-action:none}
+  pre{background:#0b0718;border:1px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#e6dcff}
+
+  /* ===== замок ===== */
+  #lock{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 35%,#1d1140,#070614 70%)}
+  #lock.hide{animation:open .7s forwards}@keyframes open{to{opacity:0;transform:scale(1.15);visibility:hidden}}
+  .lk{width:100%;max-width:360px;text-align:center}
+  .orb{width:120px;height:120px;margin:0 auto 14px;position:relative}
+  .orb i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--c);border-bottom-color:var(--c2);animation:spin 3s linear infinite}
+  .orb i:nth-child(2){inset:14px;animation-duration:5s;animation-direction:reverse;border-top-color:#ff8ad0}
+  .orb b{position:absolute;inset:32px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:radial-gradient(circle,#3b2380,#160d33);box-shadow:0 0 40px rgba(176,123,255,.55)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .lk input{text-align:center;font-size:18px;letter-spacing:3px;margin:12px 0 8px}
+  .lk .row{justify-content:center}
+  .shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+  #lMsg{min-height:22px;font-size:14px;margin-top:8px}
+  label.ck{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13.5px;color:var(--mut);margin-top:6px}
+
+  /* ===== шапка ===== */
+  header{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  #xpBox{margin-top:10px}
+  .xpb{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+  .xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--c2),var(--c));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .toc{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .toc a{font-size:13px;text-decoration:none;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:rgba(0,0,0,.25)}
+  .toc a.done{border-color:var(--g);color:var(--g)}
+  .doneBtn{margin-top:12px}
+  .doneBtn.ok{background:linear-gradient(135deg,var(--g),#3ad8a0)}
+
+  /* ===== секретное меню ===== */
+  #menu{position:fixed;inset:0;z-index:40;background:rgba(5,3,14,.75);display:none;align-items:flex-end;justify-content:center}
+  #menu.on{display:flex}
+  #menu .sh{width:100%;max-width:520px;background:#150d2e;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes up{from{transform:translateY(100%)}}
+  #menu .sh button{width:100%;margin:5px 0;text-align:left}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#241650;border:1px solid var(--c);border-radius:14px;padding:10px 16px;z-index:60;transition:.3s;font-weight:600;max-width:90vw;text-align:center}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* уроки */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.grid2{grid-template-columns:1fr}}
+  .sl{font-size:13.5px}.sl b{color:var(--c2)}
+  .bars{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .bar{display:flex;align-items:center;gap:8px;font-size:14px}.bar span{width:90px;flex:none}.bar div{flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c2),var(--c));transition:width .3s}
+  .pad{background:#fff;border-radius:14px;touch-action:none;cursor:crosshair}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips span{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px;cursor:pointer;background:rgba(0,0,0,.25)}
+  .chips span.on{border-color:var(--c);background:rgba(176,123,255,.22)}
+  .next{display:inline-block;font-family:ui-monospace,monospace;font-size:13px;margin:2px;padding:3px 7px;border-radius:7px;background:rgba(95,224,255,.12)}
+  .road label{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+  .road input{margin-top:4px;accent-color:var(--g);transform:scale(1.2)}
+  .road label.done span{color:var(--mut);text-decoration:line-through}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bgl"></div>
+
+<!-- ================= ЗАМОК ================= -->
+<div id="lock"><div class="lk" id="lk">
+  <div class="orb"><i></i><i></i><b id="lIcon">🔒</b></div>
+  <div id="lBody"><div class="mut">Загрузка…</div></div>
+  <div id="lMsg"></div>
+</div></div>
+
+<!-- ================= СТРАНИЦА ================= -->
+<div class="wrap" id="app" hidden>
+  <header>
+    <div><div class="mut">🔐 Секретный раздел</div><h1>Учимся делать ИИ</h1></div>
+    <button class="gh" id="bMenu" title="Секретное меню">⚙️</button>
+  </header>
+  <div id="xpBox"><div class="row" style="justify-content:space-between"><b id="lvl"></b><span class="mut" id="xpT"></span></div><div class="xpb"><i id="xpI"></i></div></div>
+  <div class="toc" id="toc"></div>
+
+  <!-- 1 -->
+  <div class="card" id="l1">
+    <h2><span class="n">1</span>Нейрон — кирпичик ИИ</h2>
+    <p>Нейрон берёт числа на входе, умножает каждое на свой <b>вес</b>, складывает, добавляет <b>сдвиг</b> и решает, насколько «включиться» (от 0 до 1). В ИИ вроде Титана таких весов 14 миллиардов — это и есть «14B».</p>
+    <canvas id="nc" width="640" height="260"></canvas>
+    <div class="grid2" style="margin-top:8px">
+      <div class="sl">Вход x1 = <b id="vx1"></b><input type="range" id="x1" min="0" max="1" step="1" value="1"></div>
+      <div class="sl">Вход x2 = <b id="vx2"></b><input type="range" id="x2" min="0" max="1" step="1" value="0"></div>
+      <div class="sl">Вес w1 = <b id="vw1"></b><input type="range" id="w1" min="-6" max="6" step="0.5" value="1"></div>
+      <div class="sl">Вес w2 = <b id="vw2"></b><input type="range" id="w2" min="-6" max="6" step="0.5" value="1"></div>
+      <div class="sl">Сдвиг b = <b id="vb"></b><input type="range" id="b" min="-10" max="10" step="0.5" value="0"></div>
+      <div class="sl" style="display:flex;align-items:flex-end">Выход: <b id="vo" style="font-size:22px;margin-left:8px"></b></div>
+    </div>
+    <div class="tip">🎯 <b>Задание:</b> подбери веса и сдвиг так, чтобы нейрон включался (&gt;0.5) <b>только когда оба входа = 1</b>. Это логика «И».</div>
+    <button id="chk1">Проверить</button> <span id="r1"></span>
+    <div><button class="doneBtn" data-l="1">✅ Урок пройден</button></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card" id="l2">
+    <h2><span class="n">2</span>Как ИИ учится сам</h2>
+    <p>Подбирать веса руками долго. Поэтому ИИ <b>учится</b>: смотрит на примеры, считает свою <b>ошибку</b> и чуть-чуть двигает веса туда, где ошибка меньше. Это называется <b>градиентный спуск</b>. Нажми «Учить» и смотри, как падает ошибка.</p>
+    <div class="chips" id="g2"><span data-g="and" class="on">И (AND)</span><span data-g="or">ИЛИ (OR)</span><span data-g="xor">Исключающее ИЛИ (XOR)</span></div>
+    <canvas id="ec" width="640" height="200" style="margin-top:10px;background:rgba(0,0,0,.25)"></canvas>
+    <div class="row" style="margin-top:8px"><button id="t2">▶ Учить</button><button class="gh" id="z2">↺ Сначала</button><span class="mut" id="s2"></span></div>
+    <div id="o2" class="mut" style="margin-top:6px"></div>
+    <div class="tip">🤔 Попробуй <b>XOR</b>: один нейрон его не выучит, как ни старайся! Нужно несколько нейронов в слоях — это и есть <b>нейросеть</b>. Смотри урок 3.</div>
+    <div><button class="doneBtn" data-l="2">✅ Урок пройден</button></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card" id="l3">
+    <h2><span class="n">3</span>Живая нейросеть-художник</h2>
+    <p>Тыкай по полю, чтобы ставить точки двух цветов. Нейросеть из нескольких слоёв учится <b>прямо сейчас</b> разделять цвета — фон показывает, что она «думает» о каждом месте.</p>
+    <div class="row" style="margin-bottom:8px"><div class="chips" id="col3"><span data-c="1" class="on">🟣 Фиолетовые</span><span data-c="0">🔵 Голубые</span></div></div>
+    <canvas id="pc" width="360" height="360" style="width:100%;max-width:420px;margin:0 auto;border:1px solid var(--line)"></canvas>
+    <div class="row" style="margin-top:8px;justify-content:center"><div class="chips" id="pre3"><span data-p="circle">⭕ Круг</span><span data-p="spiral">🌀 Спираль</span><span data-p="blobs">☁ Облака</span><span data-p="clear">🧹 Очистить</span></div></div>
+    <div class="sl" style="margin-top:10px">Нейронов в слое: <b id="vh3">8</b><input type="range" id="h3" min="2" max="16" value="8"></div>
+    <div class="row"><button id="t3">⏸ Пауза</button><span class="mut" id="s3"></span></div>
+    <div class="tip">🧪 Сделай <b>спираль</b> и поставь 2 нейрона — не справится. Поставь 12 — справится! Больше нейронов = умнее, но медленнее. Совсем как B у Малыша и Титана.</div>
+    <div><button class="doneBtn" data-l="3">✅ Урок пройден</button></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card" id="l4">
+    <h2><span class="n">4</span>Научи ИИ узнавать рисунки</h2>
+    <p>Так ИИ учится видеть: картинку превращают в числа (каждый пиксель — число), а нейросеть ищет закономерности. Нарисуй по 5+ примеров каждого вида, обучи — и проверь!</p>
+    <div class="row"><input type="text" id="na" value="⭕ Круг" style="flex:1;min-width:120px"><input type="text" id="nb" value="❌ Крестик" style="flex:1;min-width:120px"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;align-items:flex-start">
+      <canvas id="dp" class="pad" width="200" height="200" style="width:200px;height:200px"></canvas>
+      <div style="flex:1;min-width:150px">
+        <div class="row"><button id="addA">+ <span id="la"></span> (<span id="ca">0</span>)</button></div>
+        <div class="row" style="margin-top:6px"><button id="addB">+ <span id="lb"></span> (<span id="cb">0</span>)</button></div>
+        <div class="row" style="margin-top:6px"><button class="gh" id="clr4">🧹 Стереть</button></div>
+        <div class="row" style="margin-top:6px"><button id="tr4">🧠 Обучить</button><button id="gu4">🔮 Угадать</button></div>
+        <div class="mut" id="s4" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div class="bars" id="br4"></div>
+    <div class="tip">💡 Чем больше и разнообразнее примеры, тем умнее ИИ. Настоящие ИИ учатся на <b>миллионах</b> картинок.</div>
+    <div><button class="doneBtn" data-l="4">✅ Урок пройден</button></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card" id="l5">
+    <h2><span class="n">5</span>Как ИИ пишет текст</h2>
+    <p>ИИ вроде меня или Джарвиса Мини пишет <b>по одному кусочку</b>: смотрит на текст и угадывает, что вероятнее всего идёт дальше. Здесь мини-модель, которая учится на твоём тексте угадывать следующую букву по 3 предыдущим. (Это упрощённая модель без нейросети, но идея та же!)</p>
+    <textarea id="tx5" rows="5">Джарвис — умный помощник. Он помогает писать код, учит информатику и отвечает на вопросы. Нейросеть учится на примерах и угадывает, что будет дальше. Чем больше примеров, тем умнее нейросеть. Я учусь делать искусственный интеллект, и у меня всё получится.</textarea>
+    <div class="row" style="margin-top:8px"><button id="tr5">🧠 Обучить на тексте</button><span class="mut" id="s5"></span></div>
+    <div style="margin-top:10px">Напиши начало: <input type="text" id="in5" value="Нейросеть учи" style="margin-top:6px"></div>
+    <div class="mut" style="margin-top:6px">Что модель думает о следующей букве:</div><div id="nx5"></div>
+    <div class="sl" style="margin-top:8px">«Температура» (фантазия) = <b id="vt5">0.7</b><input type="range" id="t5" min="0.1" max="2" step="0.1" value="0.7"></div>
+    <button id="g5">✍️ Пусть допишет</button>
+    <pre id="o5" style="white-space:pre-wrap;margin-top:8px;min-height:60px"></pre>
+    <div class="tip">🌡 Низкая температура — модель пишет самое вероятное (скучно, но правильно). Высокая — фантазирует и путается. В настоящих ИИ тоже есть такая настройка!</div>
+    <div><button class="doneBtn" data-l="5">✅ Урок пройден</button></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card" id="l6">
+    <h2><span class="n">6</span>Настоящий код ИИ на Python</h2>
+    <p>Всё, что ты делал выше, программисты пишут на Python. Вот нейрон из урока 2 — он сам учится логике «ИЛИ»:</p>
+<pre id="py1">import math, random
+
+# примеры: (x1, x2) -> ответ
+data = [((0,0),0), ((0,1),1), ((1,0),1), ((1,1),1)]
+w1, w2, b = random.random(), random.random(), 0.0
+lr = 0.5   # скорость обучения
+
+def neuron(x1, x2):
+    return 1 / (1 + math.exp(-(w1*x1 + w2*x2 + b)))  # сигмоида
+
+for epoch in range(2000):
+    for (x1, x2), y in data:
+        out = neuron(x1, x2)
+        err = out - y              # ошибка
+        w1 -= lr * err * x1        # двигаем веса
+        w2 -= lr * err * x2
+        b  -= lr * err
+
+for (x1, x2), y in data:
+    print(x1, x2, '->', round(neuron(x1, x2), 2))</pre>
+    <button class="gh cp" data-p="py1">📋 Копировать</button>
+    <p>А так выглядит нейросеть из урока 3 в <b>PyTorch</b> — библиотеке, на которой учат настоящие ИИ:</p>
+<pre id="py2">import torch, torch.nn as nn
+
+net = nn.Sequential(
+    nn.Linear(2, 12), nn.Tanh(),   # слой 1: 12 нейронов
+    nn.Linear(12, 12), nn.Tanh(),  # слой 2
+    nn.Linear(12, 1), nn.Sigmoid() # выход: 0..1
+)
+opt = torch.optim.Adam(net.parameters(), lr=0.01)
+X = torch.rand(200, 2) * 2 - 1
+Y = ((X**2).sum(1) < 0.4).float().unsqueeze(1)  # точки внутри круга
+
+for step in range(1000):
+    loss = nn.functional.binary_cross_entropy(net(X), Y)
+    opt.zero_grad(); loss.backward(); opt.step()
+print('ошибка:', loss.item())</pre>
+    <button class="gh cp" data-p="py2">📋 Копировать</button>
+    <div class="tip">▶ Запустить можно бесплатно в <b>Google Colab</b> (colab.research.google.com) — там Python и даже видеокарта прямо в браузере.</div>
+    <div><button class="doneBtn" data-l="6">✅ Урок пройден</button></div>
+  </div>
+
+  <!-- 7 -->
+  <div class="card" id="l7">
+    <h2><span class="n">7</span>Мой путь к своему ИИ</h2>
+    <p class="mut">Отмечай, что уже сделал. Сохраняется на этом устройстве.</p>
+    <div class="road" id="road"></div>
+    <div><button class="doneBtn" data-l="7">✅ Урок пройден</button></div>
+  </div>
+  <p class="mut" style="text-align:center">🔐 Этот раздел знаешь только ты · <a href="index.html" style="color:var(--c2)">← на сайт</a></p>
+</div>
+
+<!-- секретное меню -->
+<div id="menu"><div class="sh">
+  <h2>⚙️ Секретное меню</h2>
+  <button class="gh" id="mPass">🔑 Сменить пароль</button>
+  <button class="gh" id="mLock">🔒 Заблокировать сейчас</button>
+  <button class="gh" id="mForget">📵 Забыть это устройство</button>
+  <button class="gh" id="mReset">🧹 Сбросить прогресс</button>
+  <button id="mClose">Закрыть</button>
+</div></div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const toast = (t, ms = 2600) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); };
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lr_' + k)) ?? d; } catch (_) { return d; } }, set: (k, v) => localStorage.setItem('lr_' + k, JSON.stringify(v)) };
+
+// ======================================================================
+// ЗАМОК. Пароль нигде не хранится — только его «отпечаток» (хеш PBKDF2 с солью)
+// в файле learn-key.json, который ты сам загружаешь на GitHub.
+// ======================================================================
+const ITER = 150000;
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hashPass(pass, saltHex, iter = ITER) {
+  const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+}
+let KEY = null;
+async function loadKey() {
+  try { const r = await fetch('learn-key.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); return j && j.hash && j.salt ? j : null; } catch (_) { return null; }
+}
+function downloadKey(k) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(k, null, 1)], { type: 'application/json' })); a.download = 'learn-key.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function makeKey(pass) { const salt = hex(crypto.getRandomValues(new Uint8Array(16))); return { v: 1, iter: ITER, salt, hash: await hashPass(pass, salt) }; }
+const lb = $('lBody'), lm = $('lMsg');
+function unlock() { $('lIcon').textContent = '🔓'; $('lock').classList.add('hide'); $('app').hidden = false; document.title = '🧠 Учимся делать ИИ'; startApp(); }
+function newPassForm(title, note, after) {
+  lb.innerHTML = `<b style="font-size:19px">${title}</b><div class="mut" style="margin-top:4px">${note}</div>
+    <input type="password" id="p1" placeholder="новый пароль" autocomplete="new-password"><input type="password" id="p2" placeholder="ещё раз" autocomplete="new-password" style="margin-top:0">
+    <div class="row"><button id="pOk">🔑 Создать ключ</button></div>`;
+  $('pOk').onclick = async () => {
+    const a = $('p1').value, b = $('p2').value;
+    if (a.length < 4) { lm.innerHTML = '<span class="bad">Минимум 4 символа</span>'; return; }
+    if (a !== b) { lm.innerHTML = '<span class="bad">Пароли не совпадают</span>'; $('lk').classList.remove('shake'); void $('lk').offsetWidth; $('lk').classList.add('shake'); return; }
+    $('pOk').disabled = true; lm.textContent = '⏳ Создаю ключ…';
+    const k = await makeKey(a); downloadKey(k); after(k);
+  };
+}
+function keyHowTo() {
+  return `<div class="tip" style="text-align:left">📥 Скачался файл <b>learn-key.json</b> — это замок с твоим паролем (самого пароля в нём нет, только «отпечаток»).<br>
+  Загрузи его на GitHub вместе с остальными файлами сайта, как обычно → <b>Commit changes</b>. После этого пароль будет работать на всех твоих устройствах.<br>
+  ⚠ Никому не говори пароль и не присылай его мне.</div>`;
+}
+async function initLock() {
+  KEY = await loadKey();
+  if (!KEY) {
+    $('lIcon').textContent = '🗝';
+    newPassForm('Придумай свой пароль', 'Это твой секретный раздел. Пароль знаешь только ты.', k => {
+      KEY = k; store.set('dev', k.hash);
+      lb.innerHTML = '<b style="font-size:19px" class="ok">✅ Ключ создан!</b>' + keyHowTo() + '<button id="go">Войти 🚀</button>';
+      lm.textContent = ''; $('go').onclick = unlock;
+    });
+    return;
+  }
+  if (store.get('dev') === KEY.hash) { unlock(); return; }
+  lb.innerHTML = `<b style="font-size:19px">Секретный раздел</b><div class="mut">Введи свой пароль</div>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="••••"><label class="ck"><input type="checkbox" id="rem" checked> запомнить это устройство</label>
+    <div class="row" style="margin-top:8px"><button id="pGo">🔓 Открыть</button></div>`;
+  let fails = store.get('fails', 0), waitUntil = 0;
+  const go = async () => {
+    if (Date.now() < waitUntil) { lm.innerHTML = `<span class="bad">Подожди ${Math.ceil((waitUntil - Date.now()) / 1000)} с…</span>`; return; }
+    const p = $('pw').value; if (!p) return; $('pGo').disabled = true; lm.textContent = '⏳';
+    const h = await hashPass(p, KEY.salt, KEY.iter || ITER); $('pGo').disabled = false;
+    if (h === KEY.hash) { store.set('fails', 0); if ($('rem').checked) store.set('dev', h); lm.textContent = ''; unlock(); }
+    else { fails++; store.set('fails', fails); waitUntil = Date.now() + Math.min(30000, fails > 2 ? (fails - 2) * 3000 : 0); lm.innerHTML = '<span class="bad">❌ Неверный пароль</span>'; $('lk').classList.remove('shake'); void $('lk').offsetWidth; $('lk').classList.add('shake'); $('pw').select(); }
+  };
+  $('pGo').onclick = go; $('pw').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('pw').focus(), 300);
+}
+initLock();
+
+// ===== секретное меню =====
+$('bMenu').onclick = () => $('menu').classList.add('on');
+$('mClose').onclick = () => $('menu').classList.remove('on');
+$('menu').onclick = e => { if (e.target.id === 'menu') $('menu').classList.remove('on'); };
+$('mLock').onclick = () => { store.set('dev', null); location.reload(); };
+$('mForget').onclick = () => { store.set('dev', null); toast('📵 Устройство забыто: в следующий раз спросит пароль'); $('menu').classList.remove('on'); };
+$('mReset').onclick = () => { if (!confirm('Сбросить весь прогресс и XP?')) return; store.set('done', {}); store.set('road', {}); drawXP(); drawRoad(); toast('🧹 Прогресс сброшен'); };
+$('mPass').onclick = () => {
+  $('menu').classList.remove('on'); $('lock').classList.remove('hide'); $('lIcon').textContent = '🔑'; lm.textContent = '';
+  newPassForm('Новый пароль', 'Старый перестанет работать, когда загрузишь новый ключ на GitHub.', k => {
+    store.set('dev', k.hash); lb.innerHTML = '<b style="font-size:19px" class="ok">✅ Новый ключ создан!</b>' + keyHowTo() + '<button id="go">Назад к урокам</button>';
+    $('go').onclick = () => $('lock').classList.add('hide');
+  });
+  lb.insertAdjacentHTML('beforeend', '<div style="margin-top:8px"><button class="gh" id="pCancel">Отмена</button></div>'); $('pCancel').onclick = () => $('lock').classList.add('hide');
+};
+
+// ======================================================================
+// XP И ПРОГРЕСС
+// ======================================================================
+const LESSONS = ['Нейрон', 'Обучение', 'Нейросеть', 'Рисунки', 'Текст', 'Python', 'Мой путь'];
+const LEVELS = [[0, '🐣 Новичок'], [100, '📘 Ученик'], [250, '🔧 Инженер ИИ'], [450, '🧪 Исследователь'], [650, '🚀 Создатель ИИ']];
+function xp() { const d = store.get('done', {}), r = store.get('road', {}); return Object.keys(d).length * 80 + Object.values(r).filter(Boolean).length * 10; }
+function drawXP() {
+  const x = xp(); let i = 0; while (i + 1 < LEVELS.length && x >= LEVELS[i + 1][0]) i++;
+  const lo = LEVELS[i][0], hi = LEVELS[i + 1] ? LEVELS[i + 1][0] : lo + 1;
+  $('lvl').textContent = LEVELS[i][1]; $('xpT').textContent = x + ' XP' + (LEVELS[i + 1] ? ` · до «${LEVELS[i + 1][1]}» ${hi - x}` : ' · максимум!');
+  $('xpI').style.width = (LEVELS[i + 1] ? Math.min(100, (x - lo) / (hi - lo) * 100) : 100) + '%';
+  const d = store.get('done', {});
+  $('toc').innerHTML = LESSONS.map((n, k) => `<a href="#l${k + 1}" class="${d[k + 1] ? 'done' : ''}">${d[k + 1] ? '✅' : (k + 1) + '.'} ${n}</a>`).join('');
+  for (const b of document.querySelectorAll('.doneBtn')) { const ok = d[b.dataset.l]; b.classList.toggle('ok', !!ok); b.textContent = ok ? '🏆 Пройдено (+80 XP)' : '✅ Урок пройден'; }
+}
+for (const b of document.querySelectorAll('.doneBtn')) b.onclick = () => { const d = store.get('done', {}); const was = d[b.dataset.l]; d[b.dataset.l] = !was; if (was) delete d[b.dataset.l]; store.set('done', d); const before = $('lvl').textContent; drawXP(); if (!was) toast($('lvl').textContent !== before ? '🎉 Новый уровень: ' + $('lvl').textContent : '+80 XP 🧠'); };
+const ROAD = ['Выучить основы Python: переменные, условия, циклы, функции', 'Написать 5 маленьких программ на Python', 'Понять, что такое нейрон, вес и ошибка (уроки 1–2 ✔)', 'Обучить свою нейросеть в браузере (уроки 3–4)', 'Запустить код из урока 6 в Google Colab', 'Подтянуть математику: уравнения, графики, проценты', 'Пройти бесплатный курс по машинному обучению', 'Обучить нейросеть узнавать цифры (набор MNIST) в PyTorch', 'Дообучить маленькую языковую модель (например, Qwen 0.5B) на своих текстах', 'Сделать своего ИИ со своим характером — настоящего Джарвиса 😎'];
+function drawRoad() {
+  const r = store.get('road', {});
+  $('road').innerHTML = ROAD.map((t, i) => `<label class="${r[i] ? 'done' : ''}"><input type="checkbox" data-i="${i}" ${r[i] ? 'checked' : ''}><span>${i + 1}. ${t}</span></label>`).join('');
+  for (const c of $('road').querySelectorAll('input')) c.onchange = () => { const r = store.get('road', {}); r[c.dataset.i] = c.checked; store.set('road', r); c.parentNode.classList.toggle('done', c.checked); drawXP(); if (c.checked) toast('+10 XP ✔'); };
+}
+for (const b of document.querySelectorAll('.cp')) b.onclick = async () => { const t = $(b.dataset.p).textContent; try { await navigator.clipboard.writeText(t); } catch (_) {} b.textContent = '✓ Скопировано'; setTimeout(() => b.textContent = '📋 Копировать', 1500); };
+
+// ======================================================================
+// МАЛЕНЬКАЯ БИБЛИОТЕКА НЕЙРОСЕТЕЙ (как PyTorch, только крошечная)
+// ======================================================================
+const sig = z => 1 / (1 + Math.exp(-z));
+class MLP {
+  constructor(sizes, out = 'sigmoid') { this.sizes = sizes; this.out = out; this.W = []; this.B = []; this.mW = []; this.mB = []; this.vW = []; this.vB = []; this.t = 0;
+    for (let l = 0; l + 1 < sizes.length; l++) { const n = sizes[l], m = sizes[l + 1], s = Math.sqrt(2 / (n + m));
+      this.W.push(Float64Array.from({ length: n * m }, () => (Math.random() * 2 - 1) * s * 1.7)); this.B.push(new Float64Array(m));
+      this.mW.push(new Float64Array(n * m)); this.vW.push(new Float64Array(n * m)); this.mB.push(new Float64Array(m)); this.vB.push(new Float64Array(m)); } }
+  forward(x) { const A = [Float64Array.from(x)];
+    for (let l = 0; l < this.W.length; l++) { const n = this.sizes[l], m = this.sizes[l + 1], a = A[l], z = new Float64Array(m), W = this.W[l];
+      for (let j = 0; j < m; j++) { let s = this.B[l][j]; for (let i = 0; i < n; i++) s += a[i] * W[i * m + j]; z[j] = s; }
+      const last = l === this.W.length - 1;
+      if (!last) for (let j = 0; j < m; j++) z[j] = Math.tanh(z[j]);
+      else if (this.out === 'softmax') { let mx = -1e9; for (const v of z) mx = Math.max(mx, v); let s = 0; for (let j = 0; j < m; j++) { z[j] = Math.exp(z[j] - mx); s += z[j]; } for (let j = 0; j < m; j++) z[j] /= s; }
+      else for (let j = 0; j < m; j++) z[j] = sig(z[j]);
+      A.push(z); }
+    this.A = A; return A[A.length - 1]; }
+  // один шаг обучения (Adam) по пачке примеров; y — массив целевых векторов. Возвращает среднюю ошибку
+  step(X, Y, lr = 0.01) {
+    const gW = this.W.map(w => new Float64Array(w.length)), gB = this.B.map(b => new Float64Array(b.length)); let loss = 0;
+    for (let k = 0; k < X.length; k++) { const o = this.forward(X[k]), y = Y[k]; let d = new Float64Array(o.length);
+      for (let j = 0; j < o.length; j++) { d[j] = o[j] - y[j]; loss += this.out === 'softmax' ? (y[j] ? -Math.log(o[j] + 1e-9) : 0) : -(y[j] * Math.log(o[j] + 1e-9) + (1 - y[j]) * Math.log(1 - o[j] + 1e-9)); }
+      for (let l = this.W.length - 1; l >= 0; l--) { const n = this.sizes[l], m = this.sizes[l + 1], a = this.A[l], W = this.W[l], nd = new Float64Array(n);
+        for (let j = 0; j < m; j++) { gB[l][j] += d[j]; for (let i = 0; i < n; i++) { gW[l][i * m + j] += a[i] * d[j]; nd[i] += W[i * m + j] * d[j]; } }
+        if (l > 0) for (let i = 0; i < n; i++) nd[i] *= 1 - a[i] * a[i];
+        d = nd; } }
+    this.t++; const b1 = 0.9, b2 = 0.999, c1 = 1 - b1 ** this.t, c2 = 1 - b2 ** this.t, N = X.length || 1;
+    const upd = (P, G, M, V) => { for (let i = 0; i < P.length; i++) { const g = G[i] / N; M[i] = b1 * M[i] + (1 - b1) * g; V[i] = b2 * V[i] + (1 - b2) * g * g; P[i] -= lr * (M[i] / c1) / (Math.sqrt(V[i] / c2) + 1e-8); } };
+    for (let l = 0; l < this.W.length; l++) { upd(this.W[l], gW[l], this.mW[l], this.vW[l]); upd(this.B[l], gB[l], this.mB[l], this.vB[l]); }
+    return loss / N; }
+}
+
+// ======================================================================
+// УРОК 1 — нейрон руками
+// ======================================================================
+function lesson1() {
+  const c = $('nc'), g = c.getContext('2d'); const v = id => +$(id).value;
+  function draw() {
+    const x1 = v('x1'), x2 = v('x2'), w1 = v('w1'), w2 = v('w2'), b = v('b'), z = x1 * w1 + x2 * w2 + b, o = sig(z);
+    $('vx1').textContent = x1; $('vx2').textContent = x2; $('vw1').textContent = w1; $('vw2').textContent = w2; $('vb').textContent = b; $('vo').textContent = o.toFixed(2) + (o > 0.5 ? ' 💡' : ' ⚫');
+    g.clearRect(0, 0, 640, 260); const N = [480, 115];
+    const inp = [[90, 60, x1, w1, 'x1'], [90, 200, x2, w2, 'x2']];
+    for (const [x, y, val, w] of inp) { g.strokeStyle = w >= 0 ? `rgba(95,224,255,${0.25 + Math.min(1, Math.abs(w) / 6) * 0.75})` : `rgba(255,110,150,${0.25 + Math.min(1, Math.abs(w) / 6) * 0.75})`; g.lineWidth = 2 + Math.abs(w) * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(N[0], N[1]); g.stroke();
+      g.fillStyle = '#efeaff'; g.font = '700 24px system-ui'; g.fillText('× ' + w, (x + N[0]) / 2 - 20, (y + N[1]) / 2 - 10); }
+    for (const [x, y, val, , name] of inp) { g.beginPath(); g.arc(x, y, 42, 0, 7); g.fillStyle = val ? '#5fe0ff' : '#2a2050'; g.fill(); g.fillStyle = val ? '#12081f' : '#efeaff'; g.font = '700 24px system-ui'; g.textAlign = 'center'; g.fillText(name + '=' + val, x, y + 6); g.textAlign = 'left'; }
+    const gl = g.createRadialGradient(N[0], N[1], 5, N[0], N[1], 70); gl.addColorStop(0, `rgba(255,220,120,${o})`); gl.addColorStop(1, 'rgba(255,220,120,0)'); g.fillStyle = gl; g.beginPath(); g.arc(N[0], N[1], 70, 0, 7); g.fill();
+    g.beginPath(); g.arc(N[0], N[1], 52, 0, 7); g.fillStyle = `rgb(${60 + 190 * o},${40 + 160 * o},${110 - 30 * o})`; g.fill(); g.strokeStyle = '#b07bff'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = o > 0.5 ? '#12081f' : '#efeaff'; g.font = '700 28px system-ui'; g.textAlign = 'center'; g.fillText(o.toFixed(2), N[0], N[1] + 6); g.fillStyle = '#a79cc9'; g.font = '20px system-ui'; g.fillText('сумма + сдвиг = ' + z.toFixed(1), N[0], N[1] + 80); g.textAlign = 'left';
+  }
+  for (const id of ['x1', 'x2', 'w1', 'w2', 'b']) $(id).oninput = draw; draw();
+  $('chk1').onclick = () => { const w1 = v('w1'), w2 = v('w2'), b = v('b'); const res = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, c]) => sig(a * w1 + c * w2 + b) > 0.5 ? 1 : 0); const ok = res.join('') === '0001';
+    $('r1').innerHTML = (ok ? '<span class="ok">🎉 Верно! Нейрон работает как «И».</span>' : '<span class="bad">Пока нет: </span>') + ' <span class="mut">00→' + res[0] + ' 01→' + res[1] + ' 10→' + res[2] + ' 11→' + res[3] + '</span>' + (ok ? '' : '<br><span class="mut">Подсказка: веса побольше (например 4 и 4), а сдвиг отрицательный (например −6).</span>');
+    if (ok) toast('🎉 Ты настроил нейрон вручную!'); };
+}
+
+// ======================================================================
+// УРОК 2 — один нейрон учится
+// ======================================================================
+function lesson2() {
+  const G = { and: [0, 0, 0, 1], or: [0, 1, 1, 1], xor: [0, 1, 1, 0] }; let gate = 'and', net, hist, run = false, ep = 0;
+  const X = [[0, 0], [0, 1], [1, 0], [1, 1]], c = $('ec'), g = c.getContext('2d');
+  const reset = () => { net = new MLP([2, 1]); hist = []; ep = 0; run = false; $('t2').textContent = '▶ Учить'; show(); };
+  function show() {
+    g.clearRect(0, 0, 640, 200); g.strokeStyle = 'rgba(255,255,255,.08)'; for (let y = 20; y < 200; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(640, y); g.stroke(); }
+    g.fillStyle = '#a79cc9'; g.font = '12px system-ui'; g.fillText('ошибка', 6, 14); g.fillText('эпохи →', 580, 194);
+    if (hist.length > 1) { const mx = Math.max(...hist, 0.8); g.strokeStyle = '#6dffb0'; g.lineWidth = 3; g.beginPath(); hist.forEach((e, i) => { const x = i / Math.max(hist.length - 1, 1) * 630 + 5, y = 190 - e / mx * 170; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+    const outs = X.map(x => net.forward(x)[0]); const Y = G[gate];
+    $('o2').innerHTML = X.map((x, i) => `${x.join('')} → <b style="color:${(outs[i] > 0.5) === !!Y[i] ? 'var(--g)' : '#ff7a9a'}">${outs[i].toFixed(2)}</b> (нужно ${Y[i]})`).join(' · ');
+    $('s2').textContent = 'эпоха ' + ep + (hist.length ? ' · ошибка ' + hist[hist.length - 1].toFixed(3) : '');
+  }
+  function loop() { if (!run) return; for (let k = 0; k < 4; k++) { const e = net.step(X, G[gate].map(v => [v]), 0.08); ep++; if (ep % 2 === 0) hist.push(e); } if (hist.length > 320) hist = hist.filter((_, i) => i % 2 === 0); show(); if (ep >= 1500) { run = false; $('t2').textContent = '▶ Учить'; if (gate === 'xor') toast('🤔 Один нейрон не смог выучить XOR — нужен ещё слой!', 4000); else toast('🎉 Нейрон выучил ' + gate.toUpperCase() + '!'); return; } requestAnimationFrame(loop); }
+  $('t2').onclick = () => { run = !run; $('t2').textContent = run ? '⏸ Пауза' : '▶ Учить'; if (run) { if (ep >= 1500) reset(), run = true, $('t2').textContent = '⏸ Пауза'; loop(); } };
+  $('z2').onclick = reset;
+  for (const s of $('g2').children) s.onclick = () => { for (const t of $('g2').children) t.classList.toggle('on', t === s); gate = s.dataset.g; reset(); };
+  reset();
+}
+
+// ======================================================================
+// УРОК 3 — нейросеть-художник
+// ======================================================================
+function lesson3() {
+  const c = $('pc'), g = c.getContext('2d'), S = 360, R = 40; let pts = [], col = 1, net, run = true, vis = true, steps = 0;
+  const img = g.createImageData(R, R), off = document.createElement('canvas'); off.width = off.height = R; const og = off.getContext('2d');
+  const mk = () => { const h = +$('h3').value; $('vh3').textContent = h; net = new MLP([2, h, h, 1]); steps = 0; };
+  function preset(p) { pts = [];
+    if (p === 'circle') for (let i = 0; i < 120; i++) { const a = Math.random() * 6.28, r = Math.random() < 0.5 ? Math.random() * 0.4 : 0.6 + Math.random() * 0.35; pts.push([Math.cos(a) * r, Math.sin(a) * r, r < 0.5 ? 1 : 0]); }
+    if (p === 'spiral') for (let i = 0; i < 70; i++) { const t = i / 70 * 3.2, r = 0.1 + t * 0.27; for (const k of [0, 1]) { const a = t * 2.2 + k * Math.PI; pts.push([Math.cos(a) * r + (Math.random() - .5) * .05, Math.sin(a) * r + (Math.random() - .5) * .05, k]); } }
+    if (p === 'blobs') for (let i = 0; i < 100; i++) { const k = i % 2, cx = k ? -0.4 : 0.4, cy = k ? 0.35 : -0.35; pts.push([cx + (Math.random() - .5) * .6, cy + (Math.random() - .5) * .6, k]); }
+    mk(); }
+  function paint() {
+    for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) { const o = net.forward([x / (R - 1) * 2 - 1, y / (R - 1) * 2 - 1])[0], i = (y * R + x) * 4;
+      img.data[i] = 40 + 140 * o; img.data[i + 1] = 150 - 70 * o + 40 * (1 - o); img.data[i + 2] = 230 - 10 * o; img.data[i + 3] = 255; }
+    og.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(off, 0, 0, S, S); g.fillStyle = 'rgba(7,6,20,.35)'; g.fillRect(0, 0, S, S);
+    for (const [x, y, k] of pts) { g.beginPath(); g.arc((x + 1) / 2 * S, (y + 1) / 2 * S, 5, 0, 7); g.fillStyle = k ? '#c88aff' : '#5fe0ff'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); }
+    if (!pts.length) { g.fillStyle = '#efeaff'; g.font = '600 16px system-ui'; g.textAlign = 'center'; g.fillText('Тыкай, чтобы ставить точки 👆', S / 2, S / 2); g.textAlign = 'left'; }
+  }
+  function loop() { requestAnimationFrame(loop); if (!vis || document.hidden) return;
+    if (run && pts.length) { const X = pts.map(p => [p[0], p[1]]), Y = pts.map(p => [p[2]]); let e = 0; for (let k = 0; k < 6; k++) e = net.step(X, Y, 0.02); steps += 6;
+      const acc = pts.filter(p => (net.forward([p[0], p[1]])[0] > 0.5) === !!p[2]).length / pts.length; $('s3').textContent = `шаг ${steps} · ошибка ${e.toFixed(3)} · точность ${(acc * 100).toFixed(0)}%`; }
+    paint(); }
+  c.addEventListener('pointerdown', e => { const r = c.getBoundingClientRect(); pts.push([(e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1, col]); });
+  for (const s of $('col3').children) s.onclick = () => { for (const t of $('col3').children) t.classList.toggle('on', t === s); col = +s.dataset.c; };
+  for (const s of $('pre3').children) s.onclick = () => { if (s.dataset.p === 'clear') { pts = []; mk(); } else preset(s.dataset.p); };
+  $('h3').oninput = mk; $('t3').onclick = () => { run = !run; $('t3').textContent = run ? '⏸ Пауза' : '▶ Учить'; };
+  if ('IntersectionObserver' in window) new IntersectionObserver(e => vis = e[0].isIntersecting).observe(c);
+  preset('circle'); loop();
+}
+
+// ======================================================================
+// УРОК 4 — узнаём рисунки
+// ======================================================================
+function lesson4() {
+  const c = $('dp'), g = c.getContext('2d'), N = 16; let data = [], net = null, drawing = false, last = null;
+  const clear = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, 200, 200); }; clear();
+  const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 200, (e.clientY - r.top) / r.height * 200]; };
+  c.addEventListener('pointerdown', e => { drawing = true; last = pos(e); c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e); g.strokeStyle = '#1a1030'; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath(); g.moveTo(...last); g.lineTo(...p); g.stroke(); last = p; });
+  addEventListener('pointerup', () => drawing = false);
+  // картинку → 16×16 чисел, рисунок по центру (чтобы не важно, где нарисовал)
+  function vec() {
+    const d = g.getImageData(0, 0, 200, 200).data; let x0 = 200, y0 = 200, x1 = 0, y1 = 0, any = false;
+    for (let y = 0; y < 200; y += 2) for (let x = 0; x < 200; x += 2) if (d[(y * 200 + x) * 4] < 128) { any = true; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (!any) return null; const s = Math.max(x1 - x0, y1 - y0) + 14, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, t = document.createElement('canvas'); t.width = t.height = N;
+    const tg = t.getContext('2d'); tg.fillStyle = '#fff'; tg.fillRect(0, 0, N, N); tg.drawImage(c, cx - s / 2, cy - s / 2, s, s, 0, 0, N, N);
+    const td = tg.getImageData(0, 0, N, N).data; return Array.from({ length: N * N }, (_, i) => 1 - td[i * 4] / 255);
+  }
+  const names = () => [$('na').value || 'A', $('nb').value || 'B'];
+  const upd = () => { const [a, b] = names(); $('la').textContent = a; $('lb').textContent = b; $('ca').textContent = data.filter(d => d[1] === 0).length; $('cb').textContent = data.filter(d => d[1] === 1).length; };
+  $('na').oninput = $('nb').oninput = upd; upd();
+  const add = k => { const v = vec(); if (!v) return toast('Сначала нарисуй что-нибудь ✏️'); data.push([v, k]); clear(); upd(); net = null; toast('+1 пример: ' + names()[k]); };
+  $('addA').onclick = () => add(0); $('addB').onclick = () => add(1); $('clr4').onclick = clear;
+  $('tr4').onclick = async () => {
+    const ca = data.filter(d => d[1] === 0).length, cb = data.length - ca; if (ca < 3 || cb < 3) return toast('Нужно хотя бы по 3 примера (лучше 5+)');
+    net = new MLP([N * N, 24, 2], 'softmax'); $('tr4').disabled = true; const X = data.map(d => d[0]), Y = data.map(d => d[1] ? [0, 1] : [1, 0]);
+    for (let ep = 0; ep < 150; ep++) { const e = net.step(X, Y, 0.01); if (ep % 10 === 0) { $('s4').textContent = `🧠 учусь… эпоха ${ep} · ошибка ${e.toFixed(3)}`; await new Promise(r => setTimeout(r)); } }
+    $('tr4').disabled = false; $('s4').textContent = `✅ Обучено на ${data.length} примерах! Нарисуй новый и нажми «Угадать».`;
+  };
+  $('gu4').onclick = () => { if (!net) return toast('Сначала обучи 🧠'); const v = vec(); if (!v) return toast('Нарисуй что-нибудь ✏️'); const o = net.forward(v), [a, b] = names();
+    $('br4').innerHTML = [[a, o[0]], [b, o[1]]].map(([n, p]) => `<div class="bar"><span>${n.replace(/</g, '&lt;')}</span><div><i style="width:${(p * 100).toFixed(0)}%"></i></div><b>${(p * 100).toFixed(0)}%</b></div>`).join('');
+    $('s4').textContent = '🔮 Думаю, это: ' + (o[0] > o[1] ? a : b) + ' — если ошибся, добавь пример и обучи снова!'; };
+}
+
+// ======================================================================
+// УРОК 5 — модель букв
+// ======================================================================
+function lesson5() {
+  let M = null; const K = 3;
+  const train = () => { const t = ' ' + $('tx5').value.toLowerCase().replace(/\s+/g, ' '); M = {}; for (let n = 1; n <= K; n++) for (let i = n; i < t.length; i++) { const ctx = t.slice(i - n, i), ch = t[i]; (M[ctx] = M[ctx] || {})[ch] = (M[ctx][ch] || 0) + 1; }
+    $('s5').textContent = `✅ выучено ${Object.keys(M).length} сочетаний букв`; next(); };
+  const probs = (txt, temp = 1) => { txt = (' ' + txt.toLowerCase()); for (let n = K; n >= 1; n--) { const m = M[txt.slice(-n)]; if (m) { const e = Object.entries(m).map(([c, v]) => [c, Math.pow(v, 1 / temp)]), s = e.reduce((a, b) => a + b[1], 0); return e.map(([c, v]) => [c, v / s]).sort((a, b) => b[1] - a[1]); } } return []; };
+  const next = () => { if (!M) return; const p = probs($('in5').value).slice(0, 6); $('nx5').innerHTML = p.length ? p.map(([c, v]) => `<span class="next">«${c === ' ' ? '␣' : c}» ${(v * 100).toFixed(0)}%</span>`).join('') : '<span class="mut">таких букв модель ещё не видела</span>'; };
+  $('tr5').onclick = train; $('in5').oninput = next; $('t5').oninput = () => $('vt5').textContent = $('t5').value;
+  $('g5').onclick = async () => { if (!M) train(); let s = $('in5').value; $('o5').textContent = s; const temp = +$('t5').value;
+    for (let i = 0; i < 160; i++) { const p = probs(s, temp); if (!p.length) break; let r = Math.random(), ch = p[0][0]; for (const [c, v] of p) { r -= v; if (r <= 0) { ch = c; break; } } s += ch; $('o5').textContent = s; if (i % 3 === 0) await new Promise(r => setTimeout(r, 18)); } };
+  train();
+}
+
+let started = false;
+function startApp() { if (started) return; started = true; drawXP(); drawRoad(); lesson1(); lesson2(); lesson3(); lesson4(); lesson5(); }
+</script>
+</body>
+</html>

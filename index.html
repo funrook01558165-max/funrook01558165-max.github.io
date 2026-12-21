@@ -294,6 +294,8 @@
 const c = document.getElementById('s'), x = c.getContext('2d'); let st = [], W = 0, H = 0;
 function rs() { if (W === innerWidth && H >= innerHeight) return; W = c.width = innerWidth; H = c.height = Math.max(innerHeight, screen.height || 0); c.style.height = H + 'px'; st = Array.from({ length: Math.min(160, W * H / 6000 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .2, p: Math.random() * 6, s: Math.random() * .15 + .02 })); }
 rs(); addEventListener('resize', rs);
+// секретный вход: 5 быстрых нажатий на логотип
+{ let n = 0, t = 0; const lg = document.querySelector('.logo'); if (lg) lg.addEventListener('click', () => { const now = Date.now(); n = now - t < 600 ? n + 1 : 1; t = now; if (n >= 5) location.href = 'learn.html'; }); }
 // анимации за экраном ставим на паузу — сайт не тормозит и не мигает
 if ('IntersectionObserver' in window) { const po = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting)), { rootMargin: '200px' }); document.querySelectorAll('section,header').forEach(e => po.observe(e)); }
 let shoot = null;
