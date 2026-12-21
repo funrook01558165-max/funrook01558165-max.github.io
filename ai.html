@@ -206,6 +206,9 @@
   body.appdl .wrap{padding-bottom:30px}
   #appNote{display:none;margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(43,182,230,.12);border:1px solid rgba(43,182,230,.35);font-size:14px;line-height:1.45}
   body.appdl #appNote{display:block}
+.pyout{width:100%;box-sizing:border-box;margin:6px 0 0;padding:10px;border-radius:10px;background:#05080f;color:#9fe;font:12.5px/1.45 ui-monospace,monospace;white-space:pre-wrap;max-height:260px;overflow:auto}
+.pyin{width:100%;box-sizing:border-box;min-height:42px;margin-top:6px;font:13px monospace;border-radius:8px;padding:6px;background:#0b1220;color:#dfe;border:1px solid #2a3b55}
+.cup{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cup .ghost{padding:6px 10px;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -224,6 +227,7 @@
     <div class="seg" id="seg"><button data-mode="chat" data-t="mChat"></button><button data-mode="code" data-t="mCode"></button><button data-mode="vision" data-t="mVis"></button></div>
     <div class="visNote" data-t="visNote"></div>
     <div class="codeNote" data-t="codeNote"></div>
+    <a class="codeNote" href="coder.html" style="color:#7ee0ff;font-weight:700">💻 Открыть Джарвис Кодер: проекты, терминал, PRO-режим →</a>
     <div class="models" id="models"></div>
     <div class="row">
       <button id="bLoad"></button>
@@ -384,7 +388,8 @@ Object.assign(L2.uk, { thinkT: '🤔 Думати', memT: 'Довга пам’�
 Object.assign(L2.uk, { t_n: 'Титан', t_d: 'Найбільший мозок Джарвіса. Для ПК з 16 ГБ пам’яті та відеокартою.', noPc: 'Тільки для ПК — у телефон не влізе', slowCpu: 'без відеокарти думатиме повільно', think: 'думаю… {s} с', down: '⬇ Вниз' });
 for (const [k, v] of Object.entries({ es: 'Titán', de: 'Titan', fr: 'Titan', it: 'Titano', pt: 'Titã', pl: 'Tytan', tr: 'Titan', zh: '泰坦', ja: 'タイタン' })) L2[k].t_n = v;
 for (const k in L2) Object.assign(L[k], L2[k]);
-const SYS_CODE = 'You are Jarvis Mini Coder, an expert programmer who knows C++, C, Python, Java, Kotlin, JavaScript, TypeScript, HTML, CSS, C#, Go, Rust, Swift, PHP, Ruby, Lua, SQL, Bash and other languages. When the user asks to make an app or a game without naming a language, write ONE complete self-contained HTML file (HTML + CSS + JavaScript in one file, no external libraries) that works on a phone. Always give the FULL code in one fenced code block with the language name (```html, ```cpp, ```python ...), then 2-4 short sentences explaining how it works. Write correct, simple, well-commented code. Before writing, silently plan the parts (screen, data, controls, game loop). Close every tag and bracket, declare every variable, use only real browser APIs, and make buttons work with touch. If the user reports an error, find its cause and give the FULL fixed code.';
+const SYS_CODE = 'You are Jarvis Mini Coder, an expert programmer who knows C++, C, Python, Java, Kotlin, JavaScript, TypeScript, HTML, CSS, C#, Go, Rust, Swift, PHP, Ruby, Lua, SQL, Bash and other languages. When the user asks to make an app or a game without naming a language, write ONE complete self-contained HTML file (HTML + CSS + JavaScript in one file, no external libraries) that works on a phone. Always give the FULL code in one fenced code block with the language name (```html, ```cpp, ```python ...), then 2-4 short sentences explaining how it works. Write correct, simple, well-commented code. Before writing, silently plan the parts (screen, data, controls, game loop). Close every tag and bracket, declare every variable, use only real browser APIs, and make buttons work with touch. If the user reports an error, find its cause and give the FULL fixed code. For Python write programs that run in a console (print/input); pygame and tkinter only if the user asks, and say they need a PC. Never use placeholders like "..." or "// rest of code" — always write every line.';
+const CODE_GAME = ' GAME RULES: use one <canvas> that fills the screen (resize on window resize), a requestAnimationFrame loop with delta time, controls for BOTH keyboard and touch (pointer events or on-screen buttons), a score, a game-over screen with a Restart button, and start the game right away. Keep all state in one object and reset it on restart.';
 
 const KB = [
 ['📗 Основы', 'Что такое информатика', 'информатик наука компьютер', 'Информатика — наука о том, как хранить, передавать и обрабатывать информацию с помощью компьютеров. Главные разделы: устройство компьютера, кодирование информации, алгоритмы и программирование, сети и интернет, базы данных, безопасность и искусственный интеллект.'],
@@ -847,6 +852,9 @@ const MODELS = [
 ];
 const have = JSON.parse(localStorage.getItem('jm_have') || '{}');
 const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth < 700;
+// 💻 Джарвис Кодер (coder.html) держит этот мозг в невидимой рамке и говорит с ним как приложение
+const WEBHOST = new URLSearchParams(location.search).get('host') === 'web';
+if (WEBHOST && !window.JarvisApp) try { if (parent !== window && parent.jmBridge) window.JarvisApp = parent.jmBridge; } catch (_) {}
 const APP = window.JarvisApp ? new URLSearchParams(location.search).get('app') : null; // 'dl' — только скачать, 'engine' — невидимый мозг для приложения
 let gpuOK = false, gpuUsed = false, usedThreads = 0; let sel = localStorage.getItem('jm_sel') || (isPhone ? 's' : 'm');
 let wl = null, loadedId = null, busy = false, abort = null, history = [];
@@ -901,7 +909,7 @@ async function load() {
       for (let ti = 0; ti < tries.length; ti++) {
         wl = new Wllama(WASM, { suppressNativeLog: true });
         try {
-          const cs = await cachedSrc(hf); if (APP === 'engine' && cs && cs.mmprojUrl) delete cs.mmprojUrl; /* приложению глаза не нужны: без них мозг легче и быстрее */ const lo = { n_ctx: APP === 'engine' ? 2048 : isPhone ? (mode === 'chat' ? 3072 : 4096) : 8192, ...tries[ti], progressCallback: ({ loaded, total }) => { if (total) { const p = Math.round(loaded / total * 100); ring(p, T('prog', { n: mName(m), b: mB(m), a: mb(loaded), t: mb(total) })); } } };
+          const cs = await cachedSrc(hf); if (APP === 'engine' && cs && cs.mmprojUrl) delete cs.mmprojUrl; /* приложению глаза не нужны: без них мозг легче и быстрее */ const lo = { n_ctx: APP === 'engine' ? (WEBHOST ? (isPhone ? 4096 : 8192) : 2048) : isPhone ? (mode === 'chat' ? 3072 : 4096) : 8192, ...tries[ti], progressCallback: ({ loaded, total }) => { if (total) { const p = Math.round(loaded / total * 100); ring(p, T('prog', { n: mName(m), b: mB(m), a: mb(loaded), t: mb(total) })); if (APP === 'engine' && p !== engPct) { engPct = p; engSay('state', 'prog:' + p + ':' + mb(loaded) + ':' + mb(total)); } } } };
           await (cs ? wl.loadModelFromUrl(cs, lo) : wl.loadModelFromHF(hf, lo));
           if (vis && APP !== 'engine' && !wl.supportInputModality('image')) { missing = true; throw new Error('vision part (mmproj) not found'); }
           ok = true; gpuUsed = tries[ti].n_gpu_layers !== 0; usedThreads = tries[ti].n_threads || 0; break;
@@ -1429,13 +1437,18 @@ function md(el, t) {
 }
 const EXT = { html: 'html', htm: 'html', javascript: 'js', js: 'js', css: 'css', python: 'py', py: 'py', cpp: 'cpp', 'c++': 'cpp', c: 'c', java: 'java', kotlin: 'kt', kt: 'kt', csharp: 'cs', 'c#': 'cs', cs: 'cs', go: 'go', rust: 'rs', rs: 'rs', swift: 'swift', php: 'php', ruby: 'rb', rb: 'rb', lua: 'lua', sql: 'sql', bash: 'sh', sh: 'sh', typescript: 'ts', ts: 'ts', json: 'json' };
 function codeBtns(out) {
-  for (const pre of out.querySelectorAll('pre')) {
+  for (const pre of out.querySelectorAll('pre:not(.pyout)')) {
     const src = pre.querySelector('code').textContent, lg = pre.dataset.lg, isHtml = lg === 'html' || lg === 'htm' || (!lg && /<(html|body|canvas|div|button)[\s>]/i.test(src)), isJs = lg === 'javascript' || lg === 'js';
     const bar = document.createElement('div'); bar.className = 'cb';
     const mk = (t, f) => { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = t; b.onclick = f; bar.appendChild(b); return b; };
     const cp = mk(T('copy'), async () => { try { await navigator.clipboard.writeText(src); } catch (_) { const ta = document.createElement('textarea'); ta.value = src; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } cp.textContent = T('copied'); setTimeout(() => cp.textContent = T('copy'), 1500); });
     mk(T('save'), () => { const ext = isHtml ? 'html' : EXT[lg] || 'txt', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([src], { type: 'text/plain' })); a.download = (ext === 'html' ? 'app' : ext === 'java' ? 'Main' : 'main') + '.' + ext; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
     if (isHtml || isJs) mk(T('runC'), () => runCode(isHtml ? src : `<!DOCTYPE html><meta charset="utf-8"><body style="font:14px monospace;padding:10px"><pre id="o"></pre><script>const o=document.getElementById('o');const w=(...a)=>o.textContent+=a.map(x=>typeof x==='object'?JSON.stringify(x):x).join(' ')+'\\n';console.log=w;console.error=w;onerror=m=>w('❌ '+m);<\/script><script>${src.replace(/<\/script/gi, '<\\/script')}<\/script>`));
+    else if (EXT[lg] === 'py' && !PY_NO.test(src)) { const inp = /\binput\s*\(/.test(src) ? Object.assign(document.createElement('textarea'), { className: 'pyin', placeholder: lang === 'en' ? 'Input for input() — one value per line' : 'Ввод для input() — каждое значение с новой строки' }) : null;
+      const res = document.createElement('pre'); res.className = 'pyout'; res.hidden = true;
+      const rb = mk(T('runC'), async () => { rb.disabled = true; res.hidden = false; res.textContent = pyReady ? '⏳ …' : (lang === 'en' ? '⬇ Loading Python (≈10 MB, only once)…' : '⬇ Загружаю Python (≈10 МБ, только один раз)…');
+        const r = await pyRun(src, inp ? inp.value : '', 20000); res.textContent = (r.out || '') + (r.err ? (r.out ? '\n' : '') + '❌ ' + r.err : '') || (lang === 'en' ? '(no output)' : '(программа ничего не вывела)'); rb.disabled = false; });
+      if (inp) bar.appendChild(inp); bar.appendChild(res); pre._pyRes = res; }
     else if (EXT[lg] && !['css', 'json', 'sql'].includes(EXT[lg])) { const tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = 'ℹ ' + T('runTip'); bar.appendChild(tip); }
     pre.after(bar);
   }
@@ -1499,28 +1512,72 @@ function codeTest(src, isHtml) {
   return new Promise(res => {
     const f = document.createElement('iframe'), key = 'jt' + Math.random().toString(36).slice(2); let errs = [];
     f.setAttribute('sandbox', 'allow-scripts'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:360px;height:640px;opacity:0;pointer-events:none';
-    const hook = `<script>(()=>{const k=${JSON.stringify(key)},s=m=>parent.postMessage({k,m:String(m).slice(0,300)},'*');const mem=()=>{const d={};return{getItem:x=>x in d?d[x]:null,setItem:(x,v)=>{d[x]=String(v)},removeItem:x=>{delete d[x]},clear:()=>{for(const x in d)delete d[x]},key:i=>Object.keys(d)[i]??null,get length(){return Object.keys(d).length}}};for(const n of ['localStorage','sessionStorage'])try{window[n].length}catch(_){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(_){}}onerror=(m,u,l)=>s(m+(l?' (line '+l+')':''));addEventListener('unhandledrejection',e=>s('Unhandled promise: '+(e.reason&&e.reason.message||e.reason)));const ce=console.error;console.error=(...a)=>{s('console.error: '+a.join(' '));ce(...a)};alert=confirm=prompt=()=>{};addEventListener('message',e=>{if(e.data&&e.data.k===k&&e.data.tap)for(const b of [...document.querySelectorAll('button')].slice(0,12)){try{b.click()}catch(x){s(x.message)}}})})()<\/script>`;
+    const hook = `<script>(()=>{const k=${JSON.stringify(key)},s=m=>parent.postMessage({k,m:String(m).slice(0,300)},'*');const mem=()=>{const d={};return{getItem:x=>x in d?d[x]:null,setItem:(x,v)=>{d[x]=String(v)},removeItem:x=>{delete d[x]},clear:()=>{for(const x in d)delete d[x]},key:i=>Object.keys(d)[i]??null,get length(){return Object.keys(d).length}}};for(const n of ['localStorage','sessionStorage'])try{window[n].length}catch(_){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(_){}}onerror=(m,u,l)=>s(m+(l?' (line '+l+')':''));addEventListener('unhandledrejection',e=>s('Unhandled promise: '+(e.reason&&e.reason.message||e.reason)));const ce=console.error;console.error=(...a)=>{s('console.error: '+a.join(' '));ce(...a)};alert=confirm=prompt=()=>{};addEventListener('message',e=>{if(e.data&&e.data.k===k&&e.data.look){const vis=[...document.body.querySelectorAll('*')].some(el=>{const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;if(el.tagName==='CANVAS'){try{const g=el.getContext('2d');if(!g)return true;const d=g.getImageData(0,0,el.width,el.height).data;for(let i=4;i<d.length;i+=4*97)if(d[i]!==d[0]||d[i+1]!==d[1]||d[i+2]!==d[2]||d[i+3]!==d[3])return true;return false}catch(x){return true}}return /^(IMG|SVG|VIDEO|INPUT|BUTTON|TEXTAREA|SELECT)$/i.test(el.tagName)||(el.childNodes.length&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))||getComputedStyle(el).backgroundImage!=='none'});if(!vis)s('BLANK: the page shows nothing — nothing visible is drawn on the screen');}if(e.data&&e.data.k===k&&e.data.tap)for(const b of [...document.querySelectorAll('button')].slice(0,12)){try{b.click()}catch(x){s(x.message)}}})})()<\/script>`;
     const doc = isHtml ? (/<head[^>]*>/i.test(src) ? src.replace(/<head[^>]*>/i, m => m + hook) : hook + src) : `<!DOCTYPE html><body>${hook}<script>${src.replace(/<\/script/gi, '<\\/script')}<\/script>`;
     const on = e => { if (e.data && e.data.k === key && errs.length < 3) errs.push(e.data.m); };
     addEventListener('message', on); f.srcdoc = doc; document.body.appendChild(f);
     // нажимаем все кнопки один раз — чтобы поймать ошибки в обработчиках
-    setTimeout(() => { try { f.contentWindow.postMessage({ k: key, tap: 1 }, '*'); } catch (_) {} }, 900);
-    setTimeout(() => { removeEventListener('message', on); f.remove(); res(errs.length ? errs.join('; ') : null); }, 2500);
+    if (isHtml) setTimeout(() => { try { f.contentWindow.postMessage({ k: key, look: 1 }, '*'); } catch (_) {} }, 1300);
+    setTimeout(() => { try { f.contentWindow.postMessage({ k: key, tap: 1 }, '*'); } catch (_) {} }, 1600);
+    setTimeout(() => { removeEventListener('message', on); f.remove(); res(errs.length ? errs.join('; ') : null); }, 3000);
   });
 }
+// ---------- 🐍 Python в браузере (Pyodide) ----------
+const PY_URL = 'https://cdn.jsdelivr.net/npm/pyodide@0.27.7/', PY_NO = /^\s*(?:import|from)\s+(?:pygame|tkinter|turtle|PyQt\d?|kivy|cv2|torch|tensorflow)\b/m;
+let pyW = null, pyReady = false, pyBoot = null;
+function pyWorker() {
+  if (pyBoot) return pyBoot;
+  const src = `importScripts('${PY_URL}pyodide.js');let py=null;const boot=loadPyodide({indexURL:'${PY_URL}'}).then(p=>{py=p;postMessage({ready:1})});
+onmessage=async e=>{await boot;const{id,code,stdin}=e.data;let out='';const lines=String(stdin||'').split('\\n');let i=0;
+py.setStdout({batched:t=>{if(out.length<20000)out+=t+'\\n'}});py.setStderr({batched:t=>{if(out.length<20000)out+=t+'\\n'}});
+py.setStdin({stdin:()=>i<lines.length&&(i<lines.length-1||lines[i]!=='')?lines[i++]:undefined});
+let err=null;try{await py.loadPackagesFromImports(code);py.globals.set('__name__','__main__');await py.runPythonAsync(code)}catch(x){const m=String(x.message||x).trim().split('\\n');err=m.slice(-1)[0];const ln=[...String(x.message).matchAll(/line (\\d+)/g)].pop();if(ln)err+=' (line '+ln[1]+')'}
+postMessage({id,out:out.trimEnd(),err})}`;
+  pyW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  return pyBoot = new Promise((res, rej) => { pyW.onmessage = e => { if (e.data.ready) { pyReady = true; res(pyW); } }; pyW.onerror = e => { pyBoot = null; rej(e); }; });
+}
+async function pyRun(code, stdin, ms) {
+  let w; try { w = await pyWorker(); } catch (e) { pyW = null; return { err: lang === 'en' ? 'Could not load Python (check internet)' : 'Не загрузился Python (нужен интернет в первый раз)', boot: 1 }; }
+  const id = Math.random();
+  return new Promise(res => {
+    const t = setTimeout(() => { w.terminate(); pyW = null; pyBoot = null; pyReady = false; res({ out: '', err: lang === 'en' ? 'Stopped: runs too long (infinite loop?)' : 'Остановил: работает слишком долго (бесконечный цикл?)', slow: 1 }); }, ms);
+    w.onmessage = e => { if (e.data.id === id) { clearTimeout(t); res(e.data); } };
+    w.postMessage({ id, code, stdin });
+  });
+}
+window.jmTest = Object.assign(window.jmTest || {}, { pyRun });
+// ---------- 🧰 быстрые улучшения под готовым кодом ----------
+const CODE_UP = { ru: [['✨ Красивее', 'Сделай дизайн красивее и современнее: цвета, тени, плавные анимации. Дай ПОЛНЫЙ код.'], ['🔊 Звуки', 'Добавь звуки через Web Audio API (без файлов) и кнопку вкл/выкл звука. Дай ПОЛНЫЙ код.'], ['📱 Под телефон', 'Сделай удобно на телефоне: крупные кнопки, управление пальцем/свайпами, экран под любой размер. Дай ПОЛНЫЙ код.'], ['💾 Сохранение', 'Добавь сохранение прогресса и рекорда в localStorage. Дай ПОЛНЫЙ код.'], ['🐞 Найди баги', 'Проверь код как строгий ревьюер: найди ошибки и слабые места, объясни коротко и дай ПОЛНЫЙ исправленный код.'], ['📖 Объясни', 'Объясни этот код простыми словами для школьника: что делает каждая часть.']],
+  en: [['✨ Prettier', 'Make the design prettier and modern. Give the FULL code.'], ['🔊 Sounds', 'Add sounds with Web Audio API and a mute button. Give the FULL code.'], ['📱 Mobile', 'Make it great on phones: big buttons, touch/swipe controls, responsive. Give the FULL code.'], ['💾 Save', 'Add saving progress and high score to localStorage. Give the FULL code.'], ['🐞 Find bugs', 'Review the code strictly, find bugs and give the FULL fixed code.'], ['📖 Explain', 'Explain this code simply.']] };
+function codeUpBar(out, web) {
+  const bar = document.createElement('div'); bar.className = 'cup';
+  for (const [t, q] of CODE_UP[lang === 'en' ? 'en' : 'ru']) { if (!web && /Web Audio|localStorage|телефон|phones/.test(q)) continue; const b = document.createElement('button'); b.className = 'ghost'; b.textContent = t; b.onclick = () => { if (busy || abort || !loadedId) return; send(q); }; bar.appendChild(b); }
+  out.appendChild(bar);
+}
 async function codeSelfCheck(out, round) {
-  const pres = [...out.querySelectorAll('pre')]; if (!pres.length) return;
+  const pres = [...out.querySelectorAll('pre:not(.pyout)')]; if (!pres.length) return;
   const R = lang !== 'en', chip = document.createElement('span'); chip.className = 'tl'; chip.textContent = R ? '🔍 Проверяю код…' : '🔍 Testing the code…'; out.appendChild(chip);
   let err = null, n = 0;
   for (const pre of pres) {
     const src = pre.querySelector('code').textContent, lg = pre.dataset.lg || '';
     const isHtml = lg === 'html' || lg === 'htm' || (!lg && /<(html|body|canvas|div|button)[\s>]/i.test(src)), isJs = lg === 'javascript' || lg === 'js';
+    const isPy = EXT[lg] === 'py';
+    if (isPy) {
+      if (PY_NO.test(src)) continue; n++;
+      if (!pyReady) chip.textContent = R ? '🔍 Проверяю код… (⬇ загружаю Python ≈10 МБ, один раз)' : '🔍 Testing… (⬇ loading Python, once)';
+      const r = await pyRun(src, Array(40).fill('3').join('\n'), 12000);
+      if (r.boot) { n--; continue; }
+      if (pre._pyRes && (r.out || r.err)) { pre._pyRes.hidden = false; pre._pyRes.textContent = (R ? '🔍 Пробный запуск:\n' : '🔍 Test run:\n') + (r.out || '').slice(0, 1500) + (r.err ? '\n❌ ' + r.err : ''); }
+      if (r.err && !r.slow && !/EOFError|ValueError: invalid literal|KeyboardInterrupt/.test(r.err)) { err = r.err; break; }
+      continue;
+    }
     if (!isHtml && !isJs) continue; n++;
     err = await codeTest(src, isHtml); if (err) break;
   }
-  if (!n) { chip.textContent = R ? 'ℹ Этот язык я не могу запустить здесь — проверь у себя' : 'ℹ Cannot run this language here'; return; }
-  if (!err) { chip.textContent = R ? '✅ Код проверен: запускается без ошибок' : '✅ Tested: runs without errors'; return; }
-  if (round >= 2) { chip.textContent = (R ? '⚠ Осталась ошибка: ' : '⚠ Still an error: ') + err.slice(0, 120); return; }
+  const web = pres.some(p => /^(html|htm|javascript|js)$/.test(p.dataset.lg || '') || /<(html|body|canvas)[\s>]/i.test(p.textContent));
+  if (!n) { chip.textContent = R ? 'ℹ Этот язык я не могу запустить здесь — проверь у себя' : 'ℹ Cannot run this language here'; codeUpBar(out, web); return; }
+  if (!err) { chip.textContent = (R ? '✅ Код проверен: запускается без ошибок' : '✅ Tested: runs without errors') + (round ? (R ? ' (исправил сам: ' + round + ')' : ' (self-fixed: ' + round + ')') : ''); codeUpBar(out, web); return; }
+  if (round >= 3) { chip.textContent = (R ? '⚠ Осталась ошибка: ' : '⚠ Still an error: ') + err.slice(0, 120); codeUpBar(out, web); return; }
   chip.textContent = (R ? '🛠 Нашёл ошибку — исправляю сам: ' : '🛠 Found a bug, fixing it: ') + err.slice(0, 120);
   await new Promise(r => setTimeout(r, 400));
   codeFixRound = round + 1;
@@ -1572,7 +1629,7 @@ async function send(text) {
   if (isPhone && !code && !think && !teach) sys += ' Keep answers short: 1-3 sentences, unless the user asks for details or a long text.';
   if (qwen3 && !think) sys += ' /no_think';
   if (think && !qwen3) sys += ' THINK MODE: before answering, think step by step inside <think> and </think>: understand the question, plan, check facts and math. Keep thoughts short. Then write the final answer after </think>.';
-  const sysX = (code ? SYS_CODE + sys.replace(T('sys'), '') : sys) + (teach ? ' You are a computer science teacher for a school student: explain step by step, give a simple example (code in Python if useful), and finish with ONE short question to check understanding.' : '');
+  const sysX = (code ? SYS_CODE + (/игр|game|змейк|тетрис|платформ|шутер|гонк|арканоид|флаппи|clicker|кликер/i.test(text) ? CODE_GAME : '') + sys.replace(T('sys'), '') : sys) + (teach ? ' You are a computer science teacher for a school student: explain step by step, give a simple example (code in Python if useful), and finish with ONE short question to check understanding.' : '');
   // справка из учебника идёт в последнее сообщение, а не в системное: так начало разговора не меняется и движок не пересчитывает его заново (быстрее)
   const msgs = history.map(h => ({ ...h }));
   const sl = findSlang(text); let pre = '';
@@ -1608,7 +1665,7 @@ async function send(text) {
   try {
     await wl.createChatCompletion({
       messages: fastEye ? [{ role: 'system', content: 'You are Jarvis, a friendly assistant for a teenager. Look at the photo and answer the question briefly: 1-3 short sentences in ' + ansLang + '.' + (qwen3 ? ' /no_think' : '') }, msgs[msgs.length - 1]] : [{ role: 'system', content: sysX }, ...msgs],
-      max_tokens: fastEye ? 160 : think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400), temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
+      max_tokens: fastEye ? 160 : think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 2600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400), temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
       ...(qwen3 ? { chat_template_kwargs: { enable_thinking: think } } : {}),
       stream: true, abortSignal: abort.signal,
       onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) t0 = performance.now(); n++; acc += c; kick = 1; if (!raf) raf = requestAnimationFrame(paint); if (performance.now() - lastSave > 1200) { lastSave = performance.now(); logA.t = splitThink(acc).ans; chatSave(); } } },
@@ -1621,7 +1678,7 @@ async function send(text) {
   if (tools.length) { const tb = document.createElement('div'); for (const t of tools) { if (t.el) tb.appendChild(t.el); else { const c = document.createElement('span'); c.className = 'tl'; c.textContent = t.chip; tb.appendChild(c); } } out.appendChild(tb); }
   if (lessons.length) { const ln = document.createElement('span'); ln.className = 'lsn'; ln.textContent = T('lsUsed', { q: lessons.map(l => '«' + l.q.slice(0, 40) + '»').join(', ') }); out.appendChild(ln); }
   if (memNew.length) { const mm = document.createElement('span'); mm.className = 'mem'; mm.textContent = memNew.join(' · '); out.appendChild(mm); }
-  const maxT = fastEye ? 160 : think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 1600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400);
+  const maxT = fastEye ? 160 : think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 2600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400);
   const s = document.createElement('span'); s.className = 'sp'; s.textContent = brainTag() + (n ? '⏱ ' + T('ft', { s: ((t0 - tq) / 1000).toFixed(1) }) + ' · ' : '') + (sp ? T('tps', { v: sp.toFixed(1) }) : ''); out.appendChild(s);
   if (hits.length) { const r = document.createElement('span'); r.className = 'src'; r.textContent = T('fromKB') + ': ' + hits.map(a => a[1]).join(', '); out.appendChild(r); }
   history.push({ role: 'assistant', content: acc });
@@ -1678,6 +1735,7 @@ if (APP === 'dl') {
   document.body.classList.add('appdl'); if (mode === 'code') mode = 'chat';
   $('appNote').innerHTML = lang === 'en' ? '📱 Pick a brain and tap <b>Download</b>. When it is ready, this window closes by itself and Jarvis will answer with it right in the app chat — even without internet.' : '📱 Выбери мозг и нажми <b>Скачать</b>. Когда он будет готов, окно закроется само, и Джарвис будет отвечать им прямо в чате приложения — даже без интернета.<br>⚡ <b>Быстрее всего</b>: «Малыш» во вкладке «Чат». Умнее, но медленнее: «Средний» или «Чемпион». Мозги с 👁 в приложении самые медленные.';
 }
+let engPct = -1;
 let engHist = (() => { try { const h = JSON.parse(localStorage.getItem('jm_engHist') || '[]'); return Array.isArray(h) ? h.slice(-6) : []; } catch (_) { return []; } })(), engQ = Promise.resolve(), engLoading = null, engLastSolve = null;
 // разговор с приложением помним и после перезапуска — чтобы «а что из этого записать?» было понятно, о чём речь
 const engKeep = () => { if (engHist.length > 6) engHist.splice(0, engHist.length - 6); try { localStorage.setItem('jm_engHist', JSON.stringify(engHist)); } catch (_) {} };
@@ -1704,7 +1762,22 @@ window.jmAppStop = () => { try { abort && abort.abort(); } catch (_) {} };
 window.jmAppForget = () => { engHist = []; engKeep(); };
 // в приложении нет красивых формул: LaTeX → обычные значки (±, √, ², дроби через /)
 const engClean = t => deTex(String(t).replace(/\\q?quad/g, ' ')).replace(/\*\*|__|`|^#+\s*/gm, '').replace(/[ \t]{2,}/g, ' ');
+// сырой запрос от Кодера: свои сообщения, длинный ответ, без чистки текста
+async function engRaw(id, X) {
+  if (!wl) { engSay('stage', id, 'wake', ''); const ok = await engStart(); if (!ok) { engSay('fail', id, 'not loaded'); return; } }
+  engSay('stage', id, 'read', '');
+  abort = new AbortController(); let acc = '', last = 0, n = 0; const t0 = performance.now();
+  try {
+    await wl.createChatCompletion({ messages: X.msgs, max_tokens: Math.min(4000, X.max || 2000), temperature: X.temp ?? 0.3, top_p: 0.9, top_k: 40, cache_prompt: true, stream: true, abortSignal: abort.signal,
+      onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) engSay('stage', id, 'write', ''); n++; acc += c; const t = performance.now(); if (t - last > 120) { last = t; engSay('part', id, acc); } } } });
+  } catch (e) { if (!(e && (e.name === 'AbortError' || /abort/i.test(e.message)))) { abort = null; engSay('fail', id, e && e.message || e); return; } }
+  abort = null;
+  const sec = (performance.now() - t0) / 1000;
+  engSay('info', (n / Math.max(0.1, sec)).toFixed(1) + ' tok/s · ' + (crossOriginIsolated ? '🚀 ' + Math.max(1, (navigator.hardwareConcurrency || 2) >> 1) + ' потока' : '1 поток'));
+  engSay('done', id, splitThink(acc).ans || acc);
+}
 async function engAsk(id, text, extra) {
+  { let X = null; try { X = extra && String(extra)[0] === '{' ? JSON.parse(extra) : null; } catch (_) {} if (X && X.raw) return engRaw(id, X); }
   const qLang = /[а-яё]/i.test(text) ? 'ru' : lang;
   let sv = null; try { sv = window.JM_SOLVE && JM_SOLVE.solve(text, qLang); } catch (_) {}
   if (sv) { engSay('stage', id, 'read', 'math'); engLastSolve = sv; engHist.push({ role: 'user', content: text }, { role: 'assistant', content: sv.text }); engKeep(); engSay('done', id, sv.text); return; }
