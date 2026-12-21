@@ -1585,7 +1585,8 @@ if (APP === 'dl') {
 let engHist = (() => { try { const h = JSON.parse(localStorage.getItem('jm_engHist') || '[]'); return Array.isArray(h) ? h.slice(-6) : []; } catch (_) { return []; } })(), engQ = Promise.resolve(), engLoading = null, engLastSolve = null;
 // разговор с приложением помним и после перезапуска — чтобы «а что из этого записать?» было понятно, о чём речь
 const engKeep = () => { if (engHist.length > 6) engHist.splice(0, engHist.length - 6); try { localStorage.setItem('jm_engHist', JSON.stringify(engHist)); } catch (_) {} };
-if (APP === 'engine') setTimeout(() => { try { JarvisApp.state('page'); } catch (_) {} }, 0); // страница готова: решатель уже может отвечать, мозг ещё грузится
+const ENG_VER = 28; // номер версии Мини для приложения
+if (APP === 'engine') setTimeout(() => { try { JarvisApp.state('ver:' + ENG_VER); JarvisApp.state('page'); } catch (_) {} }, 0); // страница готова: решатель уже может отвечать, мозг ещё грузится
 function engSay(fn, ...a) { try { JarvisApp[fn](...a.map(String)); } catch (_) {} }
 async function engStart() {
   if (engLoading) return engLoading;
