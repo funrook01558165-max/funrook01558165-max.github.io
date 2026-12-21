@@ -1582,7 +1582,9 @@ if (APP === 'dl') {
   document.body.classList.add('appdl'); if (mode === 'code') mode = 'chat';
   $('appNote').innerHTML = lang === 'en' ? '📱 Pick a brain and tap <b>Download</b>. When it is ready, this window closes by itself and Jarvis will answer with it right in the app chat — even without internet.' : '📱 Выбери мозг и нажми <b>Скачать</b>. Когда он будет готов, окно закроется само, и Джарвис будет отвечать им прямо в чате приложения — даже без интернета.<br>⚡ <b>Быстрее всего</b>: «Малыш» во вкладке «Чат». Умнее, но медленнее: «Средний» или «Чемпион». Мозги с 👁 в приложении самые медленные.';
 }
-let engHist = [], engQ = Promise.resolve(), engLoading = null;
+let engHist = (() => { try { const h = JSON.parse(localStorage.getItem('jm_engHist') || '[]'); return Array.isArray(h) ? h.slice(-6) : []; } catch (_) { return []; } })(), engQ = Promise.resolve(), engLoading = null, engLastSolve = null;
+// разговор с приложением помним и после перезапуска — чтобы «а что из этого записать?» было понятно, о чём речь
+const engKeep = () => { if (engHist.length > 6) engHist.splice(0, engHist.length - 6); try { localStorage.setItem('jm_engHist', JSON.stringify(engHist)); } catch (_) {} };
 if (APP === 'engine') setTimeout(() => { try { JarvisApp.state('page'); } catch (_) {} }, 0); // страница готова: решатель уже может отвечать, мозг ещё грузится
 function engSay(fn, ...a) { try { JarvisApp[fn](...a.map(String)); } catch (_) {} }
 async function engStart() {
@@ -1602,24 +1604,32 @@ async function engStart() {
 // вопрос из приложения: id — номер вопроса, text — сам вопрос, extra — что приложение знает о человеке (имя и т.п.)
 window.jmAppAsk = (id, text, extra) => { engQ = engQ.then(() => engAsk(id, text, extra)).catch(() => {}); };
 window.jmAppStop = () => { try { abort && abort.abort(); } catch (_) {} };
-window.jmAppForget = () => { engHist = []; };
+window.jmAppForget = () => { engHist = []; engKeep(); };
 // в приложении нет красивых формул: LaTeX → обычные значки (±, √, ², дроби через /)
 const engClean = t => deTex(String(t).replace(/\\q?quad/g, ' ')).replace(/\*\*|__|`|^#+\s*/gm, '').replace(/[ \t]{2,}/g, ' ');
 async function engAsk(id, text, extra) {
   const qLang = /[а-яё]/i.test(text) ? 'ru' : lang;
   let sv = null; try { sv = window.JM_SOLVE && JM_SOLVE.solve(text, qLang); } catch (_) {}
-  if (sv) { engSay('stage', id, 'read', 'math'); engHist.push({ role: 'user', content: text }, { role: 'assistant', content: sv.text }); engSay('done', id, sv.text); return; }
+  if (sv) { engSay('stage', id, 'read', 'math'); engLastSolve = sv; engHist.push({ role: 'user', content: text }, { role: 'assistant', content: sv.text }); engKeep(); engSay('done', id, sv.text); return; }
+  // «а что из этого записать?», «какой ответ?» после решения — отвечаем точно, без мозга
+  const lastA = engHist.length && engHist[engHist.length - 1].role === 'assistant' ? engHist[engHist.length - 1].content : '';
+  const lastSv = engLastSolve && lastA === engLastSolve.text ? engLastSolve : (/^\d\) |\nОтвет/.test(lastA) && /Ответ/.test(lastA) ? { text: lastA, answer: lastA.split('\n').pop(), steps: lastA.split('\n').slice(0, -1).map(l => l.replace(/^\d+\) /, '')) } : null);
+  if (lastSv && /запис|тетрад|что писать|как оформ|какой ответ|а ответ|ответ какой|итог|коротко/i.test(text)) {
+    const ru = qLang !== 'en';
+    const out = (ru ? 'В тетрадь запиши так:\n' : 'Write it down like this:\n') + (lastSv.steps.length ? lastSv.steps.map((x, i) => (i + 1) + ') ' + x).join('\n') + '\n' : '') + lastSv.answer.replace(/\. (?:Примерно|Approximately):[^\n]*$/, '');
+    engSay('stage', id, 'read', 'math'); engHist.push({ role: 'user', content: text }, { role: 'assistant', content: out }); engKeep(); engSay('done', id, out); return;
+  }
   if (!wl) { engSay('stage', id, 'wake', ''); const ok = await engStart(); if (!ok) { engSay('fail', id, 'not loaded'); return; } }
   const qwen3 = /^[xtqu]$/.test(loadedId || '') || loadedId === 'own3', ru = qLang !== 'en';
   // короткая подсказка = мозгу меньше читать = быстрее первое слово
   let sys = 'You are Jarvis (Джарвис), a friendly assistant for a teenager, running offline on their phone. Answer in ' + (ru ? 'Russian' : 'English') +
-    ', briefly: 1-3 sentences unless asked for more. Plain text only, no markdown. Never use LaTeX: write math like x², √14, ±, 7/2. For equations give the final roots clearly. Understand teen slang.' +
-    (extra ? ' About the user: ' + String(extra).replace(/\s+/g, ' ').slice(0, 300) : '') + ' Today: ' + new Date().toISOString().slice(0, 10) + '.' + (qwen3 ? ' /no_think' : '');
+    ', briefly: 1-3 sentences unless asked for more. Plain text only, no markdown. Never use LaTeX: write math like x², √14, ±, 7/2. Understand teen slang.' +
+    ' If the user says "this", "it" or "из этого", they mean your previous answer above — answer about it. Never tell the user to write notes, never invent tasks or dates.' + (qwen3 ? ' /no_think' : '');
+  void extra; // факты о человеке маленький мозг путает с заданиями — не даём их
   const tools = runTools(text); let ut = text;
   if (tools.length) ut = 'Tool results (100% correct, use these exact values):\n' + tools.map(t => '- ' + t.info).join('\n') + '\n\nMessage: ' + text;
   const mathy = /\d\s*[a-zа-я]|[=√±]|реш|уравн|задач/i.test(text);
   engSay('stage', id, 'read', [extra ? 'mem' : '', tools.length ? 'calc' : '', mathy ? 'math' : ''].filter(Boolean).join(','));
-  if (engHist.length > 6) engHist.splice(0, engHist.length - 4);
   const msgs = [{ role: 'system', content: sys }, ...engHist, { role: 'user', content: ut }];
   abort = new AbortController(); let acc = '', last = 0, n = 0; const t0 = performance.now();
   try {
@@ -1630,7 +1640,7 @@ async function engAsk(id, text, extra) {
   abort = null;
   const ans = engClean(splitThink(acc).ans).trim();
   if (!ans) { engSay('fail', id, 'empty'); return; }
-  engHist.push({ role: 'user', content: text }, { role: 'assistant', content: ans });
+  engHist.push({ role: 'user', content: text }, { role: 'assistant', content: ans }); engKeep();
   const sec = (performance.now() - t0) / 1000;
   engSay('info', (n / Math.max(0.1, sec)).toFixed(1) + ' слов/с · ' + (crossOriginIsolated ? '🚀 ' + Math.max(1, (navigator.hardwareConcurrency || 2) >> 1) + ' потока' : '1 поток'));
   engSay('done', id, ans);
