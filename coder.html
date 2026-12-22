@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" translate="no">
 <head>
+<meta name="google" content="notranslate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#000000">
@@ -292,7 +293,7 @@ SELECT * FROM ученики;</textarea>
 const $ = id => document.getElementById(id);
 // ======================= 🚨 ЛОВУШКА ОШИБОК =======================
 // любая ошибка страницы сразу видна на экране + готовый отчёт, который можно скопировать и прислать
-const CODER_VER = 7;
+const CODER_VER = 8;
 const ACT = [], ERRS = [];
 const act = t => { ACT.push(new Date().toLocaleTimeString('ru-RU') + ' ' + t); if (ACT.length > 25) ACT.shift(); };
 document.addEventListener('click', e => { const b = e.target.closest('button,[data-go],a'); if (b) act('нажата «' + ((b.querySelector('b') || b).textContent || b.id || b.dataset.go || '').trim().replace(/\s+/g, ' ').slice(0, 40) + '»' + (b.id ? ' #' + b.id : '')); }, true);
@@ -798,7 +799,12 @@ function apkSheet(html, name) {
   <div class="apkf"><b>2️⃣ В CodeOnTheGo</b><div class="small" style="line-height:1.7;margin-top:4px">• Создай новый проект: <b>Empty Activity</b>, язык <b>Java</b> (или открой готовый).<br>• Открой <code>app/src/main/java/…/MainActivity.java</code>.<br>• Выдели <b>весь</b> текст в нём и удали.</div></div>
   <div class="apkf"><b>3️⃣ Вставь новый код</b><div class="row" style="margin-top:8px"><button class="btn" id="apkCopy">📋 Скопировать MainActivity.java</button><button class="gh sm" id="apkDl">⬇ Скачать файл</button></div></div>
   <div class="apkf"><b>4️⃣ Собери</b><div class="small" style="line-height:1.7;margin-top:4px">Нажми ▶ <b>Build / Run</b>, и приложение установится 🎉<br>Файл <code>activity_main.xml</code> трогать не нужно. Интернет приложению не нужен.</div></div>
-  <p class="small mut">⚠ Если CodeOnTheGo пишет про ошибку в первой строке, значит имя пакета не совпало: исправь его в шаге 1 и скопируй ещё раз.</p>`);
+  <div class="apkf"><b>🧪 Есть ошибки?</b><div class="small mut" style="margin:4px 0 6px">Скопируй код из CodeOnTheGo и вставь сюда — я сравню его с правильным и покажу, что испортилось.</div><textarea id="apkChk" rows="3" placeholder="вставь код из CodeOnTheGo" style="width:100%;font:12px monospace"></textarea><div id="apkRes" class="small" style="margin-top:6px"></div></div>
+  <p class="small mut">⚠ Если CodeOnTheGo пишет про ошибку в первой строке, значит имя пакета не совпало: исправь его в шаге 1 и скопируй ещё раз.<br>⚠ <b>Не переводи код переводчиком</b> (Chrome, клавиатура Samsung, Google Переводчик): он превращает <code>package</code> в «пакет», а <code>true</code> в «истина», и всё ломается.</p>`);
+  $('apkChk').oninput = () => { const got = $('apkChk').value.replace(/\r/g, '').trim(); if (!got) { $('apkRes').innerHTML = ''; return; } const pk = (got.match(/^\s*package\s+([\w.]+)\s*;/m) || [])[1] || ($('apkPkg').value || '').trim(); if (!/^\s*package\s+[\w.]+\s*;/m.test(got) || !pkgOk(pk)) { $('apkRes').innerHTML = '<span class="bad">❌ Первая строка испорчена: должно быть <code>package ' + esc(($('apkPkg').value || 'com.example.myapplication').trim()) + ';</code>' + (/пакет/i.test(got) ? ' — тут «пакет»: это сделал <b>переводчик</b>.' : '') + '</span>'; return; }
+    const want = apkJava(html, pk).trim().split('\n'), have = got.split('\n'), bad = []; for (let i = 0; i < Math.max(want.length, have.length) && bad.length < 4; i++) if ((want[i] || '').trim() !== (have[i] || '').trim()) bad.push(i + 1);
+    const tr = /пакет|истина|ложь|импорт|публичн|цена:|клик:/i.test(got);
+    $('apkRes').innerHTML = !bad.length ? '<span class="ok">✅ Код точно правильный. Если всё равно ошибка — пришли её текст.</span>' : '<span class="bad">❌ Код испорчен в строк' + (bad.length > 1 ? 'ах ' : 'е ') + bad.join(', ') + '.</span>' + (tr ? ' Это <b>переводчик</b> перевёл слова кода на русский (package → пакет, true → истина).' : '') + '<br>👉 Удали всё в MainActivity.java и вставь заново кнопкой <b>📋 Скопировать</b> (не переводи!). Или нажми <b>⬇ Скачать файл</b>.'; };
   const get = () => { const pk = readPkg(); return pk && apkJava(html, pk); };
   $('apkCopy').onclick = async () => { const j = get(); if (!j) return; await copyText(j); $('apkCopy').textContent = '✅ Скопировано! Вставь в MainActivity.java'; toast('📋 Скопировано — теперь вставь в CodeOnTheGo', 3000); };
   $('apkDl').onclick = () => { const j = get(); if (!j) return; download('MainActivity.java', new Blob([j], { type: 'text/plain' })); toast('⬇ MainActivity.java — в «Скачанные»'); };
