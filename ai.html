@@ -333,7 +333,9 @@
 <script src="book.js?v=1"></script>
 <script src="school.js?v=1"></script><script src="art.js?v=2"></script><script src="solver.js?v=1"></script><script src="care.js?v=1"></script>
 <script type="module">
-import { Wllama } from 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
+import { Wllama, DOWNLOAD_CONFIG } from 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
+// если скачивание прервалось (вышел, пропал интернет) — продолжится почти с того же места (точка сохранения каждые 16 МБ)
+try { DOWNLOAD_CONFIG.savePrefixEvery = 16 * 1024 * 1024; } catch (_) {}
 const WL_URL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
 const WASM = { default: 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm/wllama.wasm' };
 const $ = id => document.getElementById(id);

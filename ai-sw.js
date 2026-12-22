@@ -2,7 +2,7 @@
 // Ещё добавляет к странице заголовки изоляции: так движок может думать в несколько потоков (быстрее).
 // Сами модели хранит движок (в памяти браузера), их тут нет.
 // Имя кэша НЕ начинается с «jarvis-»: страница большого Джарвиса чистит свои кэши с таким началом.
-const CACHE = 'aimini-v11';
+const CACHE = 'aimini-v12';
 const OWN = ['ai.html', 'book.js', 'school.js', 'art.js', 'solver.js', 'coder.html', 'coder-kit.js', 'care.js'];
 const LIB = ['https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js', 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm/wllama.wasm'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all([...OWN, ...LIB].map(u => c.add(new Request(u, { mode: u.startsWith('http') ? 'cors' : 'same-origin' })).catch(() => {})))).then(() => self.skipWaiting())); });

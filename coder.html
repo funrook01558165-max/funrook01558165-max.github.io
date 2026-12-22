@@ -12,7 +12,7 @@ html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-u
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{max-width:860px;margin:0 auto;padding:12px 14px 90px}
-header{display:flex;align-items:center;gap:10px;padding:6px 2px 14px;border-bottom:1px solid #1c1c1c;margin-bottom:16px}
+header{position:sticky;top:0;z-index:40;background:#000;display:flex;align-items:center;gap:10px;padding:8px 2px 12px;border-bottom:1px solid #1c1c1c;margin-bottom:16px}
 header h1{font-size:21px;margin:0;font-weight:800;flex:1;display:flex;align-items:center;gap:8px}
 .back{background:none;border:0;font-size:24px;padding:2px 8px 2px 0;display:none}
 .back.on{display:block}
@@ -52,6 +52,18 @@ h2{font-size:19px;margin:4px 0 12px}
 .steps{font-size:14px;color:var(--mut);white-space:pre-line}
 .steps .d{color:var(--ok)}
 .composer{position:sticky;bottom:0;background:linear-gradient(transparent,#000 22%);padding-top:14px;display:flex;gap:8px;align-items:flex-end}
+.composer{flex-wrap:wrap}
+.composer>textarea{flex:1 1 0;width:auto;min-width:0}
+.composer>.send{flex:none}
+.qcmd{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.qcmd::-webkit-scrollbar{display:none}
+.qcmd button{flex:none;background:#151b22;border:1px solid #2a3a4a;border-radius:999px;padding:7px 12px;font-size:13px;color:#cfeaff;white-space:nowrap}
+#cmdPop{flex-basis:100%;display:none;background:#111;border:1px solid #2a2a2a;border-radius:14px;max-height:260px;overflow:auto}
+#cmdPop.on{display:block}
+#cmdPop button{display:flex;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid #1d1d1d;padding:10px 12px;text-align:left;color:#fff;font-size:14px}
+#cmdPop button b{color:#7ee787;min-width:92px}
+pre.code.long{max-height:330px}
+.more{display:block;width:100%;background:#151515;border:1px dashed #333;border-radius:10px;color:#9cd;padding:7px;font-size:13px;margin:2px 0 6px}
 .composer textarea{min-height:48px;max-height:180px;border-radius:16px}
 .send{width:52px;height:48px;border-radius:16px;border:0;background:#fff;color:#000;font-size:20px;font-weight:900;flex:none}
 /* код */
@@ -121,6 +133,11 @@ table.res th{background:#1b1b1b}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:14px;font-weight:700;z-index:99;display:none;max-width:90vw}
 #busyBar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:97;background:#1b2530;border:1px solid #2f4a63;border-radius:999px;padding:6px 6px 6px 14px;display:none;align-items:center;gap:10px;font-size:13.5px;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:92vw}
 #busyBar.on{display:flex}#busyBar.flash{animation:fl .3s 3}@keyframes fl{50%{background:#3a5570}}
+#busyBar #busyGo{background:#2f81f7;color:#fff}
+#doneBar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:97;background:#163d22;border:1px solid #2ea043;border-radius:999px;padding:8px 16px;display:none;font-size:14px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:92vw}
+#doneBar.on{display:block}
+.apkf{background:#111;border:1px solid #262626;border-radius:12px;padding:10px;margin:8px 0}
+.apkf code{word-break:break-all;color:#7ee787}
 #busyBar button{background:#fff;color:#000;border:0;border-radius:999px;padding:5px 12px;font-weight:800}
 .errbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:98;background:#2a0f12;border:1px solid #ff6b6b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:none;max-width:840px;margin:0 auto}
 .errbar.on{display:block;animation:eb .25s ease-out}
@@ -165,7 +182,7 @@ table.res th{background:#1b1b1b}
     <button class="gh sm" id="chatNew">🧹 Новый чат</button><button class="gh sm" id="ttsB">🔇 Озвучка</button>
   </div>
   <div id="chat"></div>
-  <div class="composer"><button class="send mic" id="micB" style="background:#1d1d1d;color:#fff;border:1px solid #333">🎤</button><textarea id="q" rows="1" placeholder="Поболтай со мной или скажи, что сделать"></textarea><button class="send" id="qSend">➤</button></div>
+  <div class="composer"><div class="qcmd" id="qcmd"></div><div id="cmdPop"></div><button class="send mic" id="micB" style="background:#1d1d1d;color:#fff;border:1px solid #333">🎤</button><textarea id="q" rows="1" placeholder="Напиши, что сделать, или / для команд"></textarea><button class="send" id="qSend">➤</button></div>
 </section>
 
 <!-- ПРОЕКТЫ -->
@@ -190,7 +207,7 @@ table.res th{background:#1b1b1b}
     <button class="gh" id="eUndo">↶</button><button class="gh" id="eRedo">↷</button>
     <button class="gh" id="eAdd">＋ Файл</button><button class="gh" id="eRen">✏</button><button class="gh" id="eDel">🗑</button>
     <button class="gh" id="eVer">🕘 Версии</button><button class="gh" id="eGit">🌿 Git</button>
-    <button class="gh" id="eZip">⬇ ZIP</button><button class="gh" id="eGh">🐙 GitHub</button>
+    <button class="gh" id="eApk">📲 В CodeOnTheGo</button><button class="gh" id="eZip">⬇ ZIP</button><button class="gh" id="eGh">🐙 GitHub</button>
   </div>
   <div class="card" style="padding:12px">
     <div class="row" style="margin-bottom:8px"><b style="flex:1">🤖 ИИ для этого файла</b></div>
@@ -251,7 +268,7 @@ SELECT * FROM ученики;</textarea>
     <p class="small mut" style="margin-top:-6px">Опиши, что сделать. Я сам: проанализирую задачу → спроектирую архитектуру → создам структуру → напишу все файлы → проверю совместимость → запущу тесты → найду и исправлю ошибки → соберу готовый проект.</p>
     <div class="row" style="margin-bottom:8px"><select id="aKind"><option value="web">🌐 Сайт / игра (HTML+CSS+JS)</option><option value="py">🐍 Программа на Python</option><option value="android">🤖 Android (Java, для CodeOnTheGo)</option><option value="node">🟩 Сервер Node.js</option><option value="auto">✨ Сам выбери</option></select></div>
     <textarea id="aTask" rows="4" placeholder="Например: игра «Космический тир»: корабль стреляет по астероидам, счёт, рекорд, кнопка заново"></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn" id="aGo">🚀 Начать разработку</button><button class="gh" id="aStop" hidden>■ Стоп</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="aGo">🚀 Начать разработку</button><span class="small mut" style="align-self:center">💾 можно выходить — продолжу сам</span><button class="gh" id="aStop" hidden>■ Стоп</button></div>
   </div>
   <div class="card ag" id="aOut" hidden></div>
   <div class="card small">
@@ -265,17 +282,17 @@ SELECT * FROM ученики;</textarea>
 <div class="modal" id="md"><div class="sheet"><h3><span id="mdT"></span><button class="gh sm" id="mdX">✕</button></h3><div id="mdB"></div></div></div>
 <div id="pv"><div class="bar"><button class="gh" id="pvX">✕ Закрыть</button><span class="mut small" id="pvT">Просмотр</span><span style="flex:1"></span><button class="gh sm" id="pvR">⟳</button></div><iframe id="pvF" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock"></iframe></div>
 <div class="toast" id="toast"></div>
-<div id="busyBar"><span id="busyT">⏳</span><button id="busyStop">■ Стоп</button></div>
+<div id="busyBar"><span id="busyT">⏳</span><button id="busyGo" hidden>👀</button><button id="busyStop">■ Стоп</button></div><div id="doneBar"></div>
 <div class="errbar" id="errbar"><div class="row"><b id="ebT" style="flex:1">⚠ Ошибка</b><button class="gh sm" id="ebX">✕</button></div><div class="em" id="ebM"></div><div class="row"><button class="btn" id="ebCopy" style="padding:9px 14px">📋 Скопировать отчёт</button><button class="gh sm" id="ebFix" hidden>🛠 Исправить сам</button><span class="mut small" id="ebN"></span></div></div>
 <iframe id="eng" title="мозг" style="position:fixed;width:1px;height:1px;left:-10px;top:-10px;border:0;opacity:0" aria-hidden="true"></iframe>
 
-<script src="coder-kit.js?v=1"></script>
+<script src="coder-kit.js?v=2"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // ======================= 🚨 ЛОВУШКА ОШИБОК =======================
 // любая ошибка страницы сразу видна на экране + готовый отчёт, который можно скопировать и прислать
-const CODER_VER = 4;
+const CODER_VER = 6;
 const ACT = [], ERRS = [];
 const act = t => { ACT.push(new Date().toLocaleTimeString('ru-RU') + ' ' + t); if (ACT.length > 25) ACT.shift(); };
 document.addEventListener('click', e => { const b = e.target.closest('button,[data-go],a'); if (b) act('нажата «' + ((b.querySelector('b') || b).textContent || b.id || b.dataset.go || '').trim().replace(/\s+/g, ' ').slice(0, 40) + '»' + (b.id ? ' #' + b.id : '')); }, true);
@@ -585,8 +602,8 @@ const E = { st: 'off', pct: 0, info: '', wait: new Map(), seq: 0, queue: [] };
 window.jmBridge = {
   state(s) { s = String(s);
     if (s === 'page') { E.page = true; for (const q of E.queue.splice(0)) q(); }
-    else if (s === 'loading') { E.st = 'loading'; }
-    else if (s === 'ready') { E.st = 'ready'; toast('🧠 Мозг готов!'); }
+    else if (s === 'loading') { E.st = 'loading'; wake(true); }
+    else if (s === 'ready') { E.st = 'ready'; localStorage.removeItem('jc_dl'); if (!busy) wake(false); toast('🧠 Мозг готов!'); }
     else if (s.startsWith('prog:')) { const [, p, a, t] = s.split(':'); E.pct = +p; E.progT = a + ' / ' + t; }
     else if (s.startsWith('fail:')) { E.st = 'fail'; E.err = s.slice(5); for (const [, w] of E.wait) w.rej(new Error(E.err)); E.wait.clear(); }
     pill();
@@ -599,10 +616,10 @@ window.jmBridge = {
 };
 function engineStart() {
   if (E.st === 'loading' || E.st === 'ready') return;
-  E.st = 'loading'; E.page = false; E.pct = 0; pill();
+  E.st = 'loading'; E.page = false; E.pct = 0; pill(); if (!brainHave(brainSel)) localStorage.setItem('jc_dl', brainSel);
   $('eng').src = 'ai.html?app=engine&host=web&mode=code&sel=' + brainSel + '&t=' + Math.floor(Date.now() / 60000);
 }
-function engineStop() { $('eng').src = 'about:blank'; E.st = 'off'; E.page = false; for (const [, w] of E.wait) w.rej(new Error('stopped')); E.wait.clear(); pill(); }
+function engineStop() { localStorage.removeItem('jc_dl'); $('eng').src = 'about:blank'; E.st = 'off'; E.page = false; for (const [, w] of E.wait) w.rej(new Error('stopped')); E.wait.clear(); pill(); }
 function pill() {
   const b = BRAINS.find(x => x.id === brainSel) || BRAINS[1], p = $('brainPill');
   p.className = 'pill' + (E.st === 'ready' ? ' ok' : '');
@@ -643,10 +660,17 @@ function go(v, push = true) {
   view = v; document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   $('ttl').textContent = TITLES[v]; $('back').classList.toggle('on', v !== 'home'); scrollTo(0, 0);
   if (v === 'projects') drawProjects(); if (v === 'term') termInit(); if (v === 'learn') learnInit(); if (v === 'bugs') bugsInit();
-  history.replaceState(null, '', v === 'home' ? location.pathname : '#' + v);
+  if (push) history.pushState({ v }, '', v === 'home' ? location.pathname : '#' + v); else history.replaceState({ v }, '', v === 'home' ? location.pathname : '#' + v);
+  if (busy) { $('busyGo').hidden = v === busyView; $('busyT').textContent = '⏳ ' + busyWhat + (v === busyView ? '' : ' (работаю дальше)'); }
 }
+// ← телефона: сначала закрывает окно/просмотр, потом идёт на прошлый экран. Никогда не «застреваешь».
+addEventListener('popstate', () => {
+  if ($('pv').classList.contains('on')) { $('pvX').click(); history.pushState({ v: view }, '', location.href); return; }
+  if ($('md').classList.contains('on')) { $('md').classList.remove('on'); history.pushState({ v: view }, '', location.href); return; }
+  if (view === 'edit') saveNow(); go(viewStack.pop() || 'home', false);
+});
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
-$('back').onclick = () => { if (view === 'edit') saveNow(); go(viewStack.pop() || 'home', false); };
+$('back').onclick = () => { if (view === 'edit') saveNow(); if ($('md').classList.contains('on')) $('md').classList.remove('on'); go(viewStack.pop() || 'home', false); };
 function sheet(t, h) { $('mdT').textContent = t; $('mdB').innerHTML = h; $('md').classList.add('on'); }
 $('mdX').onclick = () => $('md').classList.remove('on');
 $('md').onclick = e => { if (e.target === $('md')) $('md').classList.remove('on'); };
@@ -659,7 +683,7 @@ proPill();
 const LVL = [' Explain like to a beginner (12-14 years old): very simple words, short sentences, explain every new term with an everyday example.', ' Explain clearly for an intermediate student.', ' The user is advanced: be concise and technical, mention complexity, edge cases and best practices.'];
 const SYS = () => 'You are Jarvis Coder (Джарвис Кодер), a senior software engineer, teacher and a friendly buddy for a teenage developer. You can simply TALK: chat, joke a little, brainstorm, discuss ideas and plans like a real person. If the user is chatting, asking for ideas or discussing ("у тебя есть идеи", "я хочу сделать...", "как думаешь"), answer conversationally WITHOUT code: give 3-5 concrete creative ideas with emoji, share your opinion, and ask ONE short question about what they like. Write code only when the user asks to make, write, create, fix or show code. Understand teen slang (имба, кринж, норм, го, чё, бро) and typos, and reply in a warm, lively, natural tone. You know Python, Java, Kotlin, JavaScript, TypeScript, C++, C, C#, HTML, CSS, SQL, PHP, Dart (Flutter), Rust, Go, Swift, Lua, Ruby, Bash and their main frameworks (React, Node.js, Flask, Django, Android SDK, Unity, Flutter, Spring). Always answer in Russian (code comments in Russian too). ' +
   'Rules: write correct, complete, runnable code — never placeholders like "..." or "rest of the code". Put code in fenced blocks with the language name. When the user asks for an app or game and does not name a language, make ONE self-contained HTML file (HTML+CSS+JS, no external libraries) that works on a phone with touch. Close every tag and bracket, declare every variable, use only real APIs. ' +
-  'For Python write console programs (print/input) unless asked otherwise; say that pygame/tkinter need a PC. For Android use Java with Activity + XML layout (it is built in CodeOnTheGo). For APIs use fetch with error handling and never put real secret keys in code. Refuse to write malware, password stealers, hacking of other people or anything harmful.' +
+  'For Python write console programs (print/input) unless asked otherwise; say that pygame/tkinter need a PC. When the user asks for a phone APP or GAME and does not name Java/Kotlin, make ONE self-contained mobile-friendly HTML file (touch controls, no external files) — the Coder turns it into a real Android app with the 📲 button. Use Java with Activity + XML layout only if the user asks for Java/Kotlin/native Android (it is built in CodeOnTheGo). Keep apps compact. For APIs use fetch with error handling and never put real secret keys in code. Refuse to write malware, password stealers, hacking of other people or anything harmful.' +
   (PRO ? ' PRO MODE: first think about the architecture, edge cases and errors, then write clean, well-structured, efficient code with input validation.' : '') + LVL[+($('lvl').value || 1)];
 
 // ======================= РАЗБОР ОТВЕТА: текст + блоки кода =======================
@@ -672,7 +696,9 @@ function mdLite(t) {
 function guessLg(c) { return /<(html|body|div|canvas)[\s>]/i.test(c) ? 'html' : /^\s*(def |import |print\()/m.test(c) ? 'python' : /#include/.test(c) ? 'cpp' : /public class|System\.out/.test(c) ? 'java' : /\b(const|let|function)\b|console\.log/.test(c) ? 'javascript' : /\bSELECT\b|\bCREATE TABLE\b/i.test(c) ? 'sql' : 'txt'; }
 const txtHtml = t => esc(t.trim()).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`\n]+)`/g, '<code style="background:#111;padding:1px 5px;border-radius:5px">$1</code>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>').replace(/^\s*[-*]\s+/gm, '• ').replace(/\n/g, '<br>');
 function renderAnswer(el, t, live) {
-  el.innerHTML = mdLite(t).map(p => p.code != null ? `<div class="lgl">${esc(p.lg)}</div><pre class="code">${hl(p.code, p.lg)}${live ? '<span class="spin">▍</span>' : ''}</pre>` : `<div>${txtHtml(p.t)}</div>`).join('');
+  el.innerHTML = mdLite(t).map(p => { if (p.code == null) return `<div>${txtHtml(p.t)}</div>`; const n = p.code.split('\n').length, long = !live && n > 28;
+    return `<div class="lgl">${esc(p.lg)} · ${n} строк</div><pre class="code${long ? ' long' : ''}">${hl(p.code, p.lg)}${live ? '<span class="spin">▍</span>' : ''}</pre>${long ? `<button class="more">⤢ Показать весь код (${n} строк)</button>` : ''}`; }).join('');
+  el.querySelectorAll('.more').forEach(b => b.onclick = () => { const pre = b.previousElementSibling; const open = pre.classList.toggle('long'); b.textContent = open ? '⤢ Показать весь код' : '⤡ Свернуть код'; });
 }
 const isWeb = lg => lg === 'html' || lg === 'javascript';
 function codeBar(el, t) {
@@ -685,6 +711,7 @@ function codeBar(el, t) {
     if (b.lg === 'python' && !PY_NO.test(b.code)) mk('▶ Запустить', async () => { out.hidden = false; out.textContent = pyReady ? '⏳…' : '⬇ Загружаю Python (≈10 МБ, один раз)…'; const inp = /input\s*\(/.test(b.code) ? prompt('Ввод для input() — значения через запятую', '') : ''; const r = await pyRun(b.code, null, (inp || '').split(',').join('\n')); out.textContent = (r.out || '') + (r.err ? '\n❌ ' + r.err : '') || '(ничего не вывела)'; });
     if (b.lg === 'javascript' && !/document\.|window\./.test(b.code)) mk('▶ Запустить', async () => { out.hidden = false; const r = await jsRun(b.code); out.textContent = (r.out || '') + (r.err ? '\n❌ ' + r.err : '') || '(ничего не вывела)'; });
     if (b.lg === 'sql') mk('▶ Выполнить', async () => { out.hidden = false; try { const r = await sqlRun(b.code); out.innerHTML = sqlTable(r) || '✅ Выполнено'; } catch (e) { out.textContent = '❌ ' + e.message; } });
+    if (b.lg === 'html') mk('📲 В приложение Android', () => apkSheet(b.code, (b.code.match(/<title>([^<]{1,40})<\/title>/i) || [, 'Моё приложение'])[1]));
     mk('📂 В проект', () => toProject(b));
     pres[i].after(bar); bar.after(out);
     const dz = scanDanger({ [b.lg]: b.code }); if (dz.length) bar.insertAdjacentHTML('beforebegin', dangerHtml(dz));
@@ -696,47 +723,210 @@ async function toProject(b) {
   const p = newProject(name, { [fname]: b.code }, b.lg === 'python' ? 'py' : 'web'); await DB.put(p); toast('📂 Проект создан'); openProject(p.id);
 }
 
+// ======================= 📲 ПЕРЕНОС В CodeOnTheGo =======================
+const jstr = t => '"' + t.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r/g, '').replace(/\n/g, '\\n').replace(/\t/g, '\\t') + '"';
+const pkgOk = s => /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(s);
+// HTML-игра → настоящее Android-приложение: ОДИН файл MainActivity.java (страница спрятана внутри)
+function apkJava(html, pkg) {
+  const parts = []; for (let i = 0; i < html.length; i += 12000) parts.push(html.slice(i, i + 12000));
+  return `package ${pkg};
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.Window;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+
+// Сделано в Джарвис Кодере: твоя игра/страница работает как приложение.
+public class MainActivity extends Activity {
+    private WebView web;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.BLACK);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true); // чтобы сохранялись рекорды (localStorage)
+        s.setMediaPlaybackRequiresUserGesture(false);
+        web.setWebChromeClient(new WebChromeClient()); // окна alert/confirm
+        web.loadDataWithBaseURL("https://app.local/", page(), "text/html", "utf-8", null);
+        setContentView(web);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+
+    @Override
+    protected void onPause() { super.onPause(); web.onPause(); }
+
+    @Override
+    protected void onResume() { super.onResume(); web.onResume(); }
+
+    // сама страница (HTML) — разбита на куски, потому что Java не любит очень длинные строки
+    private static String page() {
+        StringBuilder b = new StringBuilder();
+${parts.map(x => '        b.append(' + jstr(x) + ');').join('\n')}
+        return b.toString();
+    }
+}
+`;
+}
+function pkgField() { return `<div class="apkf"><b>1️⃣ Имя пакета</b><div class="small mut" style="margin:4px 0 6px">Открой в CodeOnTheGo свой <b>MainActivity.java</b> и посмотри <b>первую строку</b>: <code>package com.example.что-то;</code>. Впиши сюда то, что между <b>package</b> и <b>;</b></div><input id="apkPkg" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;font:15px monospace;padding:10px;border-radius:10px;border:1px solid #333;background:#000;color:#7ee787" value="${esc(localStorage.getItem('jc_pkg') || 'com.example.myapplication')}"></div>`; }
+function readPkg() { const v = ($('apkPkg').value || '').trim().replace(/^package\s+/, '').replace(/;$/, ''); if (!pkgOk(v)) { toast('⚠ Имя пакета вида com.example.myapp — маленькие латинские буквы и точки', 3500); $('apkPkg').focus(); return null; } localStorage.setItem('jc_pkg', v); return v; }
+function apkSheet(html, name) {
+  sheet('📲 Перенос в CodeOnTheGo', `<p class="small" style="margin-top:0">Твоя игра станет <b>настоящим приложением</b>. Нужно заменить <b>всего один файл</b> 👇</p>${pkgField()}
+  <div class="apkf"><b>2️⃣ В CodeOnTheGo</b><div class="small" style="line-height:1.7;margin-top:4px">• Создай новый проект: <b>Empty Activity</b>, язык <b>Java</b> (или открой готовый).<br>• Открой <code>app/src/main/java/…/MainActivity.java</code>.<br>• Выдели <b>весь</b> текст в нём и удали.</div></div>
+  <div class="apkf"><b>3️⃣ Вставь новый код</b><div class="row" style="margin-top:8px"><button class="btn" id="apkCopy">📋 Скопировать MainActivity.java</button><button class="gh sm" id="apkDl">⬇ Скачать файл</button></div></div>
+  <div class="apkf"><b>4️⃣ Собери</b><div class="small" style="line-height:1.7;margin-top:4px">Нажми ▶ <b>Build / Run</b>, и приложение установится 🎉<br>Файл <code>activity_main.xml</code> трогать не нужно. Интернет приложению не нужен.</div></div>
+  <p class="small mut">⚠ Если CodeOnTheGo пишет про ошибку в первой строке, значит имя пакета не совпало: исправь его в шаге 1 и скопируй ещё раз.</p>`);
+  const get = () => { const pk = readPkg(); return pk && apkJava(html, pk); };
+  $('apkCopy').onclick = async () => { const j = get(); if (!j) return; await copyText(j); $('apkCopy').textContent = '✅ Скопировано! Вставь в MainActivity.java'; toast('📋 Скопировано — теперь вставь в CodeOnTheGo', 3000); };
+  $('apkDl').onclick = () => { const j = get(); if (!j) return; download('MainActivity.java', new Blob([j], { type: 'text/plain' })); toast('⬇ MainActivity.java — в «Скачанные»'); };
+}
+// проект → CodeOnTheGo
+function projApk(p) {
+  if (p.kind === 'web' || p.files['index.html']) return apkSheet(bundleWeb(p.files, Object.keys(p.files).find(k => k.endsWith('index.html')) || Object.keys(p.files).find(k => k.endsWith('.html'))), p.name);
+  if (p.kind !== 'android') return sheet('📲 CodeOnTheGo', '<p>CodeOnTheGo делает Android-приложения. Этот проект на <b>' + esc(p.kind) + '</b>: его можно запустить здесь, кнопкой ▶ Запуск. Чтобы получилось приложение, попроси меня сделать игру на HTML или на Java для Android.</p>');
+  const keys = Object.keys(p.files).filter(k => /\.(java|kt|xml)$/.test(k) && !/build\.gradle/.test(k));
+  sheet('📲 Перенос в CodeOnTheGo', `<p class="small" style="margin-top:0">Замени эти файлы в своём проекте CodeOnTheGo. Имя пакета я подставлю сам 👇</p>${pkgField()}
+  ${keys.map((k, i) => `<div class="apkf"><b>${i + 2}️⃣ ${esc(k.split('/').pop())}</b><div class="small mut">Где лежит: <code>${esc(k.replace(/java\/[\w/]+\//, 'java/…/'))}</code></div><div class="small" style="margin:4px 0">Открой этот файл в CodeOnTheGo, удали весь текст и вставь новый.${/Manifest/.test(k) ? ' (Манифест меняй, только если что-то не работает.)' : ''}</div><button class="gh sm" data-k="${esc(k)}">📋 Скопировать ${esc(k.split('/').pop())}</button></div>`).join('')}
+  <div class="apkf"><b>✅ Потом</b> нажми ▶ <b>Build / Run</b>.</div>`);
+  $('mdB').querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { const pk = readPkg(); if (!pk) return; const t = p.files[b.dataset.k].replace(/com\.example\.myapp\b/g, pk).replace(/^package\s+[\w.]+;/m, 'package ' + pk + ';'); await copyText(t); b.textContent = '✅ Скопировано'; toast('📋 Вставь в CodeOnTheGo', 2500); });
+}
+
 // ======================= 💬 ЧАТ =======================
 let chatHist = []; try { chatHist = JSON.parse(localStorage.getItem('jc_chat') || '[]'); } catch (_) {}
 const chatKeep = () => { chatHist = chatHist.slice(-16); try { localStorage.setItem('jc_chat', JSON.stringify(chatHist)); } catch (_) {} };
 function bubble(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; if (html != null) d.innerHTML = html; $('chat').appendChild(d); return d; }
 function chatDraw() { $('chat').innerHTML = ''; if (!chatHist.length) { const d = bubble('ai', 'Привет, бро! Я <b>Джарвис Кодер</b> 👨‍💻 Со мной можно просто поболтать, обсудить идею или попросить сделать игру, сайт, программу.<br><br><span class="mut small">Например: «у тебя есть идеи, что сделать?», «хочу свою игру, помоги придумать», «сделай змейку», «как работает цикл for?»</span>'); suggest(d, '', ['💡 Есть идеи?', '🎮 Хочу свою игру', '🤔 С чего начать программировать?']); } for (const m of chatHist) { if (m.role === 'user') bubble('me').textContent = m.content; else { const d = bubble('ai'); renderAnswer(d, m.content); codeBar(d, m.content); } } }
 let busy = false, busyWhat = '', busyAt = 0;
+// 💾 задание сохраняется: закрыл Кодер — открыл хоть завтра — он продолжает с того же места
+const jobGet = () => { try { return JSON.parse(localStorage.getItem('jc_job') || 'null'); } catch (_) { return null; } };
+const jobSave = j => { try { j.at = Date.now(); localStorage.setItem('jc_job', JSON.stringify(j)); } catch (_) {} };
+const jobClear = () => localStorage.removeItem('jc_job');
+// 🔆 пока я работаю или качаю мозг — экран не гаснет (иначе телефон «замораживает» страницу)
+let wLock = null;
+async function wake(on) { try { if (on && !wLock && navigator.wakeLock && document.visibilityState === 'visible') { wLock = await navigator.wakeLock.request('screen'); wLock.addEventListener('release', () => { wLock = null; }); } else if (!on && wLock) { const l = wLock; wLock = null; l.release(); } } catch (_) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (busy || E.st === 'loading')) wake(true); });
 // кнопки никогда не молчат: если я занят — видно чем, и можно остановить
-function setBusy(v, what) { busy = v; busyWhat = v ? what || 'работаю' : ''; busyAt = Date.now(); $('busyBar').classList.toggle('on', v); if (v) $('busyT').textContent = '⏳ ' + busyWhat; }
+let busyView = 'home';
+function setBusy(v, what) { const was = busy, wv = busyView, ww = busyWhat; busy = v; wake(v || E.st === 'loading'); busyWhat = v ? what || 'работаю' : ''; busyAt = Date.now(); $('busyBar').classList.toggle('on', v); if (v) { busyView = view; $('busyT').textContent = '⏳ ' + busyWhat; $('busyGo').hidden = true; }
+  else if (was && view !== wv) { const d = $('doneBar'); d.textContent = '✅ Готово: ' + ww + ' — нажми, чтобы открыть'; d.classList.add('on'); d.onclick = () => { d.classList.remove('on'); go(wv); }; clearTimeout(d.t); d.t = setTimeout(() => d.classList.remove('on'), 9000); try { navigator.vibrate && navigator.vibrate(120); } catch (_) {} } }
+$('busyGo').onclick = () => go(busyView);
 function isBusy() { if (!busy) return false; toast('⏳ Я ещё занят: ' + busyWhat + '. Подожди или нажми ■ Стоп вверху', 3200); $('busyBar').classList.add('flash'); setTimeout(() => $('busyBar').classList.remove('flash'), 900); return true; }
-function stopAll() { agentStop = true; llmStop(); setTimeout(() => { if (busy) setBusy(false); $('qSend').textContent = '➤'; $('aGo').disabled = false; $('aStop').hidden = true; }, 1500); toast('■ Остановлено'); }
+function stopAll() { agentStop = true; jobClear(); llmStop(); setTimeout(() => { if (busy) setBusy(false); $('qSend').textContent = '➤'; $('aGo').disabled = false; $('aStop').hidden = true; }, 1500); toast('■ Остановлено'); }
 const STAGES = { wake: '🧠 Просыпаюсь', read: '📖 Читаю задачу', write: '✍️ Пишу ответ' };
 function stepsUI(el, t0) { const st = []; const draw = (cur) => { el.innerHTML = `<div class="steps">${st.map(s => `<span class="d">✅</span> ${s}`).join('\n')}${cur ? `\n<span class="spin">◐</span> ${cur} · ${Math.round((performance.now() - t0) / 1000)} с` : ''}</div>`; }; let cur = '🧠 Готовлюсь'; const tick = setInterval(() => draw(cur), 500); draw(cur); return { set(s) { if (cur) st.push(cur); cur = s; draw(cur); }, stop() { clearInterval(tick); } }; }
-async function chatSend(text) {
-  text = (text ?? $('q').value).trim(); if (!text) { toast('✍️ Сначала напиши сообщение'); $('q').focus(); return; } if (isBusy()) return;
+async function chatSend(text, opt = {}) {
+  text = (text ?? $('q').value).trim(); if (!text) { toast('✍️ Сначала напиши сообщение'); $('q').focus(); return; }
+  // ⚡ команда (/игра, /исправь …)
+  if (text.startsWith('/')) { const fc = findCmd(text); $('cmdPop').classList.remove('on');
+    if (fc && fc.c) { if (busy && !/стоп|stop/.test(fc.c.k[0]) && !/новый|мозг|помощь|апк|сохрани|запусти/.test(fc.c.k[0])) { isBusy(); return; } $('q').value = ''; autoH($('q')); bubble('me').textContent = text; if (fc.c.a && !fc.arg) { $('q').value = '/' + fc.c.k[0] + ' '; $('q').focus(); say('✍️ ' + fc.c.d + ': ' + fc.c.a + ' Напиши после **/' + fc.c.k[0] + '**.'); return; } return fc.c.f(fc.arg); }
+    if (fc && fc.bad) { $('q').value = ''; bubble('me').textContent = text; say('🤔 Не знаю команду **/' + fc.bad + '**. Напиши **/помощь**, там все команды.'); return; } }
+  if (isBusy()) return;
+  if (!opt.resumed && isComplex(text)) { $('q').value = ''; autoH($('q')); bubble('me').textContent = text; return bigTask(text); }
   $('q').value = ''; autoH($('q')); setBusy(true, 'отвечаю в чате'); $('qSend').textContent = '■';
   bubble('me').textContent = text; chatHist.push({ role: 'user', content: text });
   // ⚡ мгновенно: готовый проект или ответ на частый вопрос — без ожидания мозга
   { const tp = JC_KIT.template(text), fq = !tp && JC_KIT.faq(text);
     if (tp || fq) { const ans = tp ? `⚡ Держи сразу готовый проект — **${tp.title}**. Он уже проверен и работает. Нажми ▶ ${tp.lang === 'python' ? 'Запустить' : 'Просмотр'}, а если хочешь по-своему — скажи, что поменять!\n\`\`\`${tp.lang || 'html'}\n${tp.code}\n\`\`\`` : fq;
       const o = bubble('ai'); renderAnswer(o, ans); codeBar(o, ans); o.insertAdjacentHTML('beforeend', '<div class="small mut" style="margin-top:6px">⚡ мгновенно · без ожидания мозга</div>');
-      chatHist.push({ role: 'assistant', content: ans }); chatKeep(); if (ttsOn) speak(ans); suggest(o, ans, tp ? ['✨ Сделай круче', '🎨 Поменяй цвета', '🔊 Добавь звуки', '💡 Что ещё добавить?'] : ['🧠 Подробнее', '🎯 Дай задачу на это', '💡 Есть идеи?']);
+      chatHist.push({ role: 'assistant', content: ans }); chatKeep(); if (ttsOn) speak(ans); suggest(o, ans, tp ? ['📲 Как перенести в телефон?', '✨ Сделай круче', '🎨 Поменяй цвета', '🔊 Добавь звуки', '💡 Что ещё добавить?'] : ['🧠 Подробнее', '🎯 Дай задачу на это', '💡 Есть идеи?']);
       setBusy(false); $('qSend').textContent = '➤'; return; } }
+  if (opt.resumed) say('⏯ Ты выходил, пока я отвечал на «' + text.slice(0, 60) + '». Делаю заново — ничего не потерялось.');
+  jobSave({ type: 'chat', text });
   const out = bubble('ai'), t0 = performance.now(), ui = stepsUI(out, t0); let acc = '', first = true;
+  const nearEnd = () => innerHeight + scrollY > document.documentElement.scrollHeight - 220;
   try {
-    const msgs = [{ role: 'system', content: SYS() + (/игр|game|змейк|тетрис|платформ|шутер|гонк|арканоид|кликер/i.test(text) ? GAME_RULES : '') }, ...chatHist.slice(-8)];
+    const msgs = [{ role: 'system', content: SYS() + (/игр|game|змейк|тетрис|платформ|шутер|гонк|арканоид|кликер/i.test(text) ? GAME_RULES : '') }, ...ctxHist(8)];
     const talk = !/сдела|напиш|созда|код|програм|исправ|почини|fix|скрипт|игр[уа]|сайт|приложен|функци|html|python|java|покажи|пример/i.test(text);
-    acc = await llm(msgs, { max: talk ? 600 : PRO ? 3000 : 2400, temp: talk ? 0.7 : 0.3, onStage: s => STAGES[s] && ui.set(STAGES[s]), onPart: t => { if (first) { ui.stop(); first = false; } acc = t; renderAnswer(out, t, true); } });
+    acc = await llm(msgs, { max: talk ? (isPhone ? 450 : 600) : PRO ? 3000 : 2400, temp: talk ? 0.7 : 0.3, onStage: s => STAGES[s] && ui.set(STAGES[s]), onPart: t => { if (first) { ui.stop(); first = false; } acc = t; const stick = nearEnd(); renderAnswer(out, t, true); if (stick) scrollTo(0, document.documentElement.scrollHeight); } });
     ui.stop(); renderAnswer(out, acc); codeBar(out, acc);
-    chatHist.push({ role: 'assistant', content: acc }); chatKeep();
+    chatHist.push({ role: 'assistant', content: acc }); chatKeep(); jobClear();
     out.insertAdjacentHTML('beforeend', `<div class="small mut" style="margin-top:6px">⏱ ${Math.round((performance.now() - t0) / 1000)} с${E.info ? ' · ' + esc(E.info) : ''}</div>`);
     if (ttsOn) speak(acc);
     await selfCheck(out, acc, 0);
     suggest(out, acc);
-  } catch (e) { ui.stop(); out.innerHTML = '⚠ ' + esc(e.message || e); chatHist.pop(); }
+  } catch (e) { ui.stop(); out.innerHTML = '⚠ ' + esc(e.message || e); chatHist.pop(); if (!/долго молчит|stopped/.test(e.message || '')) jobClear(); }
   setBusy(false); $('qSend').textContent = '➤';
 }
+// ⚡ история для мозга: старые версии кода заменяются коротким описанием — мозг читает меньше и отвечает быстрее
+function ctxHist(n = 8) {
+  const h = chatHist.slice(-n); let lastCode = -1; h.forEach((m, i) => { if (/```/.test(m.content)) lastCode = i; });
+  return h.map((m, i) => { let c = m.content; if (i !== lastCode && i !== h.length - 1) c = c.replace(/```(\w*)[^\n]*\n([\s\S]*?)(```|$)/g, (x, lg, code) => `[${lg || 'код'}: ${code.split('\n').length} строк — старая версия, не показываю]`); if (i !== h.length - 1 && c.length > 5000) c = c.slice(0, 5000) + '…'; return { role: m.role, content: c }; });
+}
+// последний код в чате
+function lastCode() { for (let i = chatHist.length - 1; i >= 0; i--) { const bl = mdLite(chatHist[i].content).filter(p => p.code != null).sort((a, b) => b.code.length - a.code.length); if (bl.length) return bl[0]; } return null; }
+// 🧩 большая задача? (много функций, длинное описание) → делаю как проект по шагам
+function isComplex(t) { const make = /сдела|созда|напиш|разработ|хочу (игру|приложение|сайт|прилож)|нужн[ао]? (игр|прилож|сайт|программ)|make|build|create/i.test(t); const parts = (t.match(/[,;\n]|\sи\s|\sплюс\s|\sа также\s|\sещ[её]\s/g) || []).length; return make && (t.length > 220 || parts >= 6 || (t.length > 120 && parts >= 4) || /несколько (экран|уровн|страниц|режим)|с (регистрац|авторизац|базой данных|сервер)|полноценн|сложн\w* (игр|прилож|проект)/i.test(t)); }
+// ======================= ⚡ ВСТРОЕННЫЕ КОМАНДЫ =======================
+const CMDS = [
+  { k: ['игра', 'game'], ic: '🎮', d: 'сделать игру', a: 'какую игру?', f: x => send2('Сделай игру (один HTML-файл, управление пальцем и клавишами): ' + x) },
+  { k: ['сайт', 'site'], ic: '🌐', d: 'сделать сайт или страницу', a: 'какой сайт?', f: x => send2('Сделай сайт (один HTML-файл): ' + x) },
+  { k: ['прил', 'app'], ic: '📱', d: 'приложение для телефона (потом 📲 в APK)', a: 'какое приложение?', f: x => send2('Сделай приложение для телефона (один HTML-файл, удобно пальцем): ' + x) },
+  { k: ['питон', 'py'], ic: '🐍', d: 'программа на Python', a: 'что должна делать?', f: x => send2('Напиши программу на Python: ' + x) },
+  { k: ['код', 'code'], ic: '💻', d: 'на любом языке: /код rust сортировка', a: 'язык и задача', f: x => send2('Напиши код на языке ' + x.split(/\s+/)[0] + ': ' + x.split(/\s+/).slice(1).join(' ')) },
+  { k: ['проект', 'project'], ic: '🧩', d: 'большая сложная задача — по шагам, с проверкой', a: 'опиши подробно', f: x => bigTask(x) },
+  { k: ['исправь', 'fix'], ic: '🛠', d: 'найти и исправить ошибки в последнем коде', f: x => cmdFix(x) },
+  { k: ['проверь', 'test'], ic: '🔍', d: 'запустить и проверить последний код', f: () => cmdTest() },
+  { k: ['запусти', 'run'], ic: '▶', d: 'запустить последний код', f: () => cmdRun() },
+  { k: ['улучши', 'improve'], ic: '✨', d: 'сделать круче (можно сказать что именно)', f: x => withCode(c => send2(`Улучши этот код${x ? ': ' + x : ': сделай красивее, удобнее и интереснее'}. Дай ПОЛНЫЙ код.\n\`\`\`${c.lg}\n${c.code}\n\`\`\``)) },
+  { k: ['объясни', 'explain'], ic: '📖', d: 'объяснить последний код по шагам', f: () => withCode(c => send2(`Объясни этот код по шагам простыми словами (без нового кода):\n\`\`\`${c.lg}\n${c.code}\n\`\`\``)) },
+  { k: ['добавь', 'add'], ic: '➕', d: 'добавить функцию в последний код', a: 'что добавить?', f: x => withCode(c => send2(`Добавь в этот код: ${x}. Всё остальное оставь рабочим. Дай ПОЛНЫЙ код.\n\`\`\`${c.lg}\n${c.code}\n\`\`\``)) },
+  { k: ['апк', 'apk'], ic: '📲', d: 'последнюю игру — в приложение Android', f: () => withCode(c => c.lg === 'html' ? apkSheet(c.code, (c.code.match(/<title>([^<]{1,40})<\/title>/i) || [, 'Моё приложение'])[1]) : say('📲 В приложение превращается HTML-код. Попроси: /прил и что сделать.')) },
+  { k: ['сохрани', 'save'], ic: '📂', d: 'последний код — в мои проекты', f: () => withCode(c => toProject(c)) },
+  { k: ['идеи', 'ideas'], ic: '💡', d: 'идеи, что сделать', f: x => send2('Дай 5 крутых и разных идей ' + (x ? 'про ' + x : 'что можно запрограммировать') + '. Коротко, по одной строке.') },
+  { k: ['новый', 'new'], ic: '🧹', d: 'начать новый чат', f: () => { chatHist = []; chatKeep(); chatDraw(); } },
+  { k: ['мозг', 'brain'], ic: '🧠', d: 'выбрать мозг', f: () => brainSheet() },
+  { k: ['стоп', 'stop'], ic: '■', d: 'остановить работу', f: () => busy ? stopAll() : toast('Я ничего не делаю 🙂') },
+  { k: ['помощь', 'help'], ic: '❓', d: 'список команд', f: () => say('**⚡ Команды** (напиши / в поле):\n' + CMDS.map(c => `${c.ic} **/${c.k[0]}**${c.a ? ' _' + c.a + '_' : ''} — ${c.d}`).join('\n')) }
+];
+const say = t => { const o = bubble('ai'); renderAnswer(o, t); codeBar(o, t); return o; };
+function withCode(fn) { const c = lastCode(); if (!c) return say('🤔 В чате пока нет кода. Сначала попроси что-нибудь сделать: например **/игра змейка**.'); return fn(c); }
+let send2 = t => chatSend(t);
+function findCmd(text) { const m = text.match(/^\/(\S+)\s*([\s\S]*)$/); if (!m) return null; const w = m[1].toLowerCase(); const c = CMDS.find(c => c.k.includes(w)) || CMDS.find(c => c.k.some(k => k.startsWith(w))); return c ? { c, arg: m[2].trim() } : { bad: w }; }
+async function cmdTest() { return withCode(async c => { const o = say('🔍 Запускаю и проверяю…'); const err = await runCheck(c.code, c.lg); o.innerHTML = ''; if (!RUNNABLE(c.lg)) { renderAnswer(o, `🔍 ${c.lg} нельзя запустить в браузере. Могу проверить глазами: напиши **/исправь**.`); return; } renderAnswer(o, err ? '❌ Нашёл ошибку: `' + err.slice(0, 220) + '`\nНапиши **/исправь** — исправлю и перепроверю.' : '✅ Код запускается без ошибок.'); suggest(o, '', err ? ['🛠 /исправь'] : ['✨ /улучши', '📲 /апк']); }); }
+async function cmdRun() { return withCode(async c => { if (c.lg === 'html') return preview(c.code, 'Просмотр'); if (c.lg === 'python') { const o = say('▶ Запускаю Python…'); const r = await pyRun(c.code, null, Array(40).fill('3').join('\n'), 15000); o.innerHTML = '<pre class="out">' + esc((r.out || '') + (r.err ? '\n❌ ' + r.err : '') || '(ничего не вывел)') + '</pre>'; return; } if (c.lg === 'javascript') { const r = await jsRun(c.code); say('```text\n' + ((r.out || '') + (r.err ? '\n❌ ' + r.err : '') || '(ничего не вывел)') + '\n```'); return; } say('▶ ' + c.lg + ' в браузере не запускается. Скопируй код в нужную программу.'); }); }
+// 🛠 исправь: запуск → мгновенные правки → ИИ → перепроверка
+async function cmdFix(extra) { return withCode(async c => {
+  if (isBusy()) return; setBusy(true, 'исправляю код'); const o = bubble('ai'); const log = t => { o.insertAdjacentHTML('beforeend', `<div class="small">${esc(t)}</div>`); };
+  try {
+    let code = c.code, err = RUNNABLE(c.lg) ? (log('▶ Запускаю…'), await runCheck(code, c.lg)) : null; const fx = [];
+    if (err) { log('❌ ' + err.slice(0, 160)); const r = await JC_KIT.repairLoop(code, c.lg, x => runCheck(x, c.lg), w => { fx.push(w); log('⚡ Исправил: ' + w); }); code = r.code; err = r.err; }
+    if (err || (!fx.length) || extra) { log(err ? '🧠 Ищу причину глубже…' : '🧠 Ищу скрытые ошибки…'); const ans = await llm([{ role: 'system', content: SYS() }, { role: 'user', content: `\`\`\`${c.lg}\n${code}\n\`\`\`\n${err ? 'It fails with: ' + err : 'Find bugs (logic, edge cases, wrong behaviour).'}${extra ? ' The user says: ' + extra : ''}\nExplain the cause in 1-3 short sentences in Russian, then give the FULL fixed code in ONE block. If there are no bugs, answer exactly: ОШИБОК НЕТ` }], { max: 3000, temp: 0.2 });
+      const b = /ОШИБОК НЕТ/i.test(ans) && !/```/.test(ans) ? null : mdLite(ans).filter(p => p.code != null).sort((a, b) => b.code.length - a.code.length)[0];
+      if (b) { const e2 = RUNNABLE(c.lg) ? await runCheck(b.code, c.lg) : null; if (!e2 || err) { code = b.code; err = e2; log((e2 ? '⚠ После исправления осталось: ' + e2.slice(0, 120) : '✅ Перепроверил запуском: работает') + ' — ' + (mdLite(ans).filter(p => p.t).map(p => p.t).join(' ').trim().split(/[.\n]/)[0] || '').slice(0, 140)); } else log('⚠ ИИ предложил правку с ошибкой — оставил прежний код'); }
+      else log('✅ Ошибок не нашёл'); }
+    if (code !== c.code) { const t = (err ? '⚠ Исправил частично' : '✅ Исправлено и проверено') + (fx.length ? ' (⚡ ' + fx.join('; ') + ')' : '') + '\n```' + c.lg + '\n' + code + '\n```'; const o2 = bubble('ai'); renderAnswer(o2, t); codeBar(o2, t); const d = diffHtml(c.code, code); const det = document.createElement('details'); det.innerHTML = `<summary class="small mut">🔀 Что изменилось (+${d.add} / −${d.rem})</summary>` + d.html; o2.appendChild(det); chatHist.push({ role: 'assistant', content: t }); chatKeep(); }
+  } catch (e) { log('⚠ ' + (e.message || e)); }
+  setBusy(false); }); }
+// 🧩 большая задача прямо из чата: по шагам, каждый шаг сохраняется, в конце — проверка
+async function bigTask(task) {
+  if (!task) { $('q').value = '/проект '; $('q').focus(); return toast('✍️ Опиши задачу подробно после /проект', 2500); }
+  const o = bubble('ai'); o.innerHTML = '<b>🧩 Большая задача — делаю как настоящий проект, по шагам.</b><div class="small mut" style="margin:4px 0 8px">Можешь выходить хоть до завтра: каждый шаг сохраняется, и я продолжу с того же места. В конце сам проверю, всё ли сделано и нет ли ошибок.</div><div class="ag"></div>';
+  chatHist.push({ role: 'user', content: task }); chatKeep();
+  await agent({ task, kind: 'auto', el: o.querySelector('.ag') });
+}
+// подсказка команд, когда пишешь /
+function cmdPopDraw() { const v = $('q').value, pop = $('cmdPop'); if (!/^\/\S*$/.test(v)) { pop.classList.remove('on'); return; } const w = v.slice(1).toLowerCase(), list = CMDS.filter(c => c.k.some(k => k.startsWith(w)));
+  pop.innerHTML = list.map(c => `<button data-k="${c.k[0]}"><span>${c.ic}</span><b>/${c.k[0]}</b><span class="mut">${esc(c.d)}</span></button>`).join(''); pop.classList.toggle('on', list.length > 0);
+  pop.querySelectorAll('button').forEach(b => b.onclick = () => { const c = CMDS.find(x => x.k[0] === b.dataset.k); pop.classList.remove('on'); if (c.a) { $('q').value = '/' + c.k[0] + ' '; $('q').focus(); } else { $('q').value = ''; chatSend('/' + c.k[0]); } }); }
+$('q').addEventListener('input', cmdPopDraw);
+$('qcmd').innerHTML = [['🎮 Игра', 'игра'], ['📱 Приложение', 'прил'], ['🧩 Большой проект', 'проект'], ['🛠 Исправь', 'исправь'], ['✨ Улучши', 'улучши'], ['▶ Запусти', 'запусти'], ['📲 В APK', 'апк'], ['📖 Объясни', 'объясни'], ['💡 Идеи', 'идеи'], ['⚡ Все команды', 'помощь']].map(([t, k]) => `<button data-k="${k}">${t}</button>`).join('');
+$('qcmd').querySelectorAll('button').forEach(b => b.onclick = () => { const c = CMDS.find(x => x.k[0] === b.dataset.k); const typed = $('q').value.trim(); if (c.a && !typed) { $('q').value = '/' + c.k[0] + ' '; $('q').focus(); toast('✍️ ' + c.a[0].toUpperCase() + c.a.slice(1), 1800); } else { $('q').value = ''; autoH($('q')); chatSend('/' + c.k[0] + (c.a && typed && !typed.startsWith('/') ? ' ' + typed : '')); } });
 // 💬 быстрые ответы-подсказки, чтобы разговор шёл дальше
 function suggest(out, acc, fixed) {
+  if (!fixed && /```html/.test(acc)) fixed = ['✨ Сделай круче', '🐞 /исправь', '📲 /апк', '💡 Что ещё добавить?'];
   const hasCode = /```/.test(acc), list = fixed || (hasCode ? ['✨ Сделай круче', '🐞 Найди баги', '📖 Объясни код', '💡 Что ещё добавить?'] : /\?\s*$/.test(acc.trim()) || /идеи|идея|вариант/i.test(acc) ? ['🚀 Давай первую!', '💡 Ещё идеи', '🤔 Объясни проще', '🎮 Хочу игру'] : ['💡 Есть идеи?', '🚀 Сделай это', '🤔 Подробнее']);
   const d = document.createElement('div'); d.className = 'sugg';
-  for (const t of list) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { d.remove(); chatSend(t.replace(/^\S+\s/, '')); }; d.appendChild(b); }
+  for (const t of list) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { d.remove(); const m = t.match(/\/\S+.*$/); chatSend(m ? m[0] : t.replace(/^\S+\s/, '')); }; d.appendChild(b); }
   out.appendChild(d);
 }
 // 🔊 озвучка ответов (работает без интернета)
@@ -784,7 +974,7 @@ async function selfCheck(out, acc, round) {
   const fix = '🛠 Автопроверка нашла ошибку: ' + err + '. Найди причину и дай ПОЛНЫЙ исправленный код.';
   const o2 = bubble('ai'), t0 = performance.now(), ui = stepsUI(o2, t0); ui.set('🐞 Ищу причину ошибки');
   try {
-    let acc2 = await llm([{ role: 'system', content: SYS() }, ...chatHist.slice(-6), { role: 'user', content: fix }], { max: PRO ? 3000 : 2400, onPart: t => { ui.stop(); renderAnswer(o2, t, true); } });
+    let acc2 = await llm([{ role: 'system', content: SYS() }, ...ctxHist(6), { role: 'user', content: fix }], { max: PRO ? 3000 : 2400, onPart: t => { ui.stop(); renderAnswer(o2, t, true); } });
     ui.stop(); renderAnswer(o2, acc2); codeBar(o2, acc2);
     const old = blocks[0].code, nw = (mdLite(acc2).find(p => p.code != null) || {}).code;
     if (nw) { const d = diffHtml(old, nw); const det = document.createElement('details'); det.innerHTML = `<summary class="small mut">🔀 Что изменилось (+${d.add} / −${d.rem})</summary>` + d.html; o2.appendChild(det); }
@@ -845,6 +1035,7 @@ $('eRedo').onclick = () => { const r = redo[cur]; if (!r || !r.length) return to
 $('eAdd').onclick = async () => { const n = prompt('Имя нового файла (например: game.js, utils.py, css/style.css)', ''); if (!n) return; if (P.files[n] != null) return toast('Такой файл уже есть'); saveNow(); P.files[n] = ''; cur = n; P.open = n; drawTabs(); loadFile(); saveNow(); };
 $('eRen').onclick = async () => { const n = prompt('Новое имя файла', cur); if (!n || n === cur) return; if (P.files[n] != null) return toast('Такой файл уже есть'); P.files[n] = P.files[cur]; delete P.files[cur]; cur = n; P.open = n; drawTabs(); loadFile(); saveNow(); };
 $('eDel').onclick = async () => { if (Object.keys(P.files).length < 2) return toast('Это последний файл'); if (!confirm('Удалить ' + cur + '?')) return; setFile(cur, P.files[cur], 'перед удалением'); delete P.files[cur]; cur = Object.keys(P.files)[0]; P.open = cur; drawTabs(); loadFile(); saveNow(); };
+$('eApk').onclick = () => { saveNow(); projApk(P); };
 $('eZip').onclick = () => { saveNow(); download(P.name.replace(/[^\wа-яё -]+/gi, '_') + '.zip', zipMake(P.files)); toast('⬇ ZIP готов — смотри «Скачанные»'); };
 $('eGh').onclick = () => sheet('🐙 Загрузить на GitHub', `<ol style="padding-left:20px;line-height:1.7"><li>Нажми <b>⬇ ZIP</b> и распакуй архив в «Моих файлах».</li><li>На github.com нажми <b>＋ → New repository</b>, придумай имя.</li><li>Открой <b>Add file → Upload files</b> и выбери файлы.</li><li>Нажми зелёную кнопку <b>Commit changes</b>!</li><li>Для сайта: Settings → Pages → Branch: main → Save. Через минуту сайт будет по ссылке.</li></ol><p class="small warn">⚠ Никогда не загружай на GitHub пароли, токены и ключи API.</p>`);
 // автодополнение
@@ -1122,7 +1313,7 @@ async function projectTest(p, log = () => {}) {
 
 // ======================= ⚡ PRO: АВТОНОМНАЯ РАЗРАБОТКА =======================
 let agentStop = false;
-function agUI() { const el = $('aOut'); el.hidden = false; el.innerHTML = ''; const rows = []; return { step(t) { const d = document.createElement('div'); d.className = 'st'; d.innerHTML = `<i class="spin">◐</i><span>${esc(t)}</span>`; el.appendChild(d); rows.push(d); d.scrollIntoView({ block: 'nearest' }); return { ok(x) { d.firstChild.className = ''; d.firstChild.textContent = '✅'; if (x) d.lastChild.textContent = t + ' — ' + x; }, bad(x) { d.firstChild.className = ''; d.firstChild.textContent = '⚠'; if (x) d.lastChild.textContent = t + ' — ' + x; }, sub(x) { d.lastChild.textContent = t + ' · ' + x; } }; }, html(h) { el.insertAdjacentHTML('beforeend', h); } }; }
+function agUI(el) { el = el || $('aOut'); el.hidden = false; el.innerHTML = ''; const rows = []; return { step(t) { const d = document.createElement('div'); d.className = 'st'; d.innerHTML = `<i class="spin">◐</i><span>${esc(t)}</span>`; el.appendChild(d); rows.push(d); d.scrollIntoView({ block: 'nearest' }); return { ok(x) { d.firstChild.className = ''; d.firstChild.textContent = '✅'; if (x) d.lastChild.textContent = t + ' — ' + x; }, bad(x) { d.firstChild.className = ''; d.firstChild.textContent = '⚠'; if (x) d.lastChild.textContent = t + ' — ' + x; }, sub(x) { d.lastChild.textContent = t + ' · ' + x; } }; }, html(h) { el.insertAdjacentHTML('beforeend', h); } }; }
 const KIND_FILES = { web: ['index.html', 'style.css', 'script.js'], py: ['main.py', 'test_main.py'], android: Object.keys(TPL.android).filter(k => k !== 'README.md'), node: ['server.js', 'package.json'] };
 function pickKind(task) { return /android|андроид|apk|java\b/i.test(task) ? 'android' : /python|питон|пайтон|бот|скрипт|консол/i.test(task) ? 'py' : /сервер|node|api сервер|express|backend|бэкенд/i.test(task) ? 'node' : 'web'; }
 function parsePlan(t, kind) {
@@ -1135,56 +1326,98 @@ function parsePlan(t, kind) {
   return files.filter(f => f.path !== 'README.md');
 }
 const fileRule = (path, kind) => path.endsWith('.html') ? 'Link style.css with <link rel="stylesheet" href="style.css"> and script.js with <script src="script.js"><\/script> at the end of body (only files that are in the plan). Give every element used by JS an id.' : path.endsWith('.js') && kind === 'web' ? 'Use ONLY element ids that exist in index.html (shown above). Code runs after the page is loaded. Support touch and mouse.' : path.endsWith('.css') ? 'Style ONLY the ids and classes that exist in index.html. Make it look modern and work on phones.' : /test_.*\.py$/.test(path) ? 'Write tests with plain assert (no pytest), import from the other project modules, and print "✅ все тесты прошли" at the end. Do not call input().' : path.endsWith('.py') ? 'Put the start code under if __name__ == "__main__": so tests can import functions without running input().' : path.endsWith('.java') ? 'Package com.example.myapp. Use only ids from the layout XML. Extend android.app.Activity (no AndroidX).' : path.includes('/layout/') ? 'Every view used in Java must have android:id="@+id/...".' : '';
-async function agent() {
-  const task = $('aTask').value.trim(); if (!task) { $('aTask').focus(); return toast('✍️ Сначала опиши задачу'); } if (isBusy()) return;
-  let kind = $('aKind').value; if (kind === 'auto') kind = pickKind(task);
-  setBusy(true, 'разрабатываю проект'); agentStop = false; $('aGo').disabled = true; $('aStop').hidden = false; const ui = agUI(), t0 = performance.now(), sys = SYS() + ' You work as an autonomous developer inside a multi-file project.';
+async function agent(o = {}) {
+  let job = o.resume || null;
+  const task = job ? job.task : String(o.task ?? $('aTask').value).trim();
+  if (!task) { $('aTask').focus(); return toast('✍️ Сначала опиши задачу'); } if (isBusy()) return;
+  let kind = job ? job.kind : (o.kind || $('aKind').value); if (kind === 'auto') kind = pickKind(task);
+  if (!job) job = { type: 'agent', task, kind, where: o.el ? 'chat' : 'pro', tries: 0 };
+  job.tries = (job.tries || 0) + 1; jobSave(job);
+  const el = o.el || $('aOut');
+  setBusy(true, 'делаю проект «' + task.slice(0, 28) + (task.length > 28 ? '…' : '') + '»'); busyView = o.el ? 'chat' : 'pro'; agentStop = false;
+  if (!o.el) { $('aGo').disabled = true; $('aStop').hidden = false; }
+  const ui = agUI(el), t0 = performance.now(), sys = SYS() + ' You work as an autonomous developer inside a multi-file project.';
+  if (o.resume) ui.html('<div class="chip ok" style="margin-bottom:8px">⏯ Продолжаю с того места, где остановился. Готовые шаги не переделываю.</div>');
   const ask = (u, max = 1800, s) => { if (agentStop) throw new Error('остановлено'); return llm([{ role: 'system', content: sys }, { role: 'user', content: u }], { max, temp: 0.25, onPart: s ? t => s.sub(t.replace(/\s+/g, ' ').slice(-60)) : null }); };
   const code1 = (t, path) => { const want = lgOf(path), bl = mdLite(t).filter(p => p.code != null), ok = c => want === 'html' ? /<\w/.test(c) : want === 'css' ? /[{:]/.test(c) && !/<\w+[\s>]/.test(c) : want === 'javascript' ? !/^\s*<(!DOCTYPE|html)/i.test(c) : true;
     const b = (bl.filter(p => p.lg === want).sort((a, b) => b.code.length - a.code.length)[0]) || bl.filter(p => ok(p.code)).sort((a, b) => b.code.length - a.code.length)[0]; return b && ok(b.code) ? b.code : (path.endsWith('.md') ? t : null); };
+  const done = t => ui.step(t).ok('уже готово ✔');
   try {
     // 1. анализ
-    let s = ui.step('1. Анализирую задачу'); const analysis = await ask(`Task from the user: "${task}". Project type: ${kind}.\nWrite a short analysis in Russian: 4-6 bullet points — main features, screens/parts, data, controls, possible problems. No code.`, 500, s); s.ok(); ui.html(`<div class="small mut" style="margin:0 0 8px 28px">${txtHtml(analysis)}</div>`);
+    let s;
+    if (!job.analysis) { s = ui.step('1. Анализирую задачу'); job.analysis = await ask(`Task from the user: "${task}". Project type: ${kind}.\nWrite a short analysis in Russian: 4-8 bullet points — main features (list EVERY feature the user asked for), screens/parts, data, controls, possible problems. No code.`, 550, s); jobSave(job); s.ok(); } else done('1. Анализирую задачу');
+    ui.html(`<div class="small mut" style="margin:0 0 8px 28px">${txtHtml(job.analysis)}</div>`);
     // 2. архитектура
-    s = ui.step('2. Проектирую архитектуру'); const arch = await ask(`Task: "${task}". Type: ${kind}.\nAnalysis:\n${analysis}\n\nDesign the architecture. List the project files, ONE per line, in this exact format:\nfilename — what it contains and which functions/ids it has\nUse at most ${kind === 'android' ? 6 : 4} files. ${kind === 'web' ? 'Use index.html, style.css, script.js (add more js files only if really needed).' : kind === 'py' ? 'Use main.py and test_main.py (and maybe one module).' : kind === 'android' ? 'Use MainActivity.java, activity_main.xml, AndroidManifest.xml, build.gradle.' : 'Use server.js and package.json.'} No code.`, 500, s);
-    const plan = parsePlan(arch, kind); s.ok(plan.length + ' файлов'); ui.html(`<div class="small mut" style="margin:0 0 8px 28px">${plan.map(f => '📄 <b>' + esc(f.path) + '</b>' + (f.purpose ? ' — ' + esc(f.purpose) : '')).join('<br>')}</div>`);
+    if (!job.plan) { s = ui.step('2. Проектирую архитектуру'); const arch = await ask(`Task: "${task}". Type: ${kind}.\nAnalysis:\n${job.analysis}\n\nDesign the architecture. List the project files, ONE per line, in this exact format:\nfilename — what it contains and which functions/ids it has\nUse at most ${kind === 'android' ? 6 : 4} files. ${kind === 'web' ? 'Use index.html, style.css, script.js (add more js files only if really needed).' : kind === 'py' ? 'Use main.py and test_main.py (and maybe one module).' : kind === 'android' ? 'Use MainActivity.java, activity_main.xml, AndroidManifest.xml, build.gradle.' : 'Use server.js and package.json.'} No code.`, 500, s);
+      job.plan = parsePlan(arch, kind); jobSave(job); s.ok(job.plan.length + ' файлов'); } else done('2. Проектирую архитектуру');
+    const plan = job.plan; ui.html(`<div class="small mut" style="margin:0 0 8px 28px">${plan.map(f => '📄 <b>' + esc(f.path) + '</b>' + (f.purpose ? ' — ' + esc(f.purpose) : '')).join('<br>')}</div>`);
     // 3. структура
-    s = ui.step('3. Создаю структуру проекта'); const files = {}; for (const f of plan) files[f.path] = ''; const p = newProject(task.slice(0, 40), files, kind); p.files = {}; await DB.put(p); s.ok();
-    // 4. файлы
-    s = ui.step('4. Пишу файлы'); s.ok(); const order = plan.slice().sort((a, b) => { const r = x => /\.html$/.test(x) ? 0 : x.includes('/layout/') ? 0 : /Manifest/.test(x) ? 1 : /\.css$/.test(x) ? 2 : /test_/.test(x) ? 9 : 3; return r(a.path) - r(b.path); });
+    let p = job.pid ? await DB.get(job.pid) : null;
+    if (!p) { s = ui.step('3. Создаю структуру проекта'); p = newProject(task.slice(0, 40), {}, kind); p.files = {}; await DB.put(p); job.pid = p.id; jobSave(job); s.ok(); } else done('3. Создаю структуру проекта');
+    // 4. файлы (каждый сохраняется сразу — если выйдешь, готовые не потеряются)
+    ui.step('4. Пишу файлы').ok(); const order = plan.slice().sort((a, b) => { const r = x => /\.html$/.test(x) ? 0 : x.includes('/layout/') ? 0 : /Manifest/.test(x) ? 1 : /\.css$/.test(x) ? 2 : /test_/.test(x) ? 9 : 3; return r(a.path) - r(b.path); });
     for (const f of order) {
+      if (p.files[f.path]) { ui.step('   ✍️ ' + f.path).ok('уже написан ✔'); continue; }
       const fs = ui.step('   ✍️ ' + f.path); const lg = lgOf(f.path);
       const ctx = Object.entries(p.files).map(([k, v]) => `--- ${k} ---\n${v.length > 3000 ? v.slice(0, 3000) + '\n…' : v}`).join('\n\n');
-      const t = await ask(`Task: "${task}"\nArchitecture:\n${plan.map(x => x.path + ' — ' + x.purpose).join('\n')}\n\n${ctx ? 'Files already written:\n' + ctx + '\n\n' : ''}Now write the COMPLETE file ${f.path} (${f.purpose || ''}). ${fileRule(f.path, kind)} ${kind === 'web' && /игр|game/i.test(task) && f.path.endsWith('.js') ? GAME_RULES : ''}\nAnswer with ONE \`\`\`${lg} code block containing the whole file.`, f.path.endsWith('.js') || f.path.endsWith('.py') || f.path.endsWith('.java') ? 2800 : 1600, fs);
+      const t = await ask(`Task: "${task}"\nRequired features:\n${job.analysis}\nArchitecture:\n${plan.map(x => x.path + ' — ' + x.purpose).join('\n')}\n\n${ctx ? 'Files already written:\n' + ctx + '\n\n' : ''}Now write the COMPLETE file ${f.path} (${f.purpose || ''}). ${fileRule(f.path, kind)} ${kind === 'web' && /игр|game/i.test(task) && f.path.endsWith('.js') ? GAME_RULES : ''}\nAnswer with ONE \`\`\`${lg} code block containing the whole file.`, f.path.endsWith('.js') || f.path.endsWith('.py') || f.path.endsWith('.java') ? 3000 : 1600, fs);
       const c = code1(t, f.path); if (c == null) { fs.bad('мозг не дал код'); continue; } p.files[f.path] = c; p.updated = Date.now(); await DB.put(p); fs.ok(c.split('\n').length + ' строк');
     }
     if (kind === 'android' && !p.files['app/build.gradle']) p.files['app/build.gradle'] = TPL.android['app/build.gradle'];
-    // 5–7. совместимость, тесты, исправление (сначала мгновенные правки, потом ИИ)
+    // 5–7. проверки: мгновенные правки → тесты → ИИ чинит → снова тесты
     for (const k of Object.keys(p.files).filter(k => /\.(py|js)$/.test(k))) { const lg = lgOf(k); if (lg === 'javascript' && kind === 'web') continue; const r = await JC_KIT.repairLoop(p.files[k], lg, c => runCheck(c, lg), w => ui.step('   ⚡ ' + k + ': ' + w).ok()); if (r.code !== p.files[k] && !r.err) p.files[k] = r.code; }
-    for (let round = 0; round <= (PRO ? 3 : 2); round++) {
-      s = ui.step(round ? `7. Исправляю ошибки (круг ${round})` : '5. Проверяю совместимость и 6. запускаю тесты'); const log = []; const rep = await projectTest(p, m => { log.push(m); s.sub(m.trim().slice(0, 60)); });
-      if (rep.ok) { s.ok('всё работает ✅'); break; }
-      s.bad(rep.errors.length + ' проблем'); ui.html(`<div class="small warn" style="margin:0 0 8px 28px">${rep.errors.slice(0, 5).map(esc).join('<br>')}</div>`);
-      if (round === (PRO ? 3 : 2)) break;
-      // какой файл чинить: тот, что назван в ошибке, иначе главный скрипт
-      const byFile = {}; for (const e of rep.errors) { const k = Object.keys(p.files).find(k => e.startsWith(k + ':')) || Object.keys(p.files).find(k => e.includes(k)) || Object.keys(p.files).find(k => /script\.js$|main\.py$|MainActivity/.test(k)) || Object.keys(p.files)[0]; (byFile[k] = byFile[k] || []).push(e); }
-      for (const [k, errs] of Object.entries(byFile)) {
-        const fs = ui.step('   🛠 ' + k); const lg = lgOf(k);
-        const t = await ask(`Project files:\n${Object.entries(p.files).filter(([x]) => x !== k).map(([x, v]) => `--- ${x} ---\n${v.slice(0, 2500)}`).join('\n\n')}\n\nFile ${k} has problems:\n- ${errs.join('\n- ')}\n\nCurrent ${k}:\n\`\`\`${lg}\n${p.files[k]}\n\`\`\`\nFind the root cause and give the COMPLETE fixed ${k} in ONE \`\`\`${lg} block.`, 2800, fs);
-        const c = code1(t, k); if (c) { (p.versions[k] = p.versions[k] || []).push({ t: Date.now(), why: 'до автоисправления', text: p.files[k] }); p.files[k] = c; fs.ok(); } else fs.bad('без изменений');
+    const MAXR = PRO ? 3 : 2;
+    const testFix = async (label) => {
+      for (let round = 0; round <= MAXR; round++) {
+        s = ui.step(round ? `7. Исправляю ошибки (круг ${round})` : label); const rep = await projectTest(p, m => s.sub(m.trim().slice(0, 60)));
+        if (rep.ok) { s.ok('всё работает ✅'); return true; }
+        s.bad(rep.errors.length + ' проблем'); ui.html(`<div class="small warn" style="margin:0 0 8px 28px">${rep.errors.slice(0, 5).map(esc).join('<br>')}</div>`);
+        if (round === MAXR) return false;
+        const byFile = {}; for (const e of rep.errors) { const k = Object.keys(p.files).find(k => e.startsWith(k + ':')) || Object.keys(p.files).find(k => e.includes(k)) || Object.keys(p.files).find(k => /script\.js$|main\.py$|MainActivity/.test(k)) || Object.keys(p.files)[0]; (byFile[k] = byFile[k] || []).push(e); }
+        for (const [k, errs] of Object.entries(byFile)) {
+          const fs = ui.step('   🛠 ' + k); const lg = lgOf(k);
+          const t = await ask(`Project files:\n${Object.entries(p.files).filter(([x]) => x !== k).map(([x, v]) => `--- ${x} ---\n${v.slice(0, 2500)}`).join('\n\n')}\n\nFile ${k} has problems:\n- ${errs.join('\n- ')}\n\nCurrent ${k}:\n\`\`\`${lg}\n${p.files[k]}\n\`\`\`\nFind the root cause and give the COMPLETE fixed ${k} in ONE \`\`\`${lg} block.`, 3000, fs);
+          const c = code1(t, k); if (c) { (p.versions[k] = p.versions[k] || []).push({ t: Date.now(), why: 'до автоисправления', text: p.files[k] }); p.files[k] = c; fs.ok(); } else fs.bad('без изменений');
+        }
+        await DB.put(p);
       }
-      await DB.put(p);
+    };
+    let okAll = await testFix('5. Проверяю совместимость и 6. запускаю тесты');
+    // 7½. сам проверяет: всё ли из задания сделано? Недостающее дописывает (и снова проверяет)
+    if (!job.reqDone) {
+      s = ui.step('🔎 Сверяю с заданием: всё ли сделано?');
+      const main = Object.keys(p.files).find(k => /script\.js$|main\.py$|MainActivity\.java$/.test(k)) || Object.keys(p.files).find(k => /\.(js|py|java|html)$/.test(k));
+      const miss = await ask(`Task: "${task}"\nRequired features:\n${job.analysis}\n\nProject files:\n${Object.entries(p.files).filter(([k]) => !/README|gradle/.test(k)).map(([k, v]) => `--- ${k} ---\n${v.slice(0, 3500)}`).join('\n\n')}\n\nCheck carefully: which REQUIRED features are missing or clearly not working in this code? Answer with a short list in Russian, max 5 lines starting with "- ". If everything is implemented, answer exactly: ВСЁ СДЕЛАНО`, 400, s);
+      const list = /ВСЁ СДЕЛАНО|ВСЕ СДЕЛАНО/i.test(miss) ? [] : (miss.match(/^\s*[-•*]\s*.+$/gm) || []).map(x => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean).slice(0, 5);
+      if (!list.length || !main) s.ok('всё из задания на месте ✅');
+      else {
+        s.bad('не хватает: ' + list.length); ui.html(`<div class="small warn" style="margin:0 0 8px 28px">${list.map(esc).join('<br>')}</div>`);
+        const fs = ui.step('   ➕ Дописываю недостающее в ' + main), lg = lgOf(main), before = p.files[main];
+        const t = await ask(`Task: "${task}"\nOther project files:\n${Object.entries(p.files).filter(([x]) => x !== main && !/README|gradle/.test(x)).map(([x, v]) => `--- ${x} ---\n${v.slice(0, 2500)}`).join('\n\n')}\n\nCurrent ${main}:\n\`\`\`${lg}\n${before}\n\`\`\`\nAdd these missing features, keep everything that already works:\n- ${list.join('\n- ')}\nUse only element ids that exist in index.html; if you need a new element, create it from JS with document.createElement. Give the COMPLETE new ${main} in ONE \`\`\`${lg} block.`, 3000, fs);
+        const c = code1(t, main);
+        if (c && c.length > before.length * 0.6) { (p.versions[main] = p.versions[main] || []).push({ t: Date.now(), why: 'до дописывания', text: before }); p.files[main] = c; fs.ok(); await DB.put(p);
+          const ok2 = await testFix('🔁 Перепроверяю после дописывания');
+          if (!ok2 && okAll) { p.files[main] = before; await DB.put(p); ui.step('↩ Новая версия с ошибкой — вернул прошлую рабочую').ok(); } else okAll = ok2; }
+        else fs.bad('оставил как было');
+      }
+      job.reqDone = 1; jobSave(job);
     }
     // 8. документация и готовый проект
-    s = ui.step('8. Готовлю проект: README и коммит'); try { const rd = await ask(`Write a short README.md in Russian for this project: "${task}". Files: ${Object.keys(p.files).join(', ')}. Sections: Описание, Как запустить${kind === 'android' ? ' (собрать APK в CodeOnTheGo)' : ''}, Файлы, Управление. Give ONE \`\`\`markdown block.`, 700, s); p.files['README.md'] = code1(rd, 'README.md') || rd; } catch (_) {}
+    s = ui.step('8. Готовлю проект: README и коммит'); try { const rd = await ask(`Write a short README.md in Russian for this project: "${task}". Files: ${Object.keys(p.files).join(', ')}. Sections: Описание, Как запустить${kind === 'android' ? ' (собрать APK в CodeOnTheGo)' : ''}, Файлы, Управление. Give ONE \`\`\`markdown block.`, 600, s); p.files['README.md'] = code1(rd, 'README.md') || rd; } catch (e) { if (agentStop) throw e; }
     gitCommit(p, '⚡ PRO: ' + task.slice(0, 50)); p.updated = Date.now(); await DB.put(p); s.ok();
-    const dz = scanDanger(p.files);
-    ui.html(`${dangerHtml(dz)}<div style="margin-top:12px"><b>🎉 Готово за ${Math.round((performance.now() - t0) / 1000)} с!</b> ${Object.keys(p.files).length} файлов.</div><div class="row" style="margin-top:10px"><button class="btn" id="agOpen">📂 Открыть проект</button>${kind === 'web' ? '<button class="gh" id="agRun">▶ Запустить</button>' : ''}<button class="gh" id="agZip">⬇ ZIP</button></div>${kind === 'android' ? '<p class="small mut">🤖 APK собирается в CodeOnTheGo: скачай ZIP, создай там проект и замени файлы. На GitHub .java не загружай.</p>' : ''}`);
-    $('agOpen').onclick = () => openProject(p.id); $('agZip').onclick = () => download(p.name + '.zip', zipMake(p.files)); if ($('agRun')) $('agRun').onclick = () => preview(bundleWeb(p.files, 'index.html'), p.name);
-  } catch (e) { ui.html(`<p class="bad">⚠ ${esc(e.message || e)}</p>`); }
-  setBusy(false); $('aGo').disabled = false; $('aStop').hidden = true;
+    jobClear();
+    const dz = scanDanger(p.files), web = kind === 'web' && p.files['index.html'];
+    ui.html(`${dangerHtml(dz)}<div style="margin-top:12px"><b>🎉 Готово!</b> ${Object.keys(p.files).length} файлов${okAll ? ' · проверено ✅' : ' · ⚠ остались ошибки — открой проект и нажми 🧠 ИИ → Исправить'}.</div><div class="row" style="margin-top:10px">${web ? '<button class="btn" data-a="run">▶ Запустить</button>' : ''}<button class="${web ? 'gh' : 'btn'}" data-a="apk">📲 В CodeOnTheGo</button><button class="gh" data-a="open">📂 Открыть проект</button><button class="gh" data-a="zip">⬇ ZIP</button></div>`);
+    const bs = el.querySelectorAll('[data-a]'); bs.forEach(b => b.onclick = () => ({ run: () => preview(bundleWeb(p.files, 'index.html'), p.name), apk: () => projApk(p), open: () => openProject(p.id), zip: () => download(p.name + '.zip', zipMake(p.files)) })[b.dataset.a]());
+    if (job.where === 'chat') { chatHist.push({ role: 'assistant', content: `✅ Проект «${task.slice(0, 60)}» готов: ${Object.keys(p.files).length} файлов${okAll ? ', проверен' : ''}. Он лежит в 📂 Мои проекты.` }); chatKeep(); }
+  } catch (e) {
+    if (agentStop) { jobClear(); ui.html(`<p class="mut">■ Остановлено. Готовые файлы сохранены в 📂 Мои проекты.</p>`); }
+    else { if (job.tries >= 6) jobClear(); ui.html(`<p class="bad">⚠ ${esc(e.message || e)}</p><p class="small mut">Всё, что уже сделано, сохранено.${job.tries < 6 ? ' Я продолжу сам, когда ты снова откроешь Кодер, или нажми:' : ''}</p>${job.tries < 6 ? '<button class="btn" data-a="again">⏯ Продолжить сейчас</button>' : ''}`);
+      const b = [...el.querySelectorAll('[data-a="again"]')].pop(); if (b) b.onclick = () => { const j = jobGet(); if (j) agent({ resume: j, el: o.el }); }; }
+  }
+  setBusy(false); if (!o.el) { $('aGo').disabled = false; $('aStop').hidden = true; }
 }
-$('aGo').onclick = agent;
+$('aGo').onclick = () => agent();
 $('aStop').onclick = stopAll;
 
 // ======================= 🗄 БАЗЫ ДАННЫХ =======================
@@ -1232,12 +1465,20 @@ async function learn(kind) {
 $('lGo').onclick = () => learn('lesson'); $('lTask').onclick = () => learn('task');
 
 // ======================= СТАРТ =======================
-window.jcTest = { runCheck, bugsFast, autoBrain, report, ERRS, pageErr, hl, diffLines, diffHtml, zipMake, zipRead, scanDanger, bundleWeb, webTest, pyRun, jsRun, sqlRun, lint, projectTest, parsePlan, mdLite, DB, newProject, TPL, gitCommit, gitStatus, E, setLlm: f => { llmHook = f; } };
+window.jcTest = { jobGet, ctxHist, isComplex, findCmd, lastCode, CMDS, apkJava, projApk, apkSheet, runCheck, bugsFast, autoBrain, report, ERRS, pageErr, hl, diffLines, diffHtml, zipMake, zipRead, scanDanger, bundleWeb, webTest, pyRun, jsRun, sqlRun, lint, projectTest, parsePlan, mdLite, DB, newProject, TPL, gitCommit, gitStatus, E, setLlm: f => { llmHook = f; } };
 let llmHook = null; const llm0 = llm; llm = (m, o) => llmHook ? llmHook(m, o) : llm0(m, o); // для тестов
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('ai-sw.js').catch(() => {});
 pill();
 // мозг уже скачан → будим заранее, чтобы первый ответ был быстрее
-if (brainHave(brainSel)) setTimeout(engineStart, 1200);
+const DL0 = localStorage.getItem('jc_dl');
+if (DL0 && !brainHave(DL0)) { brainSel = DL0; setTimeout(() => { engineStart(); toast('⬇ Продолжаю скачивать мозг с того места, где остановился', 3500); }, 800); }
+else if (brainHave(brainSel)) setTimeout(engineStart, 1200);
+// незаконченное задание → продолжаю сам (хоть через день)
+const J0 = jobGet();
+if (J0 && Date.now() - (J0.at || 0) < 7 * 864e5) setTimeout(() => { if (busy) return;
+  if (J0.type === 'agent') { go(J0.where === 'chat' ? 'chat' : 'pro'); if (J0.where === 'chat') { const o = bubble('ai'); o.innerHTML = '<b>⏯ Продолжаю большую задачу:</b> ' + esc(J0.task.slice(0, 80)) + '<div class="ag"></div>'; agent({ resume: J0, el: o.querySelector('.ag') }); } else { $('aTask').value = J0.task; agent({ resume: J0 }); } }
+  else if (J0.type === 'chat') { go('chat'); chatSend(J0.text, { resumed: 1 }); } }, 1500);
+else if (J0) jobClear();
 const h0 = location.hash.slice(1); if (TITLES[h0] && h0 !== 'edit') go(h0, false);
 addEventListener('pagehide', () => { if (P) saveNow(); });
 </script>
