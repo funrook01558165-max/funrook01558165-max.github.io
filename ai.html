@@ -331,7 +331,7 @@
 </div></div>
 
 <script src="book.js?v=1"></script>
-<script src="school.js?v=1"></script><script src="art.js?v=2"></script><script src="solver.js?v=1"></script>
+<script src="school.js?v=1"></script><script src="art.js?v=2"></script><script src="solver.js?v=1"></script><script src="care.js?v=1"></script>
 <script type="module">
 import { Wllama } from 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
 const WL_URL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js';
@@ -1589,6 +1589,11 @@ let sendHook = null;
 async function send(text) {
   text = (text ?? $('q').value).trim(); const a = text === $('q').value.trim() || !text ? att : null;
   if (!a && text && drawWant(text) && !busy && !abort) { $('q').value = ''; $('q').style.height = '48px'; return drawReq(text); }
+  // 💙 человеку очень плохо → сразу заботливый ответ с номерами помощи (без нейросети, даже если мозг не загружен)
+  const care = !a && text && window.JM_CARE ? JM_CARE.detect(text) : null;
+  if (care && care.level === 'crisis' && !busy && !abort) { $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px'; bubble('me', text); chatPush({ c: 'me', t: text });
+    const ct = JM_CARE.crisis(lang, care.abuse), o = bubble('ai'); md(o, ct); const tg = document.createElement('span'); tg.className = 'sp'; tg.textContent = lang === 'en' ? '💙 support' : '💙 режим поддержки'; o.appendChild(tg);
+    chatPush({ c: 'ai', t: ct, x: tg.textContent }); history.push({ role: 'user', content: text }, { role: 'assistant', content: ct }); if (big) $('chat').scrollTop = 1e9; return; }
   // 🧮 задача по математике → отвечает точный решатель сразу, без нейросети (мгновенно и без ошибок)
   if (!a && text && !busy && !abort && toolsOn && window.JM_SOLVE) { let sv = null; try { sv = JM_SOLVE.solve(text, lang); } catch (_) {}
     if (sv) { $('hint').style.display = 'none'; $('q').value = ''; $('q').style.height = '48px'; bubble('me', text); chatPush({ c: 'me', t: text });
@@ -1626,7 +1631,8 @@ async function send(text) {
   sys += memPrompt() + ' Today is ' + new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '.';
   const think = thinkOn, mathy = /\d\s*[a-zа-я]|[a-zа-я]\s*[²³^]|[=√±]|реш|уравн|задач|solve|equation/i.test(text);
   sys += ' Never use LaTeX. Write math with plain symbols: x², √, ±, ×, ÷, ≤, fractions like 7/2.';
-  if (isPhone && !code && !think && !teach) sys += ' Keep answers short: 1-3 sentences, unless the user asks for details or a long text.';
+  if (care && care.level === 'support' && !code) sys += JM_CARE.sys(care, lang);
+  else if (isPhone && !code && !think && !teach) sys += ' Keep answers short: 1-3 sentences, unless the user asks for details or a long text.';
   if (qwen3 && !think) sys += ' /no_think';
   if (think && !qwen3) sys += ' THINK MODE: before answering, think step by step inside <think> and </think>: understand the question, plan, check facts and math. Keep thoughts short. Then write the final answer after </think>.';
   const sysX = (code ? SYS_CODE + (/игр|game|змейк|тетрис|платформ|шутер|гонк|арканоид|флаппи|clicker|кликер/i.test(text) ? CODE_GAME : '') + sys.replace(T('sys'), '') : sys) + (teach ? ' You are a computer science teacher for a school student: explain step by step, give a simple example (code in Python if useful), and finish with ONE short question to check understanding.' : '');
@@ -1665,7 +1671,7 @@ async function send(text) {
   try {
     await wl.createChatCompletion({
       messages: fastEye ? [{ role: 'system', content: 'You are Jarvis, a friendly assistant for a teenager. Look at the photo and answer the question briefly: 1-3 short sentences in ' + ansLang + '.' + (qwen3 ? ' /no_think' : '') }, msgs[msgs.length - 1]] : [{ role: 'system', content: sysX }, ...msgs],
-      max_tokens: fastEye ? 160 : think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 2600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400), temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
+      max_tokens: fastEye ? 160 : think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 2600 : care ? 420 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400), temperature: code ? 0.3 : 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
       ...(qwen3 ? { chat_template_kwargs: { enable_thinking: think } } : {}),
       stream: true, abortSignal: abort.signal,
       onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) t0 = performance.now(); n++; acc += c; kick = 1; if (!raf) raf = requestAnimationFrame(paint); if (performance.now() - lastSave > 1200) { lastSave = performance.now(); logA.t = splitThink(acc).ans; chatSave(); } } },
@@ -1678,8 +1684,8 @@ async function send(text) {
   if (tools.length) { const tb = document.createElement('div'); for (const t of tools) { if (t.el) tb.appendChild(t.el); else { const c = document.createElement('span'); c.className = 'tl'; c.textContent = t.chip; tb.appendChild(c); } } out.appendChild(tb); }
   if (lessons.length) { const ln = document.createElement('span'); ln.className = 'lsn'; ln.textContent = T('lsUsed', { q: lessons.map(l => '«' + l.q.slice(0, 40) + '»').join(', ') }); out.appendChild(ln); }
   if (memNew.length) { const mm = document.createElement('span'); mm.className = 'mem'; mm.textContent = memNew.join(' · '); out.appendChild(mm); }
-  const maxT = fastEye ? 160 : think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 2600 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400);
-  const s = document.createElement('span'); s.className = 'sp'; s.textContent = brainTag() + (n ? '⏱ ' + T('ft', { s: ((t0 - tq) / 1000).toFixed(1) }) + ' · ' : '') + (sp ? T('tps', { v: sp.toFixed(1) }) : ''); out.appendChild(s);
+  const maxT = fastEye ? 160 : think ? (code ? 3000 : isPhone ? 1000 : 1500) : code ? 2600 : care ? 420 : isPhone ? (mathy ? 600 : 260) : (mathy ? 900 : 400);
+  const s = document.createElement('span'); s.className = 'sp'; s.textContent = (care && care.level === 'support' ? (lang === 'en' ? '💙 support · ' : '💙 режим поддержки · ') : '') + brainTag() + (n ? '⏱ ' + T('ft', { s: ((t0 - tq) / 1000).toFixed(1) }) + ' · ' : '') + (sp ? T('tps', { v: sp.toFixed(1) }) : ''); out.appendChild(s);
   if (hits.length) { const r = document.createElement('span'); r.className = 'src'; r.textContent = T('fromKB') + ': ' + hits.map(a => a[1]).join(', '); out.appendChild(r); }
   history.push({ role: 'assistant', content: acc });
   logA.t = acc; logA.x = s.textContent; delete logA.p; if (!n || /^⚠/.test(acc)) logA.p = 1; chatSave(); keepAwake(false); if (acc) doneNotify(acc);
@@ -1777,6 +1783,8 @@ async function engRaw(id, X) {
   engSay('done', id, splitThink(acc).ans || acc);
 }
 async function engAsk(id, text, extra) {
+  const care = window.JM_CARE ? JM_CARE.detect(text) : null, cLang = /[а-яё]/i.test(text) ? 'ru' : lang;
+  if (care && care.level === 'crisis') { const ct = engClean(JM_CARE.crisis(cLang, care.abuse)); engSay('stage', id, 'read', 'care'); engHist.push({ role: 'user', content: text }, { role: 'assistant', content: ct }); engKeep(); engSay('done', id, ct); return; }
   { let X = null; try { X = extra && String(extra)[0] === '{' ? JSON.parse(extra) : null; } catch (_) {} if (X && X.raw) return engRaw(id, X); }
   const qLang = /[а-яё]/i.test(text) ? 'ru' : lang;
   let sv = null; try { sv = window.JM_SOLVE && JM_SOLVE.solve(text, qLang); } catch (_) {}
@@ -1793,8 +1801,9 @@ async function engAsk(id, text, extra) {
   const qwen3 = /^[xtqu]$/.test(loadedId || '') || loadedId === 'own3', ru = qLang !== 'en';
   // короткая подсказка = мозгу меньше читать = быстрее первое слово
   let sys = 'You are Jarvis (Джарвис), a friendly assistant for a teenager, running offline on their phone. Answer in ' + (ru ? 'Russian' : 'English') +
-    ', briefly: 1-3 sentences unless asked for more. Plain text only, no markdown. Never use LaTeX: write math like x², √14, ±, 7/2. Understand teen slang.' +
+    (care ? ', warmly. Plain text only, no markdown.' : ', briefly: 1-3 sentences unless asked for more. Plain text only, no markdown.') + ' Never use LaTeX: write math like x², √14, ±, 7/2. Understand teen slang.' +
     ' If the user says "this", "it" or "из этого", they mean your previous answer above — answer about it. Never tell the user to write notes, never invent tasks or dates.' + (qwen3 ? ' /no_think' : '');
+  if (care) sys += JM_CARE.sys(care, ru ? 'ru' : 'en');
   void extra; // факты о человеке маленький мозг путает с заданиями — не даём их
   const tools = runTools(text); let ut = text;
   if (tools.length) ut = 'Tool results (100% correct, use these exact values):\n' + tools.map(t => '- ' + t.info).join('\n') + '\n\nMessage: ' + text;
@@ -1803,7 +1812,7 @@ async function engAsk(id, text, extra) {
   const msgs = [{ role: 'system', content: sys }, ...engHist, { role: 'user', content: ut }];
   abort = new AbortController(); let acc = '', last = 0, n = 0; const t0 = performance.now();
   try {
-    await wl.createChatCompletion({ messages: msgs, max_tokens: mathy ? 400 : 200, temperature: 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
+    await wl.createChatCompletion({ messages: msgs, max_tokens: care ? 360 : mathy ? 400 : 200, temperature: 0.6, top_p: 0.9, top_k: 40, cache_prompt: true,
       ...(qwen3 ? { chat_template_kwargs: { enable_thinking: false } } : {}), stream: true, abortSignal: abort.signal,
       onData: ch => { const c = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (c) { if (!n) engSay('stage', id, 'write', ''); n++; acc += c; const t = performance.now(); if (t - last > 150) { last = t; engSay('part', id, engClean(splitThink(acc).ans)); } } } });
   } catch (e) { if (!(e && (e.name === 'AbortError' || /abort/i.test(e.message)))) { abort = null; engSay('fail', id, e && e.message || e); return; } }
